@@ -296,8 +296,13 @@ production outranks the lane.
       0 hits, layout intact (kanban/RUNS/20261125T2231Z-run30-evidence/g1-*.png). Installed-app
       icons unchanged per D-046. Owner review at the next promote.
 - [ ] G2 · Public landing page for signed-out visitors (no data queries, EN + AR).
-- [ ] G3 · Plans and paywall without payment code: limits from one config, usage meter, upgrade
+- [x] G3 · Plans and paywall without payment code: limits from one config, usage meter, upgrade
       screen that records interest. Numbers come from the owner's pricing card; never invent them.
+      DONE run 35 (2026-11-28): PR #45 (squash f70d89b) — planLimits.ts single config
+      (free 3+20/mo, premium 100+1000/mo), monthly caps server-side (UTC month sum),
+      premium -1 bypass retired, meter chip reads real limit, Premium.tsx records interest
+      via /api/premium-interest (005 owner-applied), copy monthly EN+AR. Gates 242/242,
+      staging deploy 1345d481, smoke 12/12, live 401/400 probes.
 Specs: the matching DECISIONS.md rows dated 2026-11-16. Order overall: L4b → L4c → L4d → L5 → G2 → G3,
 then L6 onward. Reason: access rules (L5) must be in place before the product is advertised or sold.
 

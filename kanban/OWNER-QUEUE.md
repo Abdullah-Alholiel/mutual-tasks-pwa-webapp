@@ -14,6 +14,7 @@ and strike the line by moving it to the resolved section below — never delete 
 - standing · lawyer review of privacy and terms (C6) — draft is current as of PR #29; tracked in LAUNCH-LANE.md "Waiting on the owner"
 - 2026-11-27 · **semgrep enforce-by 2026-12-11 (default+48h-veto)**: the new advisory gate (PR #43) flips to ENFORCING on 2026-12-11 unless the owner vetoes in chat/board; baseline at flip = 0 findings on 252 files · run 33
 - 2026-11-27 · **pr-agent key (L7 remainder)**: the PR-review workflow needs an owner-provided CodiumAI/Qodo key before it can be built; factory cannot self-serve credentials. Spec ready: digest-pinned CLI, zai coding endpoint for the model, covers PRs to staging AND main, job success ≠ reviewed (verify the review BODY) · run 33
+- 2026-11-28 · **Apply 005_premium_interest.sql on prod** (OWNER-ONLY: prod DB migration; schema-only, no data change). File: database/vps-migration/005_premium_interest.sql (RLS ON, zero policies, service_role writes only, indexes on user_id + created_at). Needed for the NEW Premium "Get Premium / record interest" button (PR #45): until applied, the button answers a generic error and logs server-side; ALL G3 caps work without it (ai_usage_logs only). Safe to run with/after the 004 window; psql: `\i database/vps-migration/005_premium_interest.sql` after a fresh dump · run 35
 
 ## Resolved
 
