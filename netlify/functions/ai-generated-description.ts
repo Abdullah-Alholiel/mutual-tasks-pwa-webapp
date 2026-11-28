@@ -7,6 +7,7 @@ import {
     getCorsHeaders,
     buildRateLimitResponse,
     getTodayDate,
+    getMonthResetMs,
     type AIUsageType
 } from './shared/utils';
 import { generateDescriptionWithAI, useN8n, type ProviderDeps } from './shared/aiProviders';
@@ -131,7 +132,7 @@ const handler: Handler = async (event: HandlerEvent) => {
                         ...aiHeaders,
                         'X-RateLimit-Limit': String(rateLimit.limit),
                         'X-RateLimit-Remaining': String(remainingHeader),
-                        'X-RateLimit-Reset': String(Date.now() + 86400000),
+                        'X-RateLimit-Reset': String(getMonthResetMs()),
                     },
                     body: JSON.stringify({ description: outcome.text }),
                 };
