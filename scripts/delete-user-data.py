@@ -41,21 +41,27 @@ Usage (owner session):
   CONTAINER override: --container my-rehearsal-db
 """
 import argparse
+import os
 import subprocess
 import sys
 from datetime import datetime, timezone
 
-PSQL_USER = "supabase_admin"
-PSQL_DB = "postgres"
-BACKUP_DIR = "/home/ubuntu/backups/momentum"
+PSQL_USER = os.environ.get("PSQL_USER", "supabase_admin")
+PSQL_DB = os.environ.get("PSQL_DB", "postgres")
+BACKUP_DIR = os.environ.get("DELETE_BACKUP_DIR", "/home/ubuntu/backups/momentum")
 
 
 def run_psql(container: str, sql: str, tuples: bool = True) -> str:
     cmd = ["docker", "exec", container, "psql", "-U", PSQL_USER, "-d", PSQL_DB,
            "-v", "ON_ERROR_STOP=1", "-q"]
     if tuples:
-        cmd += ["-tAc"]
-    cmd.append(sql)
+        cmd += ["-tAc", sql]
+    else:
+        # -c keeps the whole BEGIN..COMMIT script as ONE statement string; with
+        # ON_ERROR_STOP any failure exits non-zero and the open transaction
+        # aborts (psql treats a bare positional arg as a DBNAME — silently
+        # doing nothing — which a rehearsal caught on 2026-11-28).
+        cmd += ["-c", sql]
     res = subprocess.run(cmd, capture_output=True, text=True)
     if res.returncode != 0:
         raise RuntimeError(f"psql failed ({res.returncode}): {res.stderr.strip()}")
@@ -154,21 +160,38 @@ def main() -> int:
     if not args.execute:
         print("\nDRY-RUN: nothing deleted. Re-run with --execute to apply "
               "(a pg_dump safety copy is taken first).")
+        if shared_open or tasks_in_others:
+            print("With shared content kept, --execute performs a TOMBSTONE: all personal rows "
+                  "are deleted and the identity row is anonymized (deleted-<id>@deleted.invalid), "
+                  "because shared tasks/projects still reference it by FK. Add --purge-shared "
+                  "for a full hard delete (removes shared content for friends too).")
+        else:
+            print("No shared content outstanding: --execute performs a full HARD DELETE.")
         return 0
 
     # --- safety dump ---------------------------------------------------------
     ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     dump_path = f"{BACKUP_DIR}/pre-delete-{uid}-{ts}.sql"
     print(f"\n-- safety dump -> {dump_path}.gz --")
+    os.makedirs(BACKUP_DIR, exist_ok=True)
     pg_dump(args.container, dump_path)
     subprocess.run(["gzip", "-f", dump_path], check=True)
     print("dump OK")
+
+    # --- FK reality check (drives the mode) -----------------------------------
+    # The schema pins tasks.creator_id and projects.owner_id to the user row.
+    # If shared content survives (default mode), a HARD delete of the user row
+    # is IMPOSSIBLE without cascading deletes into friends' data — so the
+    # default is a TOMBSTONE: erase all personal rows, anonymize the identity
+    # row that shared content still references. --purge-shared removes the
+    # shared content too, which makes a full hard delete FK-clean.
+    hard_delete_possible = (shared_open == 0) and (tasks_in_others == 0)
 
     # --- delete plan, FK-safe, ONE transaction --------------------------------
     # Order: task-scoped dependents first (EXPLICIT — never rely on 004's
     # cascades; they may not be applied on prod yet), then tasks, then
     # project-scoped rows, then projects, then user-scoped tables, then the
-    # user row. NO 004-dependent ordering.
+    # identity row. NO 004-dependent ordering.
     stmts: list[str] = []
     stmts.append(f"DELETE FROM public.completion_logs WHERE user_id={uid};")
     if args.purge_shared:
@@ -185,28 +208,53 @@ def main() -> int:
         # others' notifications ABOUT the user's projects/tasks (content gone)
         stmts.append(f"DELETE FROM public.notifications WHERE user_id<>{uid} AND "
                      f"(project_id IN {owned} OR task_id IN {owned_tasks});")
-    # tasks to remove: owned projects' tasks always; creator-in-others' only on purge
     if args.purge_shared:
+        # everything the user created, plus all tasks inside owned projects
         tasks_to_delete = f"(SELECT id FROM public.tasks WHERE creator_id={uid} UNION {owned_tasks})"
     else:
-        tasks_to_delete = owned_tasks
+        # tasks inside owned SOLO projects only (shared content survives)
+        solo_owned = f"(SELECT id FROM public.projects WHERE owner_id={uid} AND NOT EXISTS (SELECT 1 FROM public.project_participants pp WHERE pp.project_id=projects.id AND pp.user_id<>{uid} AND pp.removed_at IS NULL))"
+        tasks_to_delete = f"(SELECT t.id FROM public.tasks t WHERE t.project_id IN {solo_owned})"
+        # tasks this user created inside OTHERS' projects: content others still
+        # use — the ROW stays (friends' apps reference it), but creator identity
+        # is anonymized below; and THEIR membership/participant rows on it were
+        # the user's, already removed above.
     stmts.append(f"DELETE FROM public.task_recurrence WHERE task_id IN {tasks_to_delete};")
     stmts.append(f"DELETE FROM public.tasks WHERE id IN {tasks_to_delete};")
-    stmts.append(f"DELETE FROM public.project_participants WHERE project_id IN {owned};")
-    stmts.append(f"DELETE FROM public.projects WHERE id IN {owned};")
+    if args.purge_shared:
+        stmts.append(f"DELETE FROM public.project_participants WHERE project_id IN {owned};")
+        stmts.append(f"DELETE FROM public.projects WHERE id IN {owned};")
     stmts.append(f"DELETE FROM public.project_participants WHERE user_id={uid};")
     stmts.append(f"DELETE FROM public.friends WHERE user_id={uid} OR friend_id={uid};")
     stmts.append(f"DELETE FROM public.sessions WHERE user_id={uid};")
     stmts.append(f"DELETE FROM public.magic_links WHERE user_id={uid};")
-    stmts.append(f"DELETE FROM public.users WHERE id={uid};")
 
-    print("\n-- executing (one transaction, rollback on any failure) --")
+    if args.purge_shared or hard_delete_possible:
+        stmts.append(f"DELETE FROM public.users WHERE id={uid};")
+        outcome = "HARD DELETE (user row removed)"
+    else:
+        # TOMBSTONE: shared content still references this user id
+        # (tasks.creator_id / projects.owner_id FKs). Anonymize the identity
+        # row; it keeps no personal data.
+        stmts.append(
+            f"UPDATE public.users SET name='Deleted User', handle='deleted-{uid}', "
+            f"email='deleted-{uid}@deleted.invalid', avatar='', "
+            f"notification_preferences=NULL, timezone='UTC' WHERE id={uid};")
+        outcome = "TOMBSTONE (identity anonymized; shared content kept for friends)"
+
+    print(f"\n-- executing ({outcome}; one transaction, rollback on any failure) --")
     for s in stmts:
         print("  " + s)
     run_psql(args.container, "BEGIN;\n" + "\n".join(stmts) + "\nCOMMIT;\n", tuples=False)
 
-    left = run_psql(args.container, f"SELECT count(*) FROM public.users WHERE id={uid};")
-    print(f"\nDONE. users rows left for id={uid}: {left} (expect 0)")
+    if args.purge_shared or hard_delete_possible:
+        left = run_psql(args.container, f"SELECT count(*) FROM public.users WHERE id={uid};")
+        print(f"\nDONE. users rows left for id={uid}: {left} (expect 0)")
+    else:
+        left = run_psql(args.container,
+                        f"SELECT name, handle, email FROM public.users WHERE id={uid};")
+        print(f"\nDONE. identity row now: {left}")
+        print("(a later --purge-shared run completes the hard delete)")
     return 0
 
 
