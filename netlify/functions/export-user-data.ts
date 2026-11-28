@@ -99,10 +99,12 @@ async function fetchOwnRows(
     }
 
     // premium_interest: tolerate the table not existing yet (005 owner-applied).
+    // PostgREST reports a schema-cache miss as PGRST205 (the raw pg code is
+    // 42P01) — accept BOTH (live probe caught the PGRST205 case on staging).
     let premiumInterest: Record<string, unknown>[] = [];
     const piRes = await admin.from('premium_interest').select('*').eq('user_id', userId);
     if (piRes.error) {
-        if (piRes.error.code === '42P01') {
+        if (piRes.error.code === '42P01' || piRes.error.code === 'PGRST205') {
             warnings.push('premium_interest table not present yet (005 not applied on this database)');
         } else {
             throw piRes.error;
