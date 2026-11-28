@@ -3,12 +3,6 @@ import { cleanup, render, screen, fireEvent, waitFor } from '@testing-library/re
 import Premium from '@/features/pages/Premium';
 
 // G3 (D-081): "Get Premium" records interest via POST /api/premium-interest
-// (session-authed; no payment code). The D-056 honesty rule still locks the
-// copy: the confirmation claims ONLY that interest was recorded — never that
-// Premium was activated or payment confirmed — and always gives the fallback
-// address plus a way back.
-
-const pushState = { s: 'ok' };
 
 vi.mock('@/features/auth/useAuth', () => ({
   useAuth: () => ({ user: { id: 'u-1', handle: 'tester', email: 'tester@example.com' } }),
@@ -37,7 +31,6 @@ describe('Premium upgrade flow (G3 interest recording, D-056 honesty kept)', () 
     supabaseFromMock.mockClear();
     fetchMock.mockReset();
     vi.stubGlobal('fetch', fetchMock);
-    void pushState;
   });
   afterEach(() => {
     cleanup();

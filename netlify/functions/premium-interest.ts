@@ -27,18 +27,18 @@ const THROTTLE_WINDOW_MS = 60 * 60 * 1000;
 // In-memory throttle (per isolate). Deliberately approximate: a burst across
 // isolates may exceed it slightly, but it stops accidental hammering and is
 // sufficient for a manual-billing interest button.
+// Counts SUCCESSES only (review fix, run 35): failed attempts (500s while 005
+// is not applied yet, or 400 validation) must not burn the user's slots.
 const hits = new Map<number, number[]>();
 
 function throttled(userId: number): boolean {
     const now = Date.now();
     const windowStart = now - THROTTLE_WINDOW_MS;
     const recent = (hits.get(userId) ?? []).filter((t) => t > windowStart);
+    hits.set(userId, recent);
     if (recent.length >= THROTTLE_LIMIT) {
-        hits.set(userId, recent);
         return true;
     }
-    recent.push(now);
-    hits.set(userId, recent);
     // Keep the map bounded: drop entries seen nowhere in the last window.
     if (hits.size > 1000) {
         for (const [uid, times] of hits) {
@@ -46,6 +46,14 @@ function throttled(userId: number): boolean {
         }
     }
     return false;
+}
+
+function recordSuccess(userId: number): void {
+    const now = Date.now();
+    const windowStart = now - THROTTLE_WINDOW_MS;
+    const recent = (hits.get(userId) ?? []).filter((t) => t > windowStart);
+    recent.push(now);
+    hits.set(userId, recent);
 }
 
 const handler: Handler = async (event: HandlerEvent) => {
@@ -117,6 +125,7 @@ const handler: Handler = async (event: HandlerEvent) => {
         }
 
         console.log('[Premium Interest] Recorded:', { userId });
+        recordSuccess(userId);
         return { statusCode: 200, headers, body: JSON.stringify({ ok: true }) };
     } catch (error) {
         console.error('[Premium Interest] Function error:', error);

@@ -261,6 +261,50 @@ describe('G3: POST /api/premium-interest (D-081)', () => {
         expect(res.statusCode).toBe(405);
     });
 
+    it('throttle counts SUCCESSES only: 500s never burn slots', async () => {
+        verifyMock.mockResolvedValue(42);
+        const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+        // Table missing (005 not applied) → every insert 500s.
+        sbFrom.mockImplementation((table: string) => {
+            if (table === 'users') {
+                return {
+                    select: () => ({
+                        eq: () => ({
+                            maybeSingle: () => Promise.resolve({ data: { email: 'u@x.co' }, error: null }),
+                        }),
+                    }),
+                };
+            }
+            return {
+                insert: vi.fn().mockResolvedValue({
+                    error: { code: '42P01', message: 'relation "premium_interest" does not exist' },
+                }),
+            };
+        });
+        const mod = await import('../../netlify/functions/premium-interest');
+        // Eight failed attempts in a row…
+        for (let i = 0; i < 8; i++) {
+            const res = await call(mod.handler, authedEvent({}));
+            expect(res.statusCode).toBe(500);
+        }
+        // …then the table "appears" (owner applied 005) → the next attempt succeeds.
+        sbFrom.mockImplementation((table: string) => {
+            if (table === 'users') {
+                return {
+                    select: () => ({
+                        eq: () => ({
+                            maybeSingle: () => Promise.resolve({ data: { email: 'u@x.co' }, error: null }),
+                        }),
+                    }),
+                };
+            }
+            return { insert: vi.fn().mockResolvedValue({ error: null }) };
+        });
+        const ok = await call(mod.handler, authedEvent({}));
+        expect(ok.statusCode).toBe(200);
+        errSpy.mockRestore();
+    });
+
     it('OPTIONS preflight returns 200 empty', async () => {
         const handler = await loadHandler();
         const res = await call(handler, { httpMethod: 'OPTIONS', headers: {}, body: undefined });

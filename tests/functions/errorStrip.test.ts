@@ -25,6 +25,7 @@ vi.mock('../../netlify/functions/shared/utils', () => ({
     }),
     AI_USAGE_LIMITS: { project_generation: 3, description_generation: 20 },
     getTodayDate: () => '2026-11-10',
+    getMonthResetMs: () => Date.parse('2026-12-01T00:00:00Z'),
 }));
 
 vi.mock('@supabase/supabase-js', () => ({

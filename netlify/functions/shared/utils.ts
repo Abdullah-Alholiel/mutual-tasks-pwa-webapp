@@ -23,6 +23,12 @@ function monthRange(): { start: string; endExclusive: string } {
     return { start, endExclusive };
 }
 
+/** Epoch ms of the next UTC month start (G3: monthly window metadata). */
+export function getMonthResetMs(): number {
+    const now = new Date();
+    return Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1);
+}
+
 export async function checkRateLimit(
     supabaseAdmin: SupabaseClient,
     userId: number,

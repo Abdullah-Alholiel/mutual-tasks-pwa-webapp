@@ -2,18 +2,21 @@
 // AI Error Messages - Centralized Error Handling for AI Features
 // ============================================================================
 
+import { PLAN_LIMITS } from '@/lib/planLimits';
+
 /**
  * Tailored error messages for different AI service failure scenarios
  */
 export const AI_ERROR_MESSAGES = {
-    // Rate Limit Errors
+    // Rate Limit Errors (numbers come from the shared planLimits module —
+    // same source the server enforces; never hardcode them)
     LIMIT_EXCEEDED_PROJECT: {
         title: 'Monthly limit reached',
-        description: "You've used all 3 AI project generations for this month. Your allowance resets on the 1st.",
+        description: `You've used all ${PLAN_LIMITS.free.project_generation} AI project generations for this month. Your allowance resets on the 1st.`,
     },
     LIMIT_EXCEEDED_DESCRIPTION: {
         title: 'Monthly limit reached',
-        description: "You've used all 20 AI description generations for this month. Your allowance resets on the 1st.",
+        description: `You've used all ${PLAN_LIMITS.free.description_generation} AI description generations for this month. Your allowance resets on the 1st.`,
     },
     LIMIT_WARNING_PROJECT: (remaining: number) => ({
         title: 'Limited Uses Remaining',
