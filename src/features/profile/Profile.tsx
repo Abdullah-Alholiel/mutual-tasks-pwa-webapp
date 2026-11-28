@@ -19,6 +19,9 @@ import { getIconByName } from '@/lib/projects/projectIcons';
 import { adjustColorOpacity } from '@/lib/colorUtils';
 import { DEFAULT_PROJECT_COLOR } from '@/constants/projectColors';
 import { LogoutConfirmationDialog } from '@/components/LogoutConfirmationDialog';
+import { Download, LifeBuoy } from 'lucide-react';
+import { getSessionToken } from '@/lib/auth/sessionStorage';
+import { downloadMyData, type ExportUiState } from '@/lib/users/exportUserData';
 
 interface ProfileProps {
   isInternalSlide?: boolean;
@@ -37,6 +40,40 @@ const Profile = ({ isInternalSlide: _isInternalSlide, isActive: _isActive = true
   // Logout confirmation dialog state
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  // Your-data card (D-082 PDPL export) — EN/AR like Premium.tsx, dir while mounted
+  const [isAr, setIsAr] = useState(false);
+  useEffect(() => {
+    setIsAr((navigator.language || '').toLowerCase().startsWith('ar'));
+    document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+    return () => {
+      document.documentElement.dir = 'ltr';
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAr]);
+
+  const [exportState, setExportState] = useState<ExportUiState>({ s: 'idle' });
+
+  const openSupport = () => {
+    window.location.href = 'mailto:momentum.pwa@gmail.com?subject=' +
+      encodeURIComponent(isAr ? 'طلب حذف الحساب' : 'Momentum account deletion request');
+  };
+
+  const handleExport = async () => {
+    if (exportState.s === 'loading') return;
+    const token = getSessionToken();
+    if (!token) {
+      setExportState({ s: 'error', retryable: false });
+      return;
+    }
+    setExportState({ s: 'loading' });
+    const result = await downloadMyData(token);
+    if (result.ok) {
+      setExportState({ s: 'done', fileName: result.fileName, count: result.count });
+    } else {
+      setExportState({ s: 'error', retryable: result.retryable });
+    }
+  };
 
   // Force refresh stats when profile page loads (only once)
   useEffect(() => {
@@ -247,6 +284,17 @@ const Profile = ({ isInternalSlide: _isInternalSlide, isActive: _isActive = true
         </Card>
       </motion.div>
 
+      {/* Your data (D-082 PDPL): export + deletion path. Plain Card — first
+          paint must NOT depend on a JS animation (L0 lesson). */}
+      <Card className="p-4 md:p-6">
+        <DataSection
+          isAr={isAr}
+          exportState={exportState}
+          onExport={handleExport}
+          onSupport={openSupport}
+        />
+      </Card>
+
       {/* Logout Button - Mobile Only */}
       {isMobile && (
         <motion.div
@@ -277,5 +325,116 @@ const Profile = ({ isInternalSlide: _isInternalSlide, isActive: _isActive = true
     </div>
   );
 };
+
+/**
+ * Your-data card (D-082 PDPL): "Export my data" JSON download of the
+ * signed-in user's own rows only, plus the deletion-via-support note the
+ * privacy policy promises (legalContent.ts "Data retention and deletion").
+ * UX states: idle / loading / done / error(retryable) / error(session).
+ * Copy standard: failures say what happened + why + what to do next, EN+AR.
+ */
+const DATA_STR = {
+  en: {
+    label: 'Your data',
+    title: 'Export or delete your data',
+    body: 'Download a copy of everything Momentum keeps about you — your account, projects, tasks, completions, notifications, friends and AI usage. Only your own data is included.',
+    export: 'Export my data',
+    exporting: 'Preparing download…',
+    done: (fileName: string) => `Downloaded ${fileName}. It contains only your own data.`,
+    errTemporary: 'The download did not go through. That looks temporary on our side — please try again in a minute.',
+    errSession: 'Your session may have expired. Sign in again and try once more.',
+    retry: 'Try again',
+    deleteTitle: 'Delete your account',
+    deleteBody: 'Deleting your account removes your data. Email us from your sign-in address and we will handle it — shared projects you take part in stay with their owners unless you ask us to remove them too.',
+    support: 'Email support',
+  },
+  ar: {
+    label: 'بياناتك',
+    title: 'تصدير بياناتك أو حذفها',
+    body: 'نزّل نسخة من كل ما يحفظه «مومنتم» عنك: حسابك، ومشاريعك، ومهامك، وإنجازاتك، وإشعاراتك، وصداقاتك، واستخدامك للذكاء الاصطناعي. لا تُضمَّن إلا بياناتك الخاصة.',
+    export: 'تصدير بياناتي',
+    exporting: 'جارٍ تجهيز التنزيل…',
+    done: (fileName: string) => `تم تنزيل ${fileName}. لا يحتوي إلا على بياناتك الخاصة.`,
+    errTemporary: 'لم يكتمل التنزيل. يبدو أنه عطل مؤقت لدينا — حاول مرة أخرى بعد دقيقة.',
+    errSession: 'قد تكون جلستك منتهية. سجّل الدخول من جديد وحاول مرة أخرى.',
+    retry: 'إعادة المحاولة',
+    deleteTitle: 'حذف حسابك',
+    deleteBody: 'حذف الحساب يحذف بياناتك. راسلنا من عنوان بريدك الذي تسجل به وسننفذ الطلب — تبقى المشاريع المشتركة التي تشارك فيها مع أصحابها ما لم تطلب إزالتها أيضاً.',
+    support: 'مراسلة الدعم',
+  },
+} as const;
+
+function DataSection(props: {
+  isAr: boolean;
+  exportState: ExportUiState;
+  onExport: () => void;
+  onSupport: () => void;
+}) {
+  const { isAr, exportState, onExport, onSupport } = props;
+  const t = isAr ? DATA_STR.ar : DATA_STR.en;
+  const busy = exportState.s === 'loading';
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-2">
+        <Download className="w-5 h-5 text-primary" />
+        <h3 className="text-lg md:text-xl font-bold">{t.title}</h3>
+      </div>
+      <div className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground/60">
+        {t.label}
+      </div>
+      <p className="text-sm text-muted-foreground">{t.body}</p>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          onClick={onExport}
+          disabled={busy}
+          variant="outline"
+          className="font-semibold"
+        >
+          {busy ? (
+            <InlineLoader size={16} />
+          ) : (
+            <Download className="w-4 h-4 mr-2" />
+          )}
+          {busy ? t.exporting : t.export}
+        </Button>
+      </div>
+
+      {exportState.s === 'done' && (
+        <p role="status" className="text-sm text-emerald-700 dark:text-emerald-400">
+          {t.done(exportState.fileName)}
+        </p>
+      )}
+      {exportState.s === 'error' && (
+        <div role="status" className="space-y-2">
+          <p className="text-sm text-destructive">
+            {exportState.retryable ? t.errTemporary : t.errSession}
+          </p>
+          {exportState.retryable && (
+            <Button onClick={onExport} variant="ghost" className="h-8 px-3 text-sm underline">
+              {t.retry}
+            </Button>
+          )}
+        </div>
+      )}
+
+      <div className="pt-2 border-t border-border/40">
+        <div className="flex items-center gap-2 mb-1.5">
+          <LifeBuoy className="w-4 h-4 text-muted-foreground" />
+          <h4 className="text-sm font-semibold">{t.deleteTitle}</h4>
+        </div>
+        <p className="text-sm text-muted-foreground mb-2.5">{t.deleteBody}</p>
+        <button
+          type="button"
+          onClick={onSupport}
+          className="text-sm font-medium text-primary underline underline-offset-2 hover:opacity-80"
+        >
+          {t.support}
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export default Profile;
