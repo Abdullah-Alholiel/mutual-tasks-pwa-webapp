@@ -138,9 +138,18 @@ describe('export-user-data (D-082)', () => {
         }
     });
 
-    it('200: premium_interest missing table (42P01) degrades to [] not 500', async () => {
+    it('200: premium_interest missing table (PGRST205/42P01) degrades to [] not 500', async () => {
         verifyMock.mockResolvedValue(7);
         errorTable = 'premium_interest';
+        const res = await call(mkEvent());
+        expect(res.statusCode).toBe(200);
+        expect(JSON.parse(res.body).premium_interest).toEqual([]);
+    });
+
+    it('200: premium_interest 42P01 (raw pg code variant) also degrades to []', async () => {
+        verifyMock.mockResolvedValue(7);
+        errorTable = 'premium_interest';
+        errorCode = '42P01';
         const res = await call(mkEvent());
         expect(res.statusCode).toBe(200);
         expect(JSON.parse(res.body).premium_interest).toEqual([]);
