@@ -89,6 +89,13 @@ def main() -> int:
     args = ap.parse_args()
 
     email = args.email.strip()
+    # Owner-only tool, but the owner may paste an email copied from a support
+    # message — validate the shape BEFORE it goes anywhere near SQL. Anything
+    # outside a plain email (quotes, semicolons, whitespace) is refused.
+    import re
+    if not re.fullmatch(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", email):
+        print(f"ERROR: {email!r} does not look like a plain email address — refusing.", file=sys.stderr)
+        return 2
     mode = "EXECUTE" if args.execute else "DRY-RUN"
     print(f"== Momentum account-deletion ({mode}) ==")
     print(f"container: {args.container}  email: {email}")

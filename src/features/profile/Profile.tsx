@@ -21,6 +21,7 @@ import { DEFAULT_PROJECT_COLOR } from '@/constants/projectColors';
 import { LogoutConfirmationDialog } from '@/components/LogoutConfirmationDialog';
 import { Download, LifeBuoy } from 'lucide-react';
 import { getSessionToken } from '@/lib/auth/sessionStorage';
+import { SUPPORT_EMAIL } from '@/features/pages/legalContent';
 import { downloadMyData, type ExportUiState } from '@/lib/users/exportUserData';
 
 interface ProfileProps {
@@ -55,7 +56,7 @@ const Profile = ({ isInternalSlide: _isInternalSlide, isActive: _isActive = true
   const [exportState, setExportState] = useState<ExportUiState>({ s: 'idle' });
 
   const openSupport = () => {
-    window.location.href = 'mailto:momentum.pwa@gmail.com?subject=' +
+    window.location.href = 'mailto:' + SUPPORT_EMAIL + '?subject=' +
       encodeURIComponent(isAr ? 'طلب حذف الحساب' : 'Momentum account deletion request');
   };
 
@@ -341,7 +342,7 @@ const DATA_STR = {
     export: 'Export my data',
     exporting: 'Preparing download…',
     done: (fileName: string) => `Downloaded ${fileName}. It contains only your own data.`,
-    errTemporary: 'The download did not go through. That looks temporary on our side — please try again in a minute.',
+    errTemporary: 'The download did not go through. Check your connection, then try again in a minute — if it keeps failing, it is likely a temporary problem on our side.',
     errSession: 'Your session may have expired. Sign in again and try once more.',
     retry: 'Try again',
     deleteTitle: 'Delete your account',
@@ -355,7 +356,7 @@ const DATA_STR = {
     export: 'تصدير بياناتي',
     exporting: 'جارٍ تجهيز التنزيل…',
     done: (fileName: string) => `تم تنزيل ${fileName}. لا يحتوي إلا على بياناتك الخاصة.`,
-    errTemporary: 'لم يكتمل التنزيل. يبدو أنه عطل مؤقت لدينا — حاول مرة أخرى بعد دقيقة.',
+    errTemporary: 'لم يكتمل التنزيل. تحقق من اتصالك ثم حاول مرة أخرى بعد دقيقة — إن استمرت المشكلة فالغالب أنها مشكلة مؤقتة لدينا.',
     errSession: 'قد تكون جلستك منتهية. سجّل الدخول من جديد وحاول مرة أخرى.',
     retry: 'إعادة المحاولة',
     deleteTitle: 'حذف حسابك',
@@ -412,7 +413,7 @@ function DataSection(props: {
             {exportState.retryable ? t.errTemporary : t.errSession}
           </p>
           {exportState.retryable && (
-            <Button onClick={onExport} variant="ghost" className="h-8 px-3 text-sm underline">
+            <Button onClick={onExport} variant="ghost" className="h-11 px-4 text-sm underline">
               {t.retry}
             </Button>
           )}

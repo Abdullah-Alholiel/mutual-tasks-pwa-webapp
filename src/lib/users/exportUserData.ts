@@ -69,7 +69,8 @@ export async function downloadMyData(
     data.completion_logs.length +
     data.notifications.length +
     data.friends.length +
-    data.ai_usage.length;
+    data.ai_usage.length +
+    data.premium_interest.length;
 
   const dateStamp = data.exported_at.slice(0, 10).replace(/-/g, '');
   const fileName = `momentum-export-${dateStamp}.json`;
