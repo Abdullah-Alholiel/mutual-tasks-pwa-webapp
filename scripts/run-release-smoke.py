@@ -83,6 +83,25 @@ def check_site(site):
                          headers={**auth, "Content-Type": "application/json"}, data=b"{}")
     add(site, "email function reachable", code == 400, f"HTTP {code} (400 = up, asks for fields)")
 
+    # ── 401-unauth legs (run 37, D-083): the session-authenticated Pages
+    # Functions must answer an EXACT unauth JSON error, never HTML/200/204.
+    # _routes.json maps /api/* to these same functions on Pages (pages-config
+    # CLIENT_API is the route contract), so one leg covers both hosts.
+    for fn, note in (("export-user-data", "PDPL export"),
+                     ("premium-interest", "premium interest"),
+                     ("ai-generated-description", "AI description")):
+        code, _, body = http(f"{site}/api/{fn}", method="POST", data=b"{}")
+        ok = False
+        try:
+            j = json.loads(body.decode("utf-8", "replace") or "{}")
+            ok = code == 401 and isinstance(j, dict) and j.get("error")
+            if isinstance(j.get("error"), dict):
+                ok = False
+        except Exception:
+            pass
+        add(site, f"unauth {note} endpoint answers 401 JSON", ok,
+            f"HTTP {code} body={body[:80]!r}")
+
 
 def main():
     sites = [a for a in sys.argv[1:] if not a.startswith("--")]
