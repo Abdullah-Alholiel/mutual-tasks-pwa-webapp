@@ -118,5 +118,25 @@
       "chromium": true,
       "webkit": true
     }
+  },
+  {
+    "time": "2026-11-29T17:51:43.498Z",
+    "commit": "51b26b6",
+    "pass": true,
+    "url": "https://staging.social-momentum-8zq.pages.dev",
+    "engines": {
+      "chromium": true,
+      "webkit": true
+    }
+  },
+  {
+    "time": "2026-11-29T18:03:23.111Z",
+    "commit": "51b26b6",
+    "pass": true,
+    "url": "https://staging.social-momentum-8zq.pages.dev",
+    "engines": {
+      "chromium": true,
+      "webkit": true
+    }
   }
 ]

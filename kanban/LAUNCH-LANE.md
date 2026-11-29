@@ -182,8 +182,23 @@ production outranks the lane.
       endpoint; env.AI + openrouter.ai present in the served function bundle). STILL OPEN (moves to
       L4d + the L4b cutover report): signed-in generation proof with measured neurons + forced-
       fallback drill — needs the qa-bot test account (L4d) or an owner-session sign-in.
-- [ ] L4d · Scheduled acceptance tests on staging + RELEASE-CANDIDATE.md for the owner's promote card
+- [x] L4d · Scheduled acceptance tests on staging + RELEASE-CANDIDATE.md for the owner's promote card
       (owner 2026-11-16; spec in the DECISIONS.md row "Scheduled acceptance tests on staging").
+      DONE 2026-11-29 run 37: the D-075 bar met mechanically — aiProof blocker resolved by the
+      owner session (D-085: CF_ACCOUNT_ID + CF_AI_TOKEN set on both Pages envs; REST path PR #44
+      needs no binding), plus a run-37 runner fix (62b4273: aiProof DESC extraction imported json
+      but not sys — the proof could never PASS since the line shipped; every post-REST-path
+      "aiProof FAIL" was a false negative). TWO GREEN RUNS 10 min apart on deployed 51b26b6 ==
+      staging HEAD: 17:51:43 + 18:02 UTC — aiProof PASS both (workers-ai,
+      @cf/mistralai/mistral-small-3.1-24b-instruct, usage 168/174 tokens), engines chromium 8/8 +
+      webkit 8/8 both, cleanup ZERO both, deploy freshness enforced both. RELEASE-CANDIDATE.md
+      auto-written 18:03:23Z (commit range main..51b26b6 = 18 commits, RC → the owner's promote
+      card). Full smoke 23/23. The forced-fallback drill (AI_PROVIDER_MODE = Pages env change)
+      stays owner-side. NOTE for the promote: production lacks export-user-data +
+      premium-interest functions until it (run-37 PR #48 route contract; prod answers 405-empty
+      on those two paths today), and 005 premium_interest is NOT yet applied on prod
+      (premium_interest table absent, read-only check 18:05 UTC 2026-11-29) — the Get Premium
+      button answers a generic error on ALL deploys until 005 lands (open in OWNER-QUEUE).
       UPDATE 2026-11-25 run 30 (owner-blocked, mechanically): the D-075 contract's signed-in AI
       proof FAILS on BOTH acceptance runs this run (204-empty from the legacy n8n branch —
       netlify/functions/ai-generated-description.ts:205-207 — meaning the Workers-AI `AI` binding
@@ -274,8 +289,11 @@ production outranks the lane.
       import.meta.env.DEV so prod builds dead-code-eliminate it. Staging redeployed
       (smoke 12/12), Pages prod smoke 12/12. REMAINS: pr-agent — needs an owner key
       (CodiumAI/Qodo), see OWNER-QUEUE.
-- [ ] L8 · Off-site backup script to the shared Oracle bucket (A9; build and test against a local
-      folder until the owner supplies the bucket link) + first full restore drill.
+- [ ] L8 · Off-site backup to the shared Oracle bucket — UPLOAD HALF DONE outside the factory
+      (D-090, 2026-11-29: ~/momentum-supabase/ops/offsite-backup.sh + nightly timer, upload +
+      checksum proven, scratch-DB restore drill passed; D-084 superseded — factory must NOT build
+      an upload script). REMAINS for the factory: a download-from-bucket restore drill (needs a
+      one-day READ link from the owner, queued in OWNER-QUEUE).
 - [ ] L9 · Monitoring drill: injected failure reaches Telegram; external uptime probe (A10).
 - [ ] L10 · Core-loop browser proof on staging then production, EN + AR (A11).
 - [ ] L11 · Launch-readiness report against C1–C6 (the hosting switch itself moved to L4b); retire

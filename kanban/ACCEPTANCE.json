@@ -1,57 +1,57 @@
 {
-  "time": "2026-11-29T17:43:27.472Z",
+  "time": "2026-11-29T18:03:23.111Z",
   "url": "https://staging.social-momentum-8zq.pages.dev",
   "engines": {
     "chromium": {
       "phase": "browser",
       "engine": "chromium",
       "url": "https://staging.social-momentum-8zq.pages.dev",
-      "time": "2026-11-29T17:42:26.711Z",
-      "projectName": "QA 2026-11-29T17:42 project",
+      "time": "2026-11-29T18:02:27.097Z",
+      "projectName": "QA 2026-11-29T18:02 project",
       "taskTitles": [
-        "QA 2026-11-29T17:42 task one",
-        "QA 2026-11-29T17:42 task rt"
+        "QA 2026-11-29T18:02 task one",
+        "QA 2026-11-29T18:02 task rt"
       ],
       "steps": [
         {
           "name": "app loads signed-out",
           "pass": true,
-          "ms": 2117
+          "ms": 1617
         },
         {
           "name": "sign in as @qa-bot (session token from DB)",
           "pass": true,
-          "ms": 768
+          "ms": 759
         },
         {
           "name": "create a project",
           "pass": true,
-          "ms": 1840
+          "ms": 1958
         },
         {
           "name": "add a task to the project",
           "pass": true,
-          "ms": 1151
+          "ms": 1025
         },
         {
           "name": "complete the task",
           "pass": true,
-          "ms": 3326
+          "ms": 3340
         },
         {
           "name": "realtime update visible in a second tab",
           "pass": true,
-          "ms": 3277
+          "ms": 3470
         },
         {
           "name": "delete the project via UI",
           "pass": true,
-          "ms": 4728
+          "ms": 4835
         },
         {
           "name": "AR: legal page renders Arabic with dir=rtl",
           "pass": true,
-          "ms": 248
+          "ms": 234
         }
       ],
       "realtime": "delivered",
@@ -61,52 +61,52 @@
       "phase": "browser",
       "engine": "webkit",
       "url": "https://staging.social-momentum-8zq.pages.dev",
-      "time": "2026-11-29T17:42:47.244Z",
-      "projectName": "QA 2026-11-29T17:42 project",
+      "time": "2026-11-29T18:02:46.413Z",
+      "projectName": "QA 2026-11-29T18:02 project",
       "taskTitles": [
-        "QA 2026-11-29T17:42 task one",
-        "QA 2026-11-29T17:42 task rt"
+        "QA 2026-11-29T18:02 task one",
+        "QA 2026-11-29T18:02 task rt"
       ],
       "steps": [
         {
           "name": "app loads signed-out",
           "pass": true,
-          "ms": 3080
+          "ms": 2171
         },
         {
           "name": "sign in as @qa-bot (session token from DB)",
           "pass": true,
-          "ms": 802
+          "ms": 617
         },
         {
           "name": "create a project",
           "pass": true,
-          "ms": 9045
+          "ms": 9923
         },
         {
           "name": "add a task to the project",
           "pass": true,
-          "ms": 3351
+          "ms": 3311
         },
         {
           "name": "complete the task",
           "pass": true,
-          "ms": 6724
+          "ms": 6459
         },
         {
           "name": "realtime update visible in a second tab",
           "pass": true,
-          "ms": 7239
+          "ms": 5410
         },
         {
           "name": "delete the project via UI",
           "pass": true,
-          "ms": 5656
+          "ms": 5621
         },
         {
           "name": "AR: legal page renders Arabic with dir=rtl",
           "pass": true,
-          "ms": 381
+          "ms": 347
         }
       ],
       "realtime": "delivered",
@@ -120,11 +120,11 @@
     "statsRestored": true
   },
   "sessionCreated": 0,
-  "pass": false,
-  "commit": "a9b2e28",
-  "deployedCommit": "a9b2e28",
+  "pass": true,
+  "commit": "51b26b6",
+  "deployedCommit": "51b26b6",
   "aiProof": {
-    "pass": false,
-    "detail": "aiProof: FAIL http=200 provider=workers-ai desc=none"
+    "pass": true,
+    "detail": "aiProof: PASS provider=workers-ai usage={\"prompt_tokens\":139,\"completion_tokens\":35,\"total_tokens\":174} desc=Conduct AI proofing for QA by November 29, 2026, at 6:02 PM. Ensure thorough tes"
   }
 }

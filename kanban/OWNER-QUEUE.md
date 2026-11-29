@@ -7,9 +7,10 @@ and strike the line by moving it to the resolved section below — never delete 
 ## Open
 
 - 2026-11-22 · **Apply 004 scoped RLS on prod — NOW UNBLOCKED, needs the owner go** (OWNER-ONLY: RLS on prod). The promote went live 2026-11-22 (PR #30, a639872, Pages production, smoke 12/12), so the D-066 order ("ship the new app version first, then apply 004 right after") is satisfied. Rollout: fresh dump → quiet window → apply 004 → live gateway header probe (x-momentum-session) → 24 h watch. Rehearsal 65/65 (kanban/RUNS/rehearsal-004.txt); rollback script restores pre-tightening state verbatim. Execute in the owner/Claude session; factory verifies after · run 23
-- 2026-11-22 · **L4b step 4 — switch functions APP_URL to the production address** (Claude/VPS change, not factory): sign-in links still point at the staging preview until this lands (documented at L1, 2026-11-13 16:42) · run 23
 - 2026-11-22 · Netlify retirement: production is Cloudflare Pages since 2026-11-22 17:45 UTC; Netlify stays untouched as fallback for 48 h (until ≈2026-11-24), then retires on a separate owner yes · L4b step 5, run 23
-- 2026-11-22 · Oracle backup bucket link (D-067: "Later, after the cutover" — the cutover landed today, so this is now actionable; needed for launch condition C3 + the L8 restore drill) · run 23
+- 2026-11-29 · **One-day READ link from the Oracle bucket** (owner, 5 min): the offsite link is
+  write-only by design; a download-from-bucket restore drill (the remaining L8 half) needs a
+  temporary read link from the owner. Upcoming: Claude session walks through it · D-090 follow-up
 - 2026-11-16 · iPhone ?diag=1 readout of the L0 sign-in visibility issue (open https://staging.social-momentum-8zq.pages.dev/?diag=1, tap COPY THIS TEXT, paste to chat) · L0 lane item, panel now ships from the repo (D-029); re-raised by the owner 2026-11-22 (D-063). UPDATE run 24 2026-11-22: the fix is on staging (PRs #31/#32 — WebKit cold 1.09s); production gets it at the next promote, so the iPhone readout is most useful AFTER that promote lands
 - standing · lawyer review of privacy and terms (C6) — draft is current as of PR #29; tracked in LAUNCH-LANE.md "Waiting on the owner"
 - 2026-11-27 · **semgrep enforce-by 2026-12-11 (default+48h-veto)**: the new advisory gate (PR #43) flips to ENFORCING on 2026-12-11 unless the owner vetoes in chat/board; baseline at flip = 0 findings on 252 files · run 33
@@ -18,6 +19,16 @@ and strike the line by moving it to the resolved section below — never delete 
 
 ## Resolved
 
+- 2026-11-22 · **L4b step 4 — switch functions APP_URL to the production address** — RESOLVED
+  2026-11-29 (D-089, owner go; DONE by Claude 16:25 UTC): APP_URL + VITE_APP_URL now
+  https://social-momentum-8zq.pages.dev, momentum-functions recreated, owner real-test 16:44
+  (email → tap → signed in). Side effect: links requested on staging now open production.
+  Rollback: ~/backups/claude-hermes/20261129-1625-momentum-app-url-prod/ · run 23 → run 37
+- 2026-11-22 · Oracle backup bucket link — RESOLVED 2026-11-29 (D-090, owner go, option A shared
+  Oracle link): Claude built ~/momentum-supabase/ops/offsite-backup.sh + momentum-offsite.timer
+  (03:20 UTC nightly, gpg AES256, write-only bucket vps-backups); first upload 16:53 UTC proven,
+  restore drill into a scratch DB passed (13/13 tables). Factory: do NOT build an upload script
+  (D-084 superseded); L8 is now only the download-drill half · run 23 → run 37
 - 2026-11-16 · **Promote/production decision** (Netlify prod fails the signed-out-data smoke check; options: promote to Netlify or go straight to the Cloudflare cutover) → DONE 2026-11-22 run 23: owner go D-064 + order D-066; PR #30 merged (a639872); production deployed to Cloudflare Pages (--branch main, deployment 8dc06f40); FULL SMOKE 12/12 PASS on https://social-momentum-8zq.pages.dev INCLUDING "signed-out visitor downloads no user data"; release-verify + security PASS on main. Cloudflare Pages is production · kanban/RUNS/20261122T1735Z-run23.md
 - 2026-11-16 · Confirm the Pages project env vars include VITE_ONESIGNAL_APP_ID → RESOLVED: settings were set for preview AND production by Claude with the owner 2026-11-15 (9 each, incl. secrets + AI binding, D-044/L4b UPDATE); every factory deploy pins the id from the live bundle with the D-052 drift guard (fa9620b0-…923d), and the production deploy passed that gate + full smoke 2026-11-22 · run 23
 - 2026-11-18 · Realtime under scoped policies (accept short-term vs build the fix) → ANSWERED 2026-11-22 D-065: owner accepts the loss of live updates for now; app works via optimistic updates + refetch-on-focus; build signed live updates AFTER launch · run 23
