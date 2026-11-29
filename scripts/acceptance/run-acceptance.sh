@@ -126,7 +126,7 @@ ai_proof() {
   PROVIDER=$(grep -i '^x-ai-provider:' "$HDRFILE" 2>/dev/null | tr -d '\r' | cut -d' ' -f2 | head -1 || true)
   USAGE=$(grep -i '^x-ai-usage:' "$HDRFILE" 2>/dev/null | tr -d '\r' | cut -d' ' -f2- | head -1 || true)
   local DESC
-  DESC=$(python3 -c 'import json; print(json.load(open(sys.argv[1])).get("description","")[:120])' "$OUTDIR/ai-proof-body.json" 2>/dev/null || true)
+  DESC=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("description","")[:120])' "$OUTDIR/ai-proof-body.json" 2>/dev/null || true)
   if [ "$CODE" = "200" ] && [ -n "$DESC" ] && [ -n "$PROVIDER" ]; then
     echo "aiProof: PASS provider=$PROVIDER usage=${USAGE:-n/a} desc=${DESC:0:80}"
     return 0
