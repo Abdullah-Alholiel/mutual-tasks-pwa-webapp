@@ -136,9 +136,14 @@ try {
     await page.waitForTimeout(2500);
   });
 
-  // 6. Realtime: second tab in the SAME context shares the session; a new task
-  //    from tab 1 must appear in tab 2 without a reload (postgres_changes)
-  await step('realtime update visible in a second tab', async () => {
+  // 6. Cross-tab consistency WITHOUT realtime push (D-065: header-scoped RLS
+  //    stops postgres_changes delivery entirely; owner accepted). Tab 2 opens
+  //    the project; tab 1 creates a task; tab 2 must show it after
+  //    refocus/refetch (refetchOnWindowFocus is wired on the tasks hooks) —
+  //    with a deterministic reload fallback. Proves the row persisted and is
+  //    visible to another client of the same user. (004-v3 brief: acceptance
+  //    step 6 must change in the same PR as the rules.)
+  await step('second tab shows the new task after refocus/refetch', async () => {
     const page2 = await context.newPage();
     await page2.goto(`${STAGING_URL}/`, { waitUntil: 'domcontentloaded', timeout: 45000 });
     await waitAppVisible(page2);
@@ -148,15 +153,21 @@ try {
     await page.locator('#title').fill(TASK_TITLES[1]);
     await page.getByRole('button', { name: 'Create Task' }).click();
     await page.getByText(TASK_TITLES[1]).first().waitFor({ timeout: 20000 });
-    let delivered = true;
+    let path = 'refocus';
     try {
-      await page2.getByText(TASK_TITLES[1]).first().waitFor({ timeout: 20000 });
+      await page2.bringToFront();
+      await page2.evaluate(() => {
+        window.dispatchEvent(new Event('focus'));
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      await page2.getByText(TASK_TITLES[1]).first().waitFor({ timeout: 8000 });
     } catch {
-      delivered = false;
+      path = 'reload';
+      await page2.reload({ waitUntil: 'domcontentloaded' });
+      await page2.getByText(TASK_TITLES[1]).first().waitFor({ timeout: 20000 });
     }
     await page2.close();
-    result.realtime = delivered ? 'delivered' : 'NOT delivered';
-    if (!delivered) throw new Error('second tab did not show the new task within 20s (D-065 watch)');
+    result.crossTab = path;
   });
 
   // 7. Delete the project through the UI (Settings → Delete Project → Delete Everything)
