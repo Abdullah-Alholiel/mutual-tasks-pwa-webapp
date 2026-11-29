@@ -83,6 +83,26 @@ def check_site(site):
                          headers={**auth, "Content-Type": "application/json"}, data=b"{}")
     add(site, "email function reachable", code == 400, f"HTTP {code} (400 = up, asks for fields)")
 
+    # ── 401-unauth legs (run 37, D-083): the session-authenticated Pages
+    # Functions must answer an EXACT unauth JSON error, never HTML/200/204
+    # (a static-shell 200 here = the function is not in the deployment, which
+    # would serve a broken user flow: e.g. the Profile export button would
+    # download HTML). Expectations match each handler's unauth contract:
+    # export-user-data GET -> 401 {"error"}, premium-interest POST -> 401,
+    # ai-generated-description POST -> 400 (param check precedes auth check).
+    for method, fn, want, note in (("GET", "export-user-data", 401, "PDPL export"),
+                                   ("POST", "premium-interest", 401, "premium interest"),
+                                   ("POST", "ai-generated-description", 400, "AI description")):
+        code, _, body = http(f"{site}/api/{fn}", method=method, data=b"{}")
+        ok = False
+        try:
+            j = json.loads(body.decode("utf-8", "replace") or "{}")
+            ok = code == want and isinstance(j, dict) and isinstance(j.get("error"), str) and j["error"]
+        except Exception:
+            pass
+        add(site, f"unauth {note} endpoint answers {want} JSON", ok,
+            f"HTTP {code} body={body[:80]!r}")
+
 
 def main():
     sites = [a for a in sys.argv[1:] if not a.startswith("--")]

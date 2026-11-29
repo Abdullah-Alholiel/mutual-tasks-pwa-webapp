@@ -78,6 +78,8 @@ const CLIENT_API = [
     'ai-generate-project',
     'ai-generated-description',
     'ai-confirm-usage',
+    'export-user-data',
+    'premium-interest',
 ];
 const functionsDir = resolve(process.cwd(), 'functions', 'api');
 for (const fn of CLIENT_API) {
