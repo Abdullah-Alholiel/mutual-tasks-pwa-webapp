@@ -108,5 +108,15 @@
       "chromium": true,
       "webkit": true
     }
+  },
+  {
+    "time": "2026-11-29T17:43:27.472Z",
+    "commit": "a9b2e28",
+    "pass": false,
+    "url": "https://staging.social-momentum-8zq.pages.dev",
+    "engines": {
+      "chromium": true,
+      "webkit": true
+    }
   }
 ]

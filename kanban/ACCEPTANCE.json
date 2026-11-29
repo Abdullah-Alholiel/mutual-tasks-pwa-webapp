@@ -1,57 +1,57 @@
 {
-  "time": "2026-11-25T22:56:33.517Z",
+  "time": "2026-11-29T17:43:27.472Z",
   "url": "https://staging.social-momentum-8zq.pages.dev",
   "engines": {
     "chromium": {
       "phase": "browser",
       "engine": "chromium",
       "url": "https://staging.social-momentum-8zq.pages.dev",
-      "time": "2026-11-25T22:55:36.247Z",
-      "projectName": "QA 2026-11-25T22:55 project",
+      "time": "2026-11-29T17:42:26.711Z",
+      "projectName": "QA 2026-11-29T17:42 project",
       "taskTitles": [
-        "QA 2026-11-25T22:55 task one",
-        "QA 2026-11-25T22:55 task rt"
+        "QA 2026-11-29T17:42 task one",
+        "QA 2026-11-29T17:42 task rt"
       ],
       "steps": [
         {
           "name": "app loads signed-out",
           "pass": true,
-          "ms": 1558
+          "ms": 2117
         },
         {
           "name": "sign in as @qa-bot (session token from DB)",
           "pass": true,
-          "ms": 961
+          "ms": 768
         },
         {
           "name": "create a project",
           "pass": true,
-          "ms": 2021
+          "ms": 1840
         },
         {
           "name": "add a task to the project",
           "pass": true,
-          "ms": 1221
+          "ms": 1151
         },
         {
           "name": "complete the task",
           "pass": true,
-          "ms": 3381
+          "ms": 3326
         },
         {
           "name": "realtime update visible in a second tab",
           "pass": true,
-          "ms": 2681
+          "ms": 3277
         },
         {
           "name": "delete the project via UI",
           "pass": true,
-          "ms": 4823
+          "ms": 4728
         },
         {
           "name": "AR: legal page renders Arabic with dir=rtl",
           "pass": true,
-          "ms": 371
+          "ms": 248
         }
       ],
       "realtime": "delivered",
@@ -61,52 +61,52 @@
       "phase": "browser",
       "engine": "webkit",
       "url": "https://staging.social-momentum-8zq.pages.dev",
-      "time": "2026-11-25T22:55:55.329Z",
-      "projectName": "QA 2026-11-25T22:55 project",
+      "time": "2026-11-29T17:42:47.244Z",
+      "projectName": "QA 2026-11-29T17:42 project",
       "taskTitles": [
-        "QA 2026-11-25T22:55 task one",
-        "QA 2026-11-25T22:55 task rt"
+        "QA 2026-11-29T17:42 task one",
+        "QA 2026-11-29T17:42 task rt"
       ],
       "steps": [
         {
           "name": "app loads signed-out",
           "pass": true,
-          "ms": 3226
+          "ms": 3080
         },
         {
           "name": "sign in as @qa-bot (session token from DB)",
           "pass": true,
-          "ms": 825
+          "ms": 802
         },
         {
           "name": "create a project",
           "pass": true,
-          "ms": 9868
+          "ms": 9045
         },
         {
           "name": "add a task to the project",
           "pass": true,
-          "ms": 3270
+          "ms": 3351
         },
         {
           "name": "complete the task",
           "pass": true,
-          "ms": 5988
+          "ms": 6724
         },
         {
           "name": "realtime update visible in a second tab",
           "pass": true,
-          "ms": 4981
+          "ms": 7239
         },
         {
           "name": "delete the project via UI",
           "pass": true,
-          "ms": 6212
+          "ms": 5656
         },
         {
           "name": "AR: legal page renders Arabic with dir=rtl",
           "pass": true,
-          "ms": 340
+          "ms": 381
         }
       ],
       "realtime": "delivered",
@@ -114,17 +114,17 @@
     }
   },
   "cleanup": {
-    "before": "projects=2\ntasks=0\ntask_statuses=0\ncompletion_logs=0\nnotifications=0\nstats=200|1|1",
-    "after": "projects=2\ntasks=0\ntask_statuses=0\ncompletion_logs=0\nnotifications=0\nstats=200|1|1",
+    "before": "projects=2\ntasks=0\ntask_statuses=0\ncompletion_logs=0\nnotifications=0\nstats=0|0|0",
+    "after": "projects=2\ntasks=0\ntask_statuses=0\ncompletion_logs=0\nnotifications=0\nstats=0|0|0",
     "proof": "ZERO",
     "statsRestored": true
   },
   "sessionCreated": 0,
   "pass": false,
-  "commit": "d1b5633",
-  "deployedCommit": "d1b5633",
+  "commit": "a9b2e28",
+  "deployedCommit": "a9b2e28",
   "aiProof": {
     "pass": false,
-    "detail": "aiProof: FAIL http=204 provider=none desc=none"
+    "detail": "aiProof: FAIL http=200 provider=workers-ai desc=none"
   }
 }
