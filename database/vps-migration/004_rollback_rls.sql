@@ -1,15 +1,27 @@
 -- ============================================================================
--- 004_rollback_rls.sql — restore the run-4 (001_full_schema.sql) Allow-all state
+-- 004_rollback_rls.sql (v3, 2026-11-29) — restore the CURRENT pre-apply
+-- production state (the 39 Allow-all policies of 001)
 -- ============================================================================
--- Use ONLY if 004_rls_scoped_policies.sql must be undone (owner instruction or
--- rehearsal failure). This recreates exactly what the run-4 audit documented:
--- Allow-all FOR ALL policies for anon/authenticated/service_role on all 13
--- tables (USING(true) WITH CHECK(true)) — i.e. the KNOWN-INSECURE state.
--- It also re-grants anon full DML + TRUNCATE to match that state bit-for-bit.
+-- Use ONLY if 004_rls_scoped_policies.sql (v3) must be undone (owner
+-- instruction or rehearsal failure). Restores exactly the state production is
+-- in TODAY (verified live 2026-11-29 ~22:35 UTC via pg_policies):
+--   * Allow-all FOR ALL policies for anon/authenticated/service_role on all
+--     13 tables (USING(true) WITH CHECK(true)) — the KNOWN-INSECURE state.
+--   * anon full DML on every table (001's grants), TRUNCATE included.
+--   * the two 001-era SECURITY DEFINER functions re-granted EXECUTE to
+--     PUBLIC (undoing 004b/v3's section 16).
+--   * FK constraints WITHOUT ON DELETE action (undoing section 15b).
+-- The 2026-11-29 17:11 apply + 17:14 rollback left two residues this file
+-- does NOT "fix" (they are the live state and harmless):
+--   * anon REFERENCES on sessions/magic_links stays revoked.
+--   * the six SECURITY DEFINER helpers still exist on prod (unused). This
+--     rollback drops the ones v3 adds/changes that shadow prod names only if
+--     trivially safe — in fact it leaves ALL functions untouched: prod
+--     already carries v1 helper bodies; after a rollback they are unused
+--     (no policy references them). Stated per the brief: residue honest.
 --
--- Idempotent: safe to run multiple times. Drops EVERY policy on the 13 tables
--- (scoped ones included) before recreating Allow-all, so 004 can be re-applied
--- afterwards without "policy already exists" failures.
+-- Idempotent: drops EVERY policy on the 13 tables (scoped ones included)
+-- before recreating Allow-all, so 004 v3 can be re-applied afterwards.
 -- ============================================================================
 
 BEGIN;
@@ -33,22 +45,25 @@ BEGIN
     END LOOP;
   END LOOP;
 
-  -- 2. Undo 004's privilege changes so the state matches 001 bit-for-bit:
-  --    re-grant the sessions/magic_links DML 004 revoked (001-era parity).
-  EXECUTE 'GRANT INSERT, UPDATE, DELETE ON public.sessions TO anon';
+  -- 2. Undo v3's privilege changes: re-grant anon full DML everywhere
+  --    (001-era parity). GRANTs are additive/idempotent. REFERENCES is NOT
+  --    re-granted (live prod residue, harmless — see header).
+  EXECUTE 'GRANT SELECT, INSERT, UPDATE, DELETE ON public.sessions TO anon';
   EXECUTE 'GRANT SELECT, INSERT, UPDATE, DELETE ON public.magic_links TO anon';
+  EXECUTE 'GRANT SELECT, INSERT, UPDATE, DELETE ON public.users TO anon';
+  EXECUTE 'GRANT SELECT, INSERT, UPDATE, DELETE ON public.user_stats TO anon';
+  EXECUTE 'GRANT SELECT, INSERT, UPDATE, DELETE ON public.projects TO anon';
+  EXECUTE 'GRANT SELECT, INSERT, UPDATE, DELETE ON public.project_participants TO anon';
+  EXECUTE 'GRANT SELECT, INSERT, UPDATE, DELETE ON public.tasks TO anon';
+  EXECUTE 'GRANT SELECT, INSERT, UPDATE, DELETE ON public.task_statuses TO anon';
+  EXECUTE 'GRANT SELECT, INSERT, UPDATE, DELETE ON public.completion_logs TO anon';
+  EXECUTE 'GRANT SELECT, INSERT, UPDATE, DELETE ON public.notifications TO anon';
+  EXECUTE 'GRANT SELECT, INSERT, UPDATE, DELETE ON public.task_recurrence TO anon';
+  EXECUTE 'GRANT SELECT, INSERT, UPDATE, DELETE ON public.friends TO anon';
+  EXECUTE 'GRANT SELECT, INSERT, UPDATE, DELETE ON public.ai_usage_logs TO anon';
 
-  -- 2b. Undo the D-053 (run 17) column/privilege lockdowns, restoring the
-  --     pre-004 state verbatim: anon full-table UPDATE on users (001 granted
-  --     full DML on all tables) and anon INSERT/UPDATE/DELETE on ai_usage_logs
-  --     (run-15-era 004 kept the 001 grants — its own-row policies relied on
-  --     them). GRANTs are additive/idempotent, so this exactly reproduces the
-  --     insecure state this rollback exists to reproduce.
-  EXECUTE 'GRANT UPDATE ON public.users TO anon';
-  EXECUTE 'GRANT INSERT, UPDATE, DELETE ON public.ai_usage_logs TO anon';
-
-  -- 2c. Undo 004's FK cascades (run 15): recreate 001's constraint
-  --     definitions with NO ON DELETE action.
+  -- 2b. Undo v3's FK cascades: recreate 001's constraint definitions with
+  --     NO ON DELETE action.
   EXECUTE 'ALTER TABLE public.task_statuses DROP CONSTRAINT task_statuses_task_id_fkey';
   EXECUTE 'ALTER TABLE public.task_statuses ADD CONSTRAINT task_statuses_task_id_fkey FOREIGN KEY (task_id) REFERENCES public.tasks(id)';
   EXECUTE 'ALTER TABLE public.completion_logs DROP CONSTRAINT completion_logs_task_id_fkey';
@@ -57,6 +72,11 @@ BEGIN
   EXECUTE 'ALTER TABLE public.notifications ADD CONSTRAINT notifications_task_id_fkey FOREIGN KEY (task_id) REFERENCES public.tasks(id)';
   EXECUTE 'ALTER TABLE public.task_recurrence DROP CONSTRAINT task_recurrence_task_id_fkey';
   EXECUTE 'ALTER TABLE public.task_recurrence ADD CONSTRAINT task_recurrence_task_id_fkey FOREIGN KEY (task_id) REFERENCES public.tasks(id)';
+
+  -- 2c. Undo 004b/v3 section 16: restore the 001-era EXECUTE grants on the
+  --     two leftover SECURITY DEFINER functions.
+  EXECUTE 'GRANT EXECUTE ON FUNCTION public.delete_task_completely(integer) TO PUBLIC, anon, authenticated';
+  EXECUTE 'GRANT EXECUTE ON FUNCTION public.create_task_with_statuses(integer, integer, text, text, text, text, timestamp with time zone, integer, integer, boolean, integer[]) TO PUBLIC, anon, authenticated';
 
   -- 3. Recreate the Allow-all policies (001-era state, insecure by design)
   FOREACH t IN ARRAY ARRAY[
@@ -75,7 +95,7 @@ BEGIN
   END LOOP;
 
   -- 4. Restore the anon TRUNCATE grants of the Allow-all era (insecure by
-  --    design; this file exists to reproduce 001's state exactly).
+  --    design; this file exists to reproduce the pre-apply state exactly).
   FOREACH t IN ARRAY ARRAY[
     'users','user_stats','projects','project_participants','tasks',
     'task_statuses','completion_logs','notifications','task_recurrence',
