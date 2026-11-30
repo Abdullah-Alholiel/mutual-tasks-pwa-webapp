@@ -361,7 +361,16 @@ CREATE POLICY projects_delete_own ON public.projects
   FOR DELETE TO anon
   USING (id IN (SELECT public.managed_project_ids()));
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.projects TO anon;
+GRANT SELECT, INSERT, DELETE ON public.projects TO anon;
+-- D-053 column-lock pattern (run-38 review IMPORTANT): owner_id and is_public
+-- are NOT anon-updateable — a manager could otherwise reassign ownership of
+-- someone else's project (the policies above pin membership, not columns).
+-- The client's only projects.update path writes name/description/icon
+-- (useProjectSettings → toProjectRow); create() inserts owner_id once, pinned
+-- by the INSERT policy to the caller. Any future ownership-transfer flow
+-- belongs to service_role.
+GRANT UPDATE (name, description, icon, color, total_tasks, updated_at)
+  ON public.projects TO anon;
 
 -- ----------------------------------------------------------------------------
 -- 7. project_participants -- members (and signed-in public viewers) read
@@ -403,7 +412,13 @@ CREATE POLICY participants_delete_self_or_manager ON public.project_participants
     OR project_id IN (SELECT public.managed_project_ids())
   );
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.project_participants TO anon;
+GRANT SELECT, INSERT, DELETE ON public.project_participants TO anon;
+-- D-053 column-lock pattern (run-38 review follow-up): role + removed_at are
+-- the only participant columns the client writes (updateParticipantRole writes
+-- {role}; removeParticipant soft-deletes {removed_at, role}). user_id and
+-- project_id stay anon-read-only: reassigning a participant row to another
+-- user/project must never be possible from the client.
+GRANT UPDATE (role, removed_at) ON public.project_participants TO anon;
 
 -- ----------------------------------------------------------------------------
 -- 8. tasks -- read: project visibility (owner/signed-in-public/member);
