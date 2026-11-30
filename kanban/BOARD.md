@@ -208,8 +208,22 @@ AI limits owner-only · Level A until P3 conditions met.
   open, mechanically owner-blocked. Full smoke 12/12 twice. Gates fresh: vitest 210/210,
   tsc 97=baseline, build 0. Report: kanban/RUNS/20261125T2231Z-run30.md
 
+- Run 39 (2026-11-30): **D-091 SHIPPED — 004 v3 merged (PR #49, squash fa9d9e8) + dead run 38
+  closed out (D-094)**. Run 38 died mid-lane after pushing PR #49 + running its reviewer
+  (deleg_04f37d51, MERGE-WITH-FIXES: 1 IMPORTANT = owner_id reassignment hole, 2 MINORs); it
+  never recorded the verdict or applied the fix. Run 39 recovered the verdict from the
+  delegation log, applied the IMPORTANT as column-lock GRANTs (e9b3985: projects
+  owner_id/is_public + participants user_id/project_id not anon-writable; live client paths
+  verified), CI green, merged, deployed staging (9a4c310), full smoke 23/23 (first smoke's
+  paint FAIL = cold-load flake, immediate re-run clean). RC REFRESHED on 9a4c310: acceptance
+  runs ×4 all green (engines 8/8 ×2 each, cleanup ZERO ×4, aiProof PASS live Workers-AI),
+  RC-backing pair spaced 10m06s. OWNER-QUEUE 004 line updated to v3 rollout (promote → dump →
+  quiet window → 004 v3 → header probe → 24h watch). Report: kanban/RUNS/20261130T1733Z-run39.md
+
 ## Factory candidates (small, pre-scored; next runs pick from LAUNCH-LANE first)
 
 - run 12 reviewer MINORs (none user-blocking): LegalPage unmount resets html lang/dir
   unconditionally; auth legal links do full page reloads (SPA-nav nit);
   checkIntegrity export lacks its own token guard (sole caller is gated today).
+- run 38/39 reviewer MINORs (post-merge hardening backlog, NOT blockers): users directory
+  PII exposure; notification spoofing (deleg_04f37d51 verdict, recorded run 39).

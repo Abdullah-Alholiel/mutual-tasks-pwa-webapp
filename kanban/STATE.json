@@ -5,11 +5,11 @@
   "phase": "P1",
   "phase_name": "Cloudflare Pages migration + hardening",
   "last_run": 39,
-  "last_run_at": "2026-11-30T17:33:00Z",
+  "last_run_at": "2026-11-30T18:12:00Z",
   "last_run_report": "kanban/RUNS/20261130T1733Z-run39.md",
   "consecutive_skip_count": 0,
   "open_blockers": [
-    "PROMOTE 2026-11-29 (run 37): RELEASE-CANDIDATE.md ready (staging head 51b26b6, two green acceptance runs 17:51+18:02 UTC, aiProof workers-ai PASS, engines 8/8 both, cleanup ZERO, full smoke 23/23). Promote staging->main = OWNER-ONLY (PR staging->main, never push main). Until promoted: production lacks export-user-data + premium-interest functions (405-empty on those /api paths, run-37 PR #48 route contract) and production AI stays dormant (CF secrets were set on prod env per D-085 but apply at the next prod deploy). Post-promote owner steps listed in the RC + LAUNCH-LANE.",
+    "PROMOTE 2026-11-30 (run 39): RELEASE-CANDIDATE.md refreshed (staging head 9a4c310, deployed build certified, acceptance x4 green spaced 10m06s, aiProof workers-ai PASS, engines 8/8 x2, cleanup ZERO, full smoke 23/23). Promote staging->main = OWNER-ONLY (PR staging->main, never push main). Until promoted: production lacks export-user-data + premium-interest functions (405-empty on those /api paths, run-37 PR #48 route contract), production AI stays dormant (CF secrets set per D-085, apply at next prod deploy), and 004 v3 CANNOT be applied (D-057 order: promote first). Post-promote owner steps in the RC + OWNER-QUEUE.",
     "RLS 2026-11-22 (unchanged): scoped policies BUILT + HARDENED (PR #23 + #26, rehearsal 65/65); promote went live 2026-11-22 (PR #30) so the new client is in the hands of users; 004 apply on prod remains OWNER-ONLY (fresh dump -> quiet window -> 004 -> live gateway header probe -> 24h watch).",
     "005 2026-11-29 CORRECTED (run 37): premium_interest table NOT on prod (read-only pg check 18:05 UTC \u2014 run-35's 'OWNER-APPLIED' note was wrong). Owner-only migration; the G3 'Get Premium' button answers a generic error on ALL deploys until applied. Open in OWNER-QUEUE.",
     "SEC 2026-11-24 (unchanged): npm audit 1 critical + 8 high after the run-29 diet; critical = vitest UI-server RCE, dev/test-only.",
@@ -27,12 +27,12 @@
     "green_streak": 1,
     "last_promote_outcome": "green"
   },
-  "notes": "run39 IN PROGRESS (2026-11-30 17:33Z): finishing dead run 38 per D-094 + D-091. Run 38 died mid-lane after c9a6e47 (004 v3 rebuild, rehearsed 55-check SQL harness + real-app 7/7, gates green) but before review-fix commit/PR/merge/deploy/RC. Run 39: run-38 close-out written, lane fixes commit -> PR -> merge -> staging deploy -> smoke, then RC refresh if budget. G2 landing (D-093) deferred to next run with reason. Mirror comments stay PAUSED (incident 11-10).",
-  "updated_at": "2026-11-30T17:33:00Z",
+  "notes": "run39 DONE (2026-11-30 18:12Z, ~40 min): D-091 SHIPPED + run-38 closed out (D-094). Run 38 died mid-lane after PR #49 + reviewer; run 39 recovered verdict MERGE-WITH-FIXES (deleg_04f37d51: IMPORTANT owner_id hole -> fixed e9b3985 column-locks; 2 MINORs on board backlog), CI green, squash fa9d9e8, deployed staging 9a4c310, smoke 23/23 (first paint FAIL = cold-load flake, re-run clean). RC REFRESHED: acceptance x4 green (engines 8/8 x2 each, cleanup ZERO x4, aiProof PASS workers-ai), RC pair spaced 10m06s, RELEASE-CANDIDATE.md 18:08:48Z head 9a4c310. 004 v3 = build+rehearse only, NOTHING applied; prod apply owner-only AFTER promote (D-057 order). OWNER-QUEUE 004 line rewritten to v3 rollout. DECISIONS D-093/D-094 owner-session rows committed. Deferred D-027: G2 landing (next run first pick); production-plan refresh lives in life-os sibling = out of lane. NEXT: G2 landing, then post-promote prod 401 legs. Mirror comments stay PAUSED (incident 11-10).",
+  "updated_at": "2026-11-30T18:12:00Z",
   "last_run_commits": [
-    "51b26b6 (acceptance artifacts + RC written on two green runs; deployed staging head)",
-    "62b4273 (hotfix: aiProof DESC extraction sys import \u2014 proof could never PASS)",
-    "a9b2e28 (PR #48 squash: route contract export/premium-interest + 401-unauth smoke legs)"
+    "fa9d9e8 (PR #49 squash: 004 v3 set-based RLS + own-token sessions + column-locks; D-091)",
+    "e9b3985 (reviewer IMPORTANT fix: column-lock GRANTs; verdict recovered from dead run 38)",
+    "9a4c310 (run-39 checkpoint: run-38 close-out D-094 + RC artifacts on 9a4c310)"
   ],
   "failure_reason": null,
   "job_failed": false
