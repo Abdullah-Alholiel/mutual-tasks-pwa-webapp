@@ -51,9 +51,10 @@ export const useAIGeneration = (type: AIGenType): UseAIGenerationResult => {
             if (result.success && result.description) {
                 setAiState('success');
 
-                // Show remaining count if available
+                // Show remaining count if available (limits are MONTHLY — G3,
+                // D-081; the old 'remaining today' copy was wrong)
                 const remainingMsg = result.remaining !== undefined
-                    ? `${result.remaining} remaining today`
+                    ? `${result.remaining} remaining this month`
                     : '';
 
                 toast.success('Description generated!', {
