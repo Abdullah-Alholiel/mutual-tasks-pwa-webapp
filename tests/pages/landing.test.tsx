@@ -7,7 +7,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Landing from '@/features/landing/Landing';
-import { LANDING_COPY } from '@/features/landing/landingCopy';
+import { LANDING_COPY, toArDigits } from '@/features/landing/landingCopy';
 import { PLAN_LIMITS } from '@/lib/planLimits';
 
 // AuthContext is mocked at module level: signed-out by default, per-test flip.
@@ -50,9 +50,23 @@ describe('G2 landing copy', () => {
 
   it('pricing numbers come from planLimits (interpolated, not invented)', () => {
     const { free, premium } = PLAN_LIMITS;
+    // EN: numbers render in the dedicated freeNumbers/premiumNumbers fields.
+    expect(LANDING_COPY.en.pricing.freeNumbers).toBe(
+      `${free.project_generation} + ${free.description_generation}`
+    );
+    expect(LANDING_COPY.en.pricing.premiumNumbers).toBe(
+      `${premium.project_generation} + ${premium.description_generation.toLocaleString('en-US')}`
+    );
     expect(LANDING_COPY.en.benefits.items[2].body).toContain(String(free.project_generation));
-    expect(LANDING_COPY.en.pricing.premiumItem).toContain('1,000');
-    expect(LANDING_COPY.ar.pricing.freeItem).toContain(String(free.description_generation));
+    // AR: same numbers in Arabic-Indic digits (no mixed numeral systems).
+    expect(LANDING_COPY.ar.pricing.freeNumbers).toBe(
+      `${toArDigits(free.project_generation)} + ${toArDigits(free.description_generation)}`
+    );
+    expect(LANDING_COPY.ar.pricing.premiumNumbers).toBe(
+      `${toArDigits(premium.project_generation)} + ${toArDigits(
+        premium.description_generation.toLocaleString('en-US')
+      )}`
+    );
     expect(premium.project_generation).toBe(100);
   });
 });

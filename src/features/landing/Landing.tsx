@@ -21,8 +21,9 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { LANDING_COPY, type LandingLang } from './landingCopy';
-import { PLAN_LIMITS } from '@/lib/planLimits';
 import { useAuth } from '@/features/auth/useAuth';
+import { getSessionToken } from '@/lib/auth/sessionStorage';
+import { PageLoader } from '@/components/ui/loader';
 
 interface LandingProps {
   /** What a signed-in user sees instead (App passes the home shell). */
@@ -39,28 +40,48 @@ const pickLang = (): LandingLang => {
   }
 };
 
+// Small-caps section labels: uppercase + wide letter-spacing is an EN-only
+// treatment — Arabic script is cursive, so text-transform and tracking break
+// letter joins. AR gets the same hierarchy without those (Tajawal medium).
+const sectionTitleCls = (isAr: boolean): string =>
+  isAr
+    ? 'text-center text-xs font-semibold text-muted-foreground'
+    : 'text-center text-xs font-semibold uppercase tracking-widest text-muted-foreground';
+const labelCls = (isAr: boolean): string =>
+  isAr
+    ? 'text-sm font-semibold text-muted-foreground'
+    : 'text-sm font-semibold uppercase tracking-wider text-muted-foreground';
+
 export default function Landing({ children }: LandingProps) {
   // Canonical auth gate (same synchronous hydration ProtectedRoute uses):
   // signed-in → the app exactly as before; signed-out → this page. For a
   // signed-out visitor AuthContext never fires a data query, so the landing
   // path stays fetch-free (smoke contract: no user data before sign-in).
-  const { isAuthenticated } = useAuth();
+  // The loading+token case keeps ProtectedRoute's PageLoader behavior: a
+  // signed-in user with a token but no cached user must NOT see the
+  // marketing page flash while the session verifies.
+  const { loading, isAuthenticated } = useAuth();
   const [lang] = useState<LandingLang>(pickLang);
   const t = LANDING_COPY[lang];
   const isAr = lang === 'ar';
+  const hasToken = getSessionToken() !== null;
 
   useEffect(() => {
+    if (isAuthenticated) return; // signed-in / keeps the app's own title/dir
     document.documentElement.lang = lang;
     document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+    document.documentElement.classList.toggle('lang-ar', isAr);
     document.title = t.meta.title;
     return () => {
       document.documentElement.lang = 'en';
       document.documentElement.dir = 'ltr';
+      document.documentElement.classList.remove('lang-ar');
       document.title = 'Momentum - Collaborative Task & Habit Tracker';
     };
-  }, [lang, isAr, t.meta.title]);
+  }, [lang, isAr, t.meta.title, isAuthenticated]);
 
   if (isAuthenticated) return <>{children}</>;
+  if (loading && hasToken) return <PageLoader text="Resuming session..." />;
 
   const scrollToHow = () => {
     document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' });
@@ -121,7 +142,7 @@ export default function Landing({ children }: LandingProps) {
       {/* Benefits */}
       <section className="border-t border-border bg-muted/30">
         <div className="mx-auto max-w-5xl px-5 py-16">
-          <h2 className="text-center text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+          <h2 className={sectionTitleCls(isAr)}>
             {t.benefits.title}
           </h2>
           <div className="mt-10 grid gap-10 md:grid-cols-3">
@@ -138,7 +159,7 @@ export default function Landing({ children }: LandingProps) {
       {/* How it works */}
       <section id="how-it-works" className="border-t border-border">
         <div className="mx-auto max-w-5xl px-5 py-16">
-          <h2 className="text-center text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+          <h2 className={sectionTitleCls(isAr)}>
             {t.how.title}
           </h2>
           <ol className="mx-auto mt-10 grid max-w-3xl gap-8 md:grid-cols-3">
@@ -172,27 +193,22 @@ export default function Landing({ children }: LandingProps) {
       {/* Pricing teaser — numbers from planLimits.ts (the ONE source) */}
       <section className="border-t border-border bg-muted/30">
         <div className="mx-auto max-w-3xl px-5 py-16 text-center">
-          <h2 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+          <h2 className={sectionTitleCls(isAr)}>
             {t.pricing.title}
           </h2>
           <div className="mt-8 grid gap-6 md:grid-cols-2">
             <div className="rounded-xl border border-border p-6">
-              <div className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className={labelCls(isAr)}>
                 {t.pricing.freeLabel}
               </div>
-              <p className="mt-2 text-sm text-foreground">
-                {PLAN_LIMITS.free.project_generation} + {PLAN_LIMITS.free.description_generation}
-              </p>
+              <p className="mt-2 text-lg font-bold text-foreground">{t.pricing.freeNumbers}</p>
               <p className="mt-1 text-xs text-muted-foreground">{t.pricing.freeItem}</p>
             </div>
             <div className="rounded-xl border border-border p-6">
-              <div className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className={labelCls(isAr)}>
                 {t.pricing.premiumLabel}
               </div>
-              <p className="mt-2 text-sm text-foreground">
-                {PLAN_LIMITS.premium.project_generation} +{' '}
-                {PLAN_LIMITS.premium.description_generation.toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US')}
-              </p>
+              <p className="mt-2 text-lg font-bold text-foreground">{t.pricing.premiumNumbers}</p>
               <p className="mt-1 text-xs text-muted-foreground">{t.pricing.premiumItem}</p>
             </div>
           </div>

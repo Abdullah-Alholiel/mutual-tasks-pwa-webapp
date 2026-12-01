@@ -2,15 +2,34 @@
 // G2 landing copy — ALL user-facing text in ONE file (D-047/D-093 contract).
 // ============================================================================
 // This is a DRAFT for the owner to edit: marketing wording lives nowhere else.
-// Numbers interopolate from src/lib/planLimits.ts — the same constants the
-// server enforces (never hardcode plan numbers; D-081).
+// Plan numbers interpolate from src/lib/planLimits.ts — the same constants the
+// server enforces (never hardcode plan numbers; D-081). Arabic uses Arabic-
+// Indic digits consistently (toArDigits helper) — no mixed numeral systems.
 //
 // i18n contract: en + ar objects have IDENTICAL key trees; Arabic ships with
 // dir=rtl (the page sets it while mounted). Product screenshots referenced
 // by key live in public/landing/.
 // ============================================================================
 
+import { PLAN_LIMITS } from '@/lib/planLimits';
+
+const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+const toAr = (n: number | string): string =>
+  String(n).replace(/\d/g, (d) => AR_DIGITS[Number(d)]).replace(/,/g, '٬');
+
+const FREE_PROJECTS = PLAN_LIMITS.free.project_generation;
+const FREE_DESCRIPTIONS = PLAN_LIMITS.free.description_generation;
+const PREMIUM_PROJECTS = PLAN_LIMITS.premium.project_generation;
+const PREMIUM_DESCRIPTIONS = PLAN_LIMITS.premium.description_generation;
+const FREE_PROJECTS_AR = toAr(FREE_PROJECTS);
+const FREE_DESCRIPTIONS_AR = toAr(FREE_DESCRIPTIONS);
+const PREMIUM_PROJECTS_AR = toAr(PREMIUM_PROJECTS);
+const PREMIUM_DESCRIPTIONS_AR = toAr(PREMIUM_DESCRIPTIONS.toLocaleString('en-US'));
+
 export type LandingLang = 'en' | 'ar';
+
+/** Arabic-Indic digit converter (exported for the contract test). */
+export const toArDigits = toAr;
 
 export const LANDING_COPY = {
   en: {
@@ -36,7 +55,7 @@ export const LANDING_COPY = {
       items: [
         {
           title: 'A friend in every project',
-          body: `Invite someone who cares. They see your tasks, you see theirs — silent accountability that works better than any reminder app.`,
+          body: 'Invite someone who cares. They see your tasks, you see theirs — silent accountability that works better than any reminder app.',
         },
         {
           title: 'Streaks worth protecting',
@@ -44,7 +63,7 @@ export const LANDING_COPY = {
         },
         {
           title: 'AI does the busywork',
-          body: `Describe a goal in one line and Momentum turns it into a project with tasks. Free plan includes ${3} AI projects and ${20} task descriptions every month.`,
+          body: `Describe a goal in one line and Momentum turns it into a project with tasks. Free plan includes ${FREE_PROJECTS} AI projects and ${FREE_DESCRIPTIONS} task descriptions every month.`,
         },
       ],
     },
@@ -59,9 +78,11 @@ export const LANDING_COPY = {
     pricing: {
       title: 'Simple pricing',
       freeLabel: 'Free',
-      freeItem: `${3} AI projects + ${20} descriptions per month`,
+      freeNumbers: `${FREE_PROJECTS} + ${FREE_DESCRIPTIONS}`,
+      freeItem: `AI projects + task descriptions per month`,
       premiumLabel: 'Premium',
-      premiumItem: `${100} AI projects + ${1},000 descriptions per month`,
+      premiumNumbers: `${PREMIUM_PROJECTS} + ${PREMIUM_DESCRIPTIONS.toLocaleString('en-US')}`,
+      premiumItem: `AI projects + task descriptions per month`,
       note: 'No card needed. Upgrade inside the app whenever you outgrow Free.',
     },
     finalCta: {
@@ -105,7 +126,7 @@ export const LANDING_COPY = {
         },
         {
           title: 'الذكاء الاصطناعي يتكفل بالروتين',
-          body: `اكتب هدفك في سطر واحد وسيحوّله مومنتم إلى مشروع بمهامه. الخطة المجانية تشمل ${3} مشاريع بالذكاء الاصطناعي و${20} وصفًا للمهام كل شهر.`,
+          body: `اكتب هدفك في سطر واحد وسيحوّله مومنتم إلى مشروع بمهامه. الخطة المجانية تشمل ${FREE_PROJECTS_AR} مشاريع بالذكاء الاصطناعي و${FREE_DESCRIPTIONS_AR} وصفًا للمهام كل شهر.`,
         },
       ],
     },
@@ -120,9 +141,11 @@ export const LANDING_COPY = {
     pricing: {
       title: 'أسعار بسيطة',
       freeLabel: 'مجاني',
-      freeItem: `${3} مشاريع ذكاء اصطناعي + ${20} وصفًا شهريًا`,
+      freeNumbers: `${FREE_PROJECTS_AR} + ${FREE_DESCRIPTIONS_AR}`,
+      freeItem: 'مشاريع ذكاء اصطناعي + وصفًا للمهام شهريًا',
       premiumLabel: 'بريميوم',
-      premiumItem: `${100} مشروع + ${1},000 وصف شهريًا`,
+      premiumNumbers: `${PREMIUM_PROJECTS_AR} + ${PREMIUM_DESCRIPTIONS_AR}`,
+      premiumItem: 'مشروع ذكاء اصطناعي + وصفًا للمهام شهريًا',
       note: 'لا حاجة لبطاقة. حدّث خطتك من داخل التطبيق عندما تتجاوز حدود المجاني.',
     },
     finalCta: {
@@ -138,3 +161,4 @@ export const LANDING_COPY = {
 } as const;
 
 export type LandingCopy = typeof LANDING_COPY.en;
+
