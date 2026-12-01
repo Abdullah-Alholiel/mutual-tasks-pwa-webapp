@@ -4,9 +4,9 @@
   "board": "momentum-factory",
   "phase": "P1",
   "phase_name": "Cloudflare Pages migration + hardening",
-  "last_run": 40,
-  "last_run_at": "2026-11-30T22:33:00Z",
-  "last_run_report": "kanban/RUNS/20261130T2233Z-run40.md",
+  "last_run": 41,
+  "last_run_at": "2026-12-01T22:31:00Z",
+  "last_run_report": "kanban/RUNS/20261201T2231Z-run41.md",
   "consecutive_skip_count": 0,
   "open_blockers": [
     "PROMOTE 2026-11-30 (run 39): RELEASE-CANDIDATE.md refreshed (staging head 9a4c310, deployed build certified, acceptance x4 green spaced 10m06s, aiProof workers-ai PASS, engines 8/8 x2, cleanup ZERO, full smoke 23/23). Promote staging->main = OWNER-ONLY (PR staging->main, never push main). Until promoted: production lacks export-user-data + premium-interest functions (405-empty on those /api paths, run-37 PR #48 route contract), production AI stays dormant (CF secrets set per D-085, apply at next prod deploy), and 004 v3 CANNOT be applied (D-057 order: promote first). Post-promote owner steps in the RC + OWNER-QUEUE.",
