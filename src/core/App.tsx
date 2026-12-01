@@ -10,6 +10,7 @@ import Auth from "../features/auth/Auth";
 import FriendProfile from "../features/friends/pages/FriendProfile";
 import NotFound from "../features/pages/NotFound";
 import LegalPage from "../features/pages/LegalPage";
+import Landing from "../features/landing/Landing";
 import Premium from "../features/pages/Premium";
 import { ProtectedRoute } from "@/features/auth/ProtectedRoute";
 import { AuthProvider } from "@/features/auth/AuthContext";
@@ -138,6 +139,7 @@ const App = () => {
                     <GlobalTaskViewModal />
                     <Routes>
                       {/* Public routes - no authentication required */}
+                      <Route path="/" element={<Landing><AppLayout><PageErrorBoundary><MainTabsShell /></PageErrorBoundary></AppLayout></Landing>} />
                       <Route path="/auth" element={<Auth />} />
                       <Route path="/auth/verify" element={<Auth />} />
                       <Route path="/privacy" element={<LegalPage kind="privacy" />} />
@@ -153,7 +155,6 @@ const App = () => {
                           </ProtectedRoute>
                         }
                       >
-                        <Route path="/" element={<PageErrorBoundary><MainTabsShell /></PageErrorBoundary>} />
                         <Route path="/projects" element={<PageErrorBoundary><MainTabsShell /></PageErrorBoundary>} />
                         <Route path="/friends" element={<PageErrorBoundary><MainTabsShell /></PageErrorBoundary>} />
                         <Route path="/profile" element={<PageErrorBoundary><MainTabsShell /></PageErrorBoundary>} />
