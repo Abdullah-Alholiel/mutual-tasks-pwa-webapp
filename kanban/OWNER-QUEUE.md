@@ -99,3 +99,5 @@ and strike the line by moving it to the resolved section below — never delete 
   D-075 guard now refuses that drift mechanically.
 
 - automated close-out 2026-11-28T17:30Z: run 34 died mid-run; report 20261127T2231Z-run34.md had SECTIONS_IN_PROGRESS, repo signals none; informational, no owner decision needed
+
+- automated close-out 2026-12-01T22:30Z: run 40 died mid-run; report 20261130T2233Z-run40.md had , repo signals STATE_BEHIND_COMMITS(state=40, commits_mention=[41]); informational, no owner decision needed
