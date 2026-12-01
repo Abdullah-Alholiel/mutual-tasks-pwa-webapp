@@ -81,7 +81,8 @@ export default function Landing({ children }: LandingProps) {
   }, [lang, isAr, t.meta.title, isAuthenticated]);
 
   if (isAuthenticated) return <>{children}</>;
-  if (loading && hasToken) return <PageLoader text="Resuming session..." />;
+  if (loading && hasToken)
+    return <PageLoader text={isAr ? 'جارٍ استئناف الجلسة…' : 'Resuming session…'} />;
 
   const scrollToHow = () => {
     document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' });
@@ -93,7 +94,9 @@ export default function Landing({ children }: LandingProps) {
       <header className="mx-auto flex max-w-5xl items-center justify-between px-5 pt-6">
         <div className="flex items-center gap-2">
           <img src="/icons/icon-transparent-512.png" alt="" aria-hidden="true" className="h-8 w-8" />
-          <span className="text-lg font-bold tracking-tight">{t.nav.brand}</span>
+          <span className={isAr ? 'text-lg font-bold' : 'text-lg font-bold tracking-tight'}>
+            {t.nav.brand}
+          </span>
         </div>
         <Link
           to="/auth"
@@ -105,7 +108,11 @@ export default function Landing({ children }: LandingProps) {
 
       {/* Hero */}
       <section className="mx-auto max-w-5xl px-5 pb-16 pt-12 text-center">
-        <h1 className="mx-auto max-w-2xl text-4xl font-bold leading-tight tracking-tight md:text-5xl">
+        <h1
+          className={`mx-auto max-w-2xl text-4xl font-bold leading-tight md:text-5xl ${
+            isAr ? '' : 'tracking-tight'
+          }`}
+        >
           {t.hero.headline}
         </h1>
         <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
@@ -219,7 +226,9 @@ export default function Landing({ children }: LandingProps) {
       {/* Final CTA */}
       <section className="border-t border-border">
         <div className="mx-auto max-w-5xl px-5 py-20 text-center">
-          <h2 className="text-2xl font-bold tracking-tight md:text-3xl">{t.finalCta.headline}</h2>
+          <h2 className={`text-2xl font-bold md:text-3xl ${isAr ? '' : 'tracking-tight'}`}>
+            {t.finalCta.headline}
+          </h2>
           <Link
             to="/auth"
             className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-white transition-colors hover:bg-primary/90"
