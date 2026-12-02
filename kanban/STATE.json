@@ -4,9 +4,9 @@
   "board": "momentum-factory",
   "phase": "P1",
   "phase_name": "Cloudflare Pages migration + hardening",
-  "last_run": 41,
-  "last_run_at": "2026-12-01T22:31:00Z",
-  "last_run_report": "kanban/RUNS/20261201T2231Z-run41.md",
+  "last_run": 42,
+  "last_run_at": "2026-12-02T17:32:00Z",
+  "last_run_report": "kanban/RUNS/20261202T1732Z-run42.md",
   "consecutive_skip_count": 0,
   "open_blockers": [
     "PROMOTE 2026-11-30 (run 39): RELEASE-CANDIDATE.md refreshed (staging head 9a4c310, deployed build certified, acceptance x4 green spaced 10m06s, aiProof workers-ai PASS, engines 8/8 x2, cleanup ZERO, full smoke 23/23). Promote staging->main = OWNER-ONLY (PR staging->main, never push main). Until promoted: production lacks export-user-data + premium-interest functions (405-empty on those /api paths, run-37 PR #48 route contract), production AI stays dormant (CF secrets set per D-085, apply at next prod deploy), and 004 v3 CANNOT be applied (D-057 order: promote first). Post-promote owner steps in the RC + OWNER-QUEUE.",
@@ -34,6 +34,6 @@
     "e9b3985 (reviewer IMPORTANT fix: column-lock GRANTs; verdict recovered from dead run 38)",
     "9a4c310 (run-39 checkpoint: run-38 close-out D-094 + RC artifacts on 9a4c310)"
   ],
-  "failure_reason": "run 40 died mid-run: report had , repo signals STATE_BEHIND_COMMITS(state=40, commits_mention=[41]) (automated close-out 2026-12-01T22:30Z)",
-  "job_failed": true
+  "failure_reason": "",
+  "job_failed": false
 }
