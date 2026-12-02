@@ -4,12 +4,12 @@
   "board": "momentum-factory",
   "phase": "P1",
   "phase_name": "Cloudflare Pages migration + hardening",
-  "last_run": 42,
-  "last_run_at": "2026-12-02T17:32:00Z",
-  "last_run_report": "kanban/RUNS/20261202T1732Z-run42.md",
+  "last_run": 43,
+  "last_run_at": "2026-12-03T06:40:00Z",
+  "last_run_report": "kanban/RUNS/20261203T2200Z-run43.md",
   "consecutive_skip_count": 0,
   "open_blockers": [
-    "PROMOTE 2026-11-30 (run 39): RELEASE-CANDIDATE.md refreshed (staging head 9a4c310, deployed build certified, acceptance x4 green spaced 10m06s, aiProof workers-ai PASS, engines 8/8 x2, cleanup ZERO, full smoke 23/23). Promote staging->main = OWNER-ONLY (PR staging->main, never push main). Until promoted: production lacks export-user-data + premium-interest functions (405-empty on those /api paths, run-37 PR #48 route contract), production AI stays dormant (CF secrets set per D-085, apply at next prod deploy), and 004 v3 CANNOT be applied (D-057 order: promote first). Post-promote owner steps in the RC + OWNER-QUEUE.",
+    "PROMOTE 2026-12-02 (run 43): RELEASE-CANDIDATE.md regenerated on staging head dd5f935 (due-today crash fix PR #51 live on staging; final spaced acceptance 22:34:55Z PASS 8/8 both engines, cleanup ZERO, aiProof workers-ai PASS, smoke green). Promote staging->main = OWNER-ONLY (PR staging->main, never push main); 'Promote Momentum to production?' line in OWNER-QUEUE. Until promoted: production cannot create a due-today task (due time zeroed refusal), lacks export-user-data + premium-interest functions, production AI stays dormant, and 004 v3 CANNOT be applied (D-057 order: promote first). Post-promote owner steps in the RC + OWNER-QUEUE.",
     "RLS 2026-11-22 (unchanged): scoped policies BUILT + HARDENED (PR #23 + #26, rehearsal 65/65); promote went live 2026-11-22 (PR #30) so the new client is in the hands of users; 004 apply on prod remains OWNER-ONLY (fresh dump -> quiet window -> 004 -> live gateway header probe -> 24h watch).",
     "005 2026-11-29 CORRECTED (run 37): premium_interest table NOT on prod (read-only pg check 18:05 UTC \u2014 run-35's 'OWNER-APPLIED' note was wrong). Owner-only migration; the G3 'Get Premium' button answers a generic error on ALL deploys until applied. Open in OWNER-QUEUE.",
     "SEC 2026-12-01 (weekly sweep): npm audit full tree 2 critical + 16 high + 17 moderate = 36 total (was 1c+8h on 11-24) \u2014 drift is ALL in the dev/test toolchain; prod tree (--omit=dev) UNCHANGED at 1 critical + 8 high, all build-time (cross-spawn cmd-injection, vitest UI-server RCE, vite path-traversal, rollup file-write, babel code-exec); grep of src/ + functions/ finds ZERO runtime imports of any vulnerable pkg, so nothing user-facing ships from these advisories. Fixes non-breaking via npm audit fix EXCEPT vite 5->8 (SEC-BACKLOG t_3b38dbfd). CI npm audit stays report-only (|| true) per D-050 \u2014 enforcing flip (P1-2 / KICKOFF 'gates stay enforcing') still needs an owner call; gitleaks+trivy still not installed on the VPS (both SKIPped in sweeps). Sweep port-diff 'NEW ports' triaged BENIGN: syncthing tailscale-bound (22000/8384), loopback rehearsal containers (3055/5544), ephemeral Chrome CDP (32791/36181/44023); momentum db/rest/realtime docker-net internal PASS (details: t_f4ee1721 comment).",
@@ -27,12 +27,12 @@
     "green_streak": 1,
     "last_promote_outcome": "green"
   },
-  "notes": "run39 DONE (2026-11-30 18:12Z, ~40 min): D-091 SHIPPED + run-38 closed out (D-094). Run 38 died mid-lane after PR #49 + reviewer; run 39 recovered verdict MERGE-WITH-FIXES (deleg_04f37d51: IMPORTANT owner_id hole -> fixed e9b3985 column-locks; 2 MINORs on board backlog), CI green, squash fa9d9e8, deployed staging 9a4c310, smoke 23/23 (first paint FAIL = cold-load flake, re-run clean). RC REFRESHED: acceptance x4 green (engines 8/8 x2 each, cleanup ZERO x4, aiProof PASS workers-ai), RC pair spaced 10m06s, RELEASE-CANDIDATE.md 18:08:48Z head 9a4c310. 004 v3 = build+rehearse only, NOTHING applied; prod apply owner-only AFTER promote (D-057 order). OWNER-QUEUE 004 line rewritten to v3 rollout. DECISIONS D-093/D-094 owner-session rows committed. Deferred D-027: G2 landing (next run first pick); production-plan refresh lives in life-os sibling = out of lane. NEXT: G2 landing, then post-promote prod 401 legs. Mirror comments stay PAUSED (incident 11-10).",
-  "updated_at": "2026-11-30T18:12:00Z",
+  "notes": "run43 DONE (2026-12-03 06:40Z, ~12 min): run-42 close-out + RC per brief D-20261202-08 (D-099, owner 'anything to clear for momentum please do'). Run 42 had shipped the D-097 due-today crash fix (PR #51 ecf5f14, deployed dd5f935, acceptance green 18:26:59 + 18:28:33) but died before close-out. Run 43: filled the run-42 report (no 'in progress' left), removed the dead run-42 lock, committed the run-42 evidence folder + ACCEPTANCE artifacts, ran the FINAL SPACED acceptance on dd5f935 (22:34:55Z: 8/8 both engines, cleanup ZERO, aiProof workers-ai PASS, SMOKE_OK=1) -> RELEASE-CANDIDATE.md regenerated on staging head dd5f935, added the 'Promote Momentum to production?' line to OWNER-QUEUE (commit range main..staging in the same run). DEFERRED to next runs (D-027): D-098 code splitting, D-101/D-102 P1 cards, D-100/D-103/D-104. NEXT: owner answer on the promote card, then D-102.",
+  "updated_at": "2026-12-03T06:40:00Z",
   "last_run_commits": [
-    "fa9d9e8 (PR #49 squash: 004 v3 set-based RLS + own-token sessions + column-locks; D-091)",
-    "e9b3985 (reviewer IMPORTANT fix: column-lock GRANTs; verdict recovered from dead run 38)",
-    "9a4c310 (run-39 checkpoint: run-38 close-out D-094 + RC artifacts on 9a4c310)"
+    "dd5f935 (PR #51 follow-up: working D-097 browser-proof script — the deploy this RC certifies)",
+    "ecf5f14 (PR #51 squash: D-097 due-today crash fix — live on staging, certified by the run-43 RC)",
+    "4850179 (run-42 checkpoint)"
   ],
   "failure_reason": "",
   "job_failed": false

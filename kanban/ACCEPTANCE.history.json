@@ -178,5 +178,45 @@
       "chromium": true,
       "webkit": true
     }
+  },
+  {
+    "time": "2026-12-02T18:23:15.376Z",
+    "commit": "dd5f935",
+    "pass": false,
+    "url": "https://staging.social-momentum-8zq.pages.dev",
+    "engines": {
+      "chromium": true,
+      "webkit": false
+    }
+  },
+  {
+    "time": "2026-12-02T18:26:59.240Z",
+    "commit": "dd5f935",
+    "pass": true,
+    "url": "https://staging.social-momentum-8zq.pages.dev",
+    "engines": {
+      "chromium": true,
+      "webkit": true
+    }
+  },
+  {
+    "time": "2026-12-02T18:28:33.461Z",
+    "commit": "dd5f935",
+    "pass": true,
+    "url": "https://staging.social-momentum-8zq.pages.dev",
+    "engines": {
+      "chromium": true,
+      "webkit": true
+    }
+  },
+  {
+    "time": "2026-12-02T22:34:55.141Z",
+    "commit": "dd5f935",
+    "pass": true,
+    "url": "https://staging.social-momentum-8zq.pages.dev",
+    "engines": {
+      "chromium": true,
+      "webkit": true
+    }
   }
 ]
