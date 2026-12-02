@@ -98,6 +98,11 @@ log "pins: url=$PIN_URL key=$(fp "$PIN_KEY") onesignal=$(fp "$PIN_ONESIGNAL")"
 export VITE_SUPABASE_URL="$PIN_URL"
 export VITE_SUPABASE_ANON_KEY="$PIN_KEY"
 export VITE_ONESIGNAL_APP_ID="$PIN_ONESIGNAL"
+# D-097 step 1: staging builds render the PageErrorBoundary error detail
+# behind ?debug-error=1 (src/components/ui/error-boundary.tsx SHOW_DEBUG_ERROR).
+# Production builds (Pages production deploy) must NOT set this, so the
+# stack-trace render is compiled out of prod bundles.
+export VITE_DEBUG_ERROR="1"
 unset VITE_SUPABASE_SERVICE_ROLE_KEY SUPABASE_SERVICE_ROLE_KEY 2>/dev/null || true
 
 # ── deps + build ────────────────────────────────────────────────────────────

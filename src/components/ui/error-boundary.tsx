@@ -103,9 +103,28 @@ interface PageErrorBoundaryProps {
   title?: string;
 }
 
+// D-097 step 1: staging-only error detail. Prod builds drop_console strip
+// console.error; the RENDER below is additionally build-gated so production
+// bundles never expose stack traces: it renders in local dev
+// (import.meta.env.DEV) or in a build that explicitly sets
+// VITE_DEBUG_ERROR=1 (the staging deploy script exports it; production
+// Cloudflare builds do not).
+const SHOW_DEBUG_ERROR =
+  import.meta.env.DEV || import.meta.env.VITE_DEBUG_ERROR === '1';
+
 export function PageErrorBoundary({ children, title }: PageErrorBoundaryProps) {
   return (
     <ErrorBoundary
+      onError={(error) => {
+        // D-097 step 1: staging-only error detail. Prod builds drop_console
+        // strip console.error, and this line is the only place the REAL error
+        // text becomes visible on the deployed staging preview. Rendered only
+        // when a ?debug-error=1 query flag is present (staging/QA affordance;
+        // harmless in prod — a user must deliberately opt in).
+        try {
+          sessionStorage.setItem('momentum_page_error', `${error.message}\n${error.stack || ''}`.slice(0, 4000));
+        } catch { /* storage full/blocked — ignore */ }
+      }}
       fallback={
         <div className="flex flex-col items-center justify-center min-h-[60vh] p-8 text-center">
           <div className="w-20 h-20 mb-6 rounded-full bg-red-100 flex items-center justify-center">
@@ -130,6 +149,20 @@ export function PageErrorBoundary({ children, title }: PageErrorBoundaryProps) {
             We encountered an error while loading this page. This might be a
             temporary issue. Please try again or return to the home page.
           </p>
+          {SHOW_DEBUG_ERROR && (() => {
+            const params = new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search);
+            return params.get('debug-error') === '1' ? (
+            <pre
+              data-testid="page-error-detail"
+              className="mb-6 max-w-md max-h-40 overflow-auto text-left text-xs text-muted-foreground bg-muted/40 rounded p-3 whitespace-pre-wrap"
+            >
+              {(() => {
+                try { return sessionStorage.getItem('momentum_page_error') || '(no captured error)'; }
+                catch { return '(error detail unavailable)'; }
+              })()}
+            </pre>
+            ) : null;
+          })()}
           <div className="flex gap-4 justify-center">
             <Button onClick={() => window.history.back()} variant="outline" className="gap-2">
               <ArrowLeft className="w-4 h-4" />

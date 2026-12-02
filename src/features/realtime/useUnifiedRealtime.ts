@@ -24,8 +24,8 @@ import { useEffect, useRef, useCallback, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { getSharedSupabaseClient } from '@/lib/supabaseClient';
 import type { RealtimePostgresChangesPayload, RealtimeChannel } from '@supabase/supabase-js';
-import { transformNotificationRow, type NotificationRow } from '@/db/transformers';
-import type { Notification } from '@/types';
+import { transformNotificationRow, transformTaskRow, type NotificationRow, type TaskRow } from '@/db/transformers';
+import type { Notification, Task } from '@/types';
 import { NOTIFICATION_KEYS, TASK_KEYS, PROJECT_KEYS, TASK_STATUS_KEYS, COMPLETION_LOG_KEYS } from '@/lib/queryKeys';
 import { browserNotificationService } from '@/lib/notifications/browserNotificationService';
 import { logger } from '@/lib/monitoring/logger';
@@ -47,63 +47,123 @@ interface UseUnifiedRealtimeOptions {
 // ============================================================================
 // Cache Update Utilities
 // ============================================================================
+// D-097 FIX (runs 40-41 crash): realtime payloads arrive in the RAW snake_case
+// database shape. The previous generic sweep wrote that raw row into EVERY
+// cached array (notifications, projects, task statuses included), so a single
+// tasks INSERT poisoned caches whose consumers read camelCase fields
+// (formatDistanceToNow(new Date(notification.createdAt)) → date-fns
+// RangeError: Invalid time value → Page Error boundary on Home and Projects
+// for any user with a task due today).
+//
+// Contract now:
+// 1. Only tables with a registered transformer get optimistic cache writes.
+//    Every other table stays invalidation-only (its handler already calls
+//    invalidateQueries — the sweep was defeating that design).
+// 2. The written row is the TRANSFORMED (camelCase) entity, produced by
+//    src/db/transformers.ts — raw rows never enter any cache.
+// 3. A cache is touched only when its query-key root belongs to the changed
+//    table (tasks rows → ['tasks',…]/['task',…] caches only).
+// 4. An untransformable payload (partial DELETE old-row etc.) skips the write;
+//    invalidation already covers consistency.
+// ============================================================================
 
-function updateCacheData(currentData: unknown, payload: Payload): unknown {
-    const { eventType } = payload;
-    const newData = payload.new as Record<string, unknown> | undefined;
-    const oldData = payload.old as Record<string, unknown> | undefined;
+// Query-key roots a tasks row may be written into (see src/lib/queryKeys.ts).
+const TASKS_KEY_ROOTS = ['tasks', 'task'];
 
-    if (Array.isArray(currentData)) {
-        switch (eventType) {
-            case 'INSERT':
-                return newData ? [newData, ...currentData] : currentData;
-            case 'UPDATE':
-                return newData
-                    ? currentData.map((item: unknown) =>
-                        (item as Record<string, unknown>).id === newData.id
-                            ? { ...(item as Record<string, unknown>), ...newData }
-                            : item
-                    )
-                    : currentData;
-            case 'DELETE':
-                return oldData
-                    ? currentData.filter(
-                        (item: unknown) =>
-                            (item as Record<string, unknown>).id !== oldData.id
-                    )
-                    : currentData;
-            default:
-                return currentData;
-        }
+function transformTaskPayload(row: Record<string, unknown> | undefined | null): Task | null {
+    if (!row) return null;
+    try {
+        return transformTaskRow(row as unknown as TaskRow);
+    } catch {
+        // Partial row (e.g. a DELETE old payload without the full columns):
+        // never guess — skip the optimistic write, invalidation covers it.
+        return null;
     }
-
-    if (currentData && typeof currentData === 'object') {
-        const obj = currentData as Record<string, unknown>;
-        if (obj.tasks && Array.isArray(obj.tasks)) {
-            return { ...obj, tasks: updateCacheData(obj.tasks, payload) };
-        }
-    }
-
-    return currentData;
 }
 
-function updateAllCaches(
+// Merge a patch into an object WITHOUT carrying explicit `undefined` values
+// over existing fields (transformTaskRow sets taskStatus: undefined when no
+// statuses were provided; an UPDATE must not erase embedded statuses).
+function mergeDefined<T>(current: T, patch: Record<string, unknown>): T {
+    const out = { ...(current as Record<string, unknown>) };
+    for (const [key, value] of Object.entries(patch)) {
+        if (value !== undefined) out[key] = value;
+    }
+    return out as T;
+}
+
+function applyEventToArray(arr: unknown[], eventType: string, newRow: unknown, oldId: unknown): unknown[] {
+    const idOf = (item: unknown) => (item as Record<string, unknown> | null)?.id;
+    switch (eventType) {
+        case 'INSERT':
+            // De-dup: an INSERT for an id already in the cache replaces it.
+            return newRow ? [newRow, ...arr.filter(item => idOf(item) !== idOf(newRow))] : arr;
+        case 'UPDATE':
+            return newRow
+                ? arr.map(item => (idOf(item) === idOf(newRow) ? mergeDefined(item, newRow as Record<string, unknown>) : item))
+                : arr;
+        case 'DELETE':
+            return arr.filter(item => idOf(item) !== oldId);
+        default:
+            return arr;
+    }
+}
+
+export function updateAllCaches(
     queryClient: ReturnType<typeof useQueryClient>,
     payload: Payload,
     tableHint: string
 ) {
+    // D-097: invalidation-only tables get NO optimistic writes. Their handlers
+    // (status/log/participant/friendship/notification) all invalidate explicitly.
+    if (tableHint !== 'tasks') return;
+
+    const newRow = transformTaskPayload(payload.new as Record<string, unknown> | null);
+    const oldId = (payload.old as Record<string, unknown> | undefined)?.id;
+    const { eventType } = payload;
     const cache = queryClient.getQueryCache();
     let updatedCount = 0;
 
     cache.findAll().forEach((query) => {
         try {
+            // Key-match guard: a tasks event may only touch tasks-keyed caches.
+            const root = String(query.queryKey[0]);
+            if (!TASKS_KEY_ROOTS.includes(root)) return;
+
             const currentData = queryClient.getQueryData(query.queryKey);
             if (!currentData) return;
 
-            const updated = updateCacheData(currentData, payload);
-            if (updated !== currentData) {
-                queryClient.setQueryData(query.queryKey, updated);
-                updatedCount++;
+            if (Array.isArray(currentData)) {
+                const updated = applyEventToArray(currentData, eventType, newRow, oldId);
+                if (updated !== currentData) {
+                    queryClient.setQueryData(query.queryKey, updated);
+                    updatedCount++;
+                }
+                return;
+            }
+
+            if (currentData && typeof currentData === 'object') {
+                const obj = currentData as Record<string, unknown>;
+                if (Array.isArray(obj.tasks)) {
+                    const updated = applyEventToArray(obj.tasks, eventType, newRow, oldId);
+                    if (updated !== obj.tasks) {
+                        queryClient.setQueryData(query.queryKey, { ...obj, tasks: updated });
+                        updatedCount++;
+                    }
+                } else if (
+                    eventType === 'UPDATE' &&
+                    newRow &&
+                    typeof (obj as Record<string, unknown>).id !== 'undefined' &&
+                    'dueDate' in obj
+                ) {
+                    // Single-task detail cache (['task', id] → Task object):
+                    // merge the transformed UPDATE; INSERT/DELETE stay with
+                    // invalidation. Skipped entirely when the row did not
+                    // transform (newRow null) — a no-op identity change would
+                    // only cause a needless re-render.
+                    queryClient.setQueryData(query.queryKey, mergeDefined(obj, newRow as unknown as Record<string, unknown>));
+                    updatedCount++;
+                }
             }
         } catch (error) {
             logger.warn(`[UnifiedRealtime] Cache update error for ${tableHint}:`, error);
