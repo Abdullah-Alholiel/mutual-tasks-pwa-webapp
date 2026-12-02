@@ -115,8 +115,13 @@ describe('D-097: realtime cache updates never poison caches with raw rows', () =
     // today-list got the transformed row
     const todayAfter = stores.get(JSON.stringify(['tasks', 'today', 18])) as unknown[];
     expect(todayAfter).toHaveLength(1);
-    expect(todayAfter[0]).toMatchObject({ id: 555, projectId: 9, creatorId: 18, dueDate: expect.any(Date) });
-    expect((todayAfter[0] as Record<string, unknown>).due_date).toBeUndefined();
+    const written = todayAfter[0] as Record<string, unknown>;
+    expect(written).toMatchObject({ id: 555, projectId: 9, creatorId: 18 });
+    // dueDate is a REAL valid Date — an Invalid Date (new Date(undefined))
+    // must never enter a cache; that was the original crash mode.
+    expect(written.dueDate).toBeInstanceOf(Date);
+    expect((written.dueDate as Date).getTime()).not.toBeNaN();
+    expect(written.due_date).toBeUndefined();
   });
 
   it('a notifications INSERT produces NO optimistic writes anywhere (invalidation-only)', () => {

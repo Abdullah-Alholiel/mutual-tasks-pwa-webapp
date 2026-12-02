@@ -152,13 +152,16 @@ export function updateAllCaches(
                     }
                 } else if (
                     eventType === 'UPDATE' &&
+                    newRow &&
                     typeof (obj as Record<string, unknown>).id !== 'undefined' &&
                     'dueDate' in obj
                 ) {
                     // Single-task detail cache (['task', id] → Task object):
                     // merge the transformed UPDATE; INSERT/DELETE stay with
-                    // invalidation.
-                    queryClient.setQueryData(query.queryKey, mergeDefined(obj, (newRow ?? {}) as unknown as Record<string, unknown>));
+                    // invalidation. Skipped entirely when the row did not
+                    // transform (newRow null) — a no-op identity change would
+                    // only cause a needless re-render.
+                    queryClient.setQueryData(query.queryKey, mergeDefined(obj, newRow as unknown as Record<string, unknown>));
                     updatedCount++;
                 }
             }
