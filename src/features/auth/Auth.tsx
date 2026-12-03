@@ -17,7 +17,6 @@ import { Link2 } from 'lucide-react';
 import { useAuth } from '@/features/auth/useAuth';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { AuthLogo } from './AuthLogo';
-import { getDatabaseClient } from '@/db';
 
 const FloatingBlobs = () => (
   <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
@@ -373,9 +372,9 @@ const Auth = () => {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    let emailToSend = loginInput.trim();
+    const loginValue = loginInput.trim();
 
-    if (!emailToSend) {
+    if (!loginValue) {
       toast.error(`Please enter your ${loginMethod}`);
       return;
     }
@@ -383,31 +382,33 @@ const Auth = () => {
     setIsLoading(true);
     try {
       if (loginMethod === 'username') {
-        // Just try to find the user
-        const db = getDatabaseClient();
-        const user = await db.users.getByHandle(loginInput);
-
-        if (!user) {
-          toast.error('User not found', {
-            description: "We couldn't find an account with that username."
-          });
+        // D-102: the browser NEVER reads the users table signed-out —
+        // the username is resolved server-side by auth-magic-link.
+        // Format check only, client-side; no existence check (the response
+        // is neutral whether or not the account exists).
+        const handleCheck = validateHandleFormat(
+          loginValue.startsWith('@') ? loginValue : `@${loginValue}`
+        );
+        if (!handleCheck.isValid) {
+          toast.error(handleCheck.error || 'Invalid username format');
           setIsLoading(false);
           return;
         }
-        emailToSend = user.email;
       } else {
         // Email validation
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailToSend)) {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loginValue)) {
           toast.error('Please enter a valid email address');
           setIsLoading(false);
           return;
         }
       }
 
-      const result = await requestLogin(emailToSend);
+      const result = await requestLogin(loginValue, loginMethod);
       if (result.success) {
-        toast.success("Magic link sent! Check your inbox. 💌", {
-          description: `We've sent it to ${loginMethod === 'username' ? emailToSend : emailToSend}.`,
+        // Neutral success copy for BOTH methods (D-102: no existence oracle,
+        // and we never echo the account's email back).
+        toast.success("If that account exists, a sign-in link is on its way. 💌", {
+          description: "Didn't get it? Check the spam folder, then try again.",
           duration: 8000,
         });
         setLoginInput('');

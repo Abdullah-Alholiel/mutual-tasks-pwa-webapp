@@ -1,0 +1,69 @@
+// ============================================================================
+// Shared helper: server-side handle resolution for username sign-in (D-102)
+// ============================================================================
+// Deno-free by design so it runs directly under vitest (same pattern as
+// _shared/email-delivery.ts). The browser must NEVER read the users table
+// before a session exists: the handle → email resolution happens here, on
+// the server, with the service-role client. The resolved email never leaves
+// this module's call path into the response.
+//
+// Contract (brief momentum-signin-handle-lookup-brief.md, D-102):
+// - Handles are stored UNIQUE, possibly mixed-case, with or without a
+//   leading '@' (legacy rows carry the @). Matching is case-insensitive.
+// - isValidLoginHandle: a signed-out caller's input is accepted only in the
+//   same shape the sign-up form produces: @ + [a-zA-Z0-9_]{2,29} (with or
+//   without the @ prefix). Anything else is rejected BEFORE any DB call.
+// - NEUTRAL_LOGIN_MESSAGE: the response for a handle request is
+//   byte-identical whether or not the handle exists (no user-not-found
+//   oracle, no email in the response).
+// ============================================================================
+
+/** The neutral success body for a login request that resolved (or didn't). */
+export const NEUTRAL_LOGIN_MESSAGE = 'If that account exists, a sign-in link is on its way';
+
+/** Same shape the client-side validateHandleFormat enforces (minus the required @). */
+const HANDLE_RE = /^@?[a-zA-Z0-9_]{2,29}$/;
+
+/**
+ * Validate a handle as typed on the sign-in screen.
+ * Accepts 'alice', '@alice'; rejects '', emails, spaces, over-long input.
+ */
+export function isValidLoginHandle(handle: string): boolean {
+  if (!handle || typeof handle !== 'string') return false;
+  return HANDLE_RE.test(handle.trim());
+}
+
+/**
+ * Normalize a handle for matching: trim, lowercase, strip a leading '@'
+ * (matches db.users.getByHandle semantics; DB comparison is done with two
+ * ilike arms so legacy '@'-prefixed rows still match).
+ */
+export function normalizeHandle(handle: string): string {
+  const trimmed = (handle ?? '').trim();
+  return (trimmed.startsWith('@') ? trimmed.slice(1) : trimmed).toLowerCase();
+}
+
+/**
+ * Resolve a handle to the user's email using the SERVICE client.
+ * Returns { email, name } or null when no user matches.
+ * Case-insensitive both ways (plain + legacy '@' prefix).
+ */
+export async function resolveHandleToEmail(
+  supabase: {
+    from: (table: string) => any;
+  },
+  handle: string,
+): Promise<{ email: string; name: string | null } | null> {
+  const normalized = normalizeHandle(handle);
+  if (!normalized) return null;
+
+  const { data, error } = await supabase
+    .from('users')
+    .select('email, name')
+    .or(`handle.ilike.${normalized},handle.ilike.@${normalized}`)
+    .limit(1)
+    .maybeSingle();
+
+  if (error || !data) return null;
+  return { email: data.email as string, name: (data.name as string | null) ?? null };
+}
