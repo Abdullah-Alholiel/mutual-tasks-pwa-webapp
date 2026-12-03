@@ -1,3 +1,5 @@
+-- FULL ROLLBACK of 004 v3 + 004x + 004y in one file (Claude, 2026-12-02, revision 2: rules first, FK second).
+-- Safe from any state. Part 1 is 004_rollback_rls.sql (v3) unchanged.
 -- ============================================================================
 -- 004_rollback_rls.sql (v3, 2026-11-29) — restore the CURRENT pre-apply
 -- production state (the 39 Allow-all policies of 001)
@@ -107,4 +109,15 @@ END $$;
 
 NOTIFY pgrst, 'reload schema';
 
+COMMIT;
+
+
+-- Part 2 (after the rules are open again): undo the one schema change 004x made.
+-- Do NOT run 004x_rollback.sql or 004y_rollback.sql after this file (they would put scoped rules back).
+BEGIN;
+DROP VIEW IF EXISTS public.user_profiles;
+ALTER TABLE public.notifications
+  DROP CONSTRAINT notifications_project_id_fkey,
+  ADD CONSTRAINT notifications_project_id_fkey
+    FOREIGN KEY (project_id) REFERENCES public.projects(id);
 COMMIT;

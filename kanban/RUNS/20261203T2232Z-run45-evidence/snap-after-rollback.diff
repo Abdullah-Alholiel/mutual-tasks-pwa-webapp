@@ -1,0 +1,98 @@
+--- /home/ubuntu/backups/claude-hermes/20261202-1825-momentum-004-v3/rollback-rehearsal/clean-without-005.txt	2026-12-02 19:44:36.331348671 +0000
++++ /home/ubuntu/worktrees/momentum/run45-d101-004x/kanban/RUNS/20261203T2232Z-run45-evidence/snap-after-rollback.txt	2026-12-03 22:37:12.746057654 +0000
+@@ -2,59 +2,58 @@
+ fk|notifications|notifications_task_id_fkey|a|
+ fk|task_recurrence|task_recurrence_task_id_fkey|a|
+ fk|task_statuses|task_statuses_task_id_fkey|a|
+-func|app_current_user_id|=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X|true|postgres
+-func|can_view_project|=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X|true|postgres
++func|app_current_user_id||true|postgres
++func|can_view_project||true|postgres
+ func|consume_ai_usage|postgres=X/postgres,service_role=X/postgres|true|postgres
+ func|create_task_with_statuses|=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X|true|postgres
+ func|delete_task_completely|=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X|true|postgres
+-func|has_project_role|=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X|true|postgres
+-func|is_project_manager|=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X|true|postgres
+-func|is_project_member|=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X|true|postgres
+-func|is_project_owner|=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X|true|postgres
+-func|managed_project_ids|=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X|true|postgres
+-func|member_project_ids|=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X|true|postgres
+-func|session_token|=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X|false|postgres
+-func|update_project_task_count|=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X|true|postgres
+-func|visible_project_ids|=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X|true|postgres
++func|is_project_manager||true|postgres
++func|is_project_member||true|postgres
++func|managed_project_ids||true|postgres
++func|member_project_ids||true|postgres
++func|session_token||false|postgres
++func|update_project_task_count||true|postgres
++func|visible_project_ids||true|postgres
+ grant|ai_usage_logs|anon|DELETE,INSERT,SELECT,TRUNCATE,UPDATE|postgres
+-grant|ai_usage_logs|authenticated|DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|postgres
+-grant|ai_usage_logs|service_role|DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|postgres
++grant|ai_usage_logs|authenticated|DELETE,INSERT,SELECT,UPDATE|postgres
++grant|ai_usage_logs|service_role|DELETE,INSERT,SELECT,UPDATE|postgres
+ grant|completion_logs|anon|DELETE,INSERT,SELECT,TRUNCATE,UPDATE|postgres
+-grant|completion_logs|authenticated|DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|postgres
+-grant|completion_logs|service_role|DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|postgres
++grant|completion_logs|authenticated|DELETE,INSERT,SELECT,UPDATE|postgres
++grant|completion_logs|service_role|DELETE,INSERT,SELECT,UPDATE|postgres
+ grant|friends|anon|DELETE,INSERT,SELECT,TRUNCATE,UPDATE|postgres
+-grant|friends|authenticated|DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|postgres
+-grant|friends|service_role|DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|postgres
++grant|friends|authenticated|DELETE,INSERT,SELECT,UPDATE|postgres
++grant|friends|service_role|DELETE,INSERT,SELECT,UPDATE|postgres
+ grant|magic_links|anon|DELETE,INSERT,SELECT,TRUNCATE,UPDATE|postgres
+-grant|magic_links|authenticated|DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|postgres
+-grant|magic_links|service_role|DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|postgres
++grant|magic_links|authenticated|DELETE,INSERT,SELECT,UPDATE|postgres
++grant|magic_links|service_role|DELETE,INSERT,SELECT,UPDATE|postgres
+ grant|notifications|anon|DELETE,INSERT,SELECT,TRUNCATE,UPDATE|postgres
+-grant|notifications|authenticated|DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|postgres
+-grant|notifications|service_role|DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|postgres
++grant|notifications|authenticated|DELETE,INSERT,SELECT,UPDATE|postgres
++grant|notifications|service_role|DELETE,INSERT,SELECT,UPDATE|postgres
+ grant|project_participants|anon|DELETE,INSERT,SELECT,TRUNCATE,UPDATE|postgres
+-grant|project_participants|authenticated|DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|postgres
+-grant|project_participants|service_role|DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|postgres
++grant|project_participants|authenticated|DELETE,INSERT,SELECT,UPDATE|postgres
++grant|project_participants|service_role|DELETE,INSERT,SELECT,UPDATE|postgres
+ grant|projects|anon|DELETE,INSERT,SELECT,TRUNCATE,UPDATE|postgres
+-grant|projects|authenticated|DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|postgres
+-grant|projects|service_role|DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|postgres
++grant|projects|authenticated|DELETE,INSERT,SELECT,UPDATE|postgres
++grant|projects|service_role|DELETE,INSERT,SELECT,UPDATE|postgres
+ grant|sessions|anon|DELETE,INSERT,SELECT,TRUNCATE,UPDATE|postgres
+-grant|sessions|authenticated|DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|postgres
+-grant|sessions|service_role|DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|postgres
++grant|sessions|authenticated|DELETE,INSERT,SELECT,UPDATE|postgres
++grant|sessions|service_role|DELETE,INSERT,SELECT,UPDATE|postgres
+ grant|task_recurrence|anon|DELETE,INSERT,SELECT,TRUNCATE,UPDATE|postgres
+-grant|task_recurrence|authenticated|DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|postgres
+-grant|task_recurrence|service_role|DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|postgres
++grant|task_recurrence|authenticated|DELETE,INSERT,SELECT,UPDATE|postgres
++grant|task_recurrence|service_role|DELETE,INSERT,SELECT,UPDATE|postgres
+ grant|task_statuses|anon|DELETE,INSERT,SELECT,TRUNCATE,UPDATE|postgres
+-grant|task_statuses|authenticated|DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|postgres
+-grant|task_statuses|service_role|DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|postgres
++grant|task_statuses|authenticated|DELETE,INSERT,SELECT,UPDATE|postgres
++grant|task_statuses|service_role|DELETE,INSERT,SELECT,UPDATE|postgres
+ grant|tasks|anon|DELETE,INSERT,SELECT,TRUNCATE,UPDATE|postgres
+-grant|tasks|authenticated|DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|postgres
+-grant|tasks|service_role|DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|postgres
++grant|tasks|authenticated|DELETE,INSERT,SELECT,UPDATE|postgres
++grant|tasks|service_role|DELETE,INSERT,SELECT,UPDATE|postgres
++grant|user_profiles|anon|SELECT|postgres
+ grant|user_stats|anon|DELETE,INSERT,SELECT,TRUNCATE,UPDATE|postgres
+-grant|user_stats|authenticated|DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|postgres
+-grant|user_stats|service_role|DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|postgres
++grant|user_stats|authenticated|DELETE,INSERT,SELECT,UPDATE|postgres
++grant|user_stats|service_role|DELETE,INSERT,SELECT,UPDATE|postgres
+ grant|users|anon|DELETE,INSERT,SELECT,TRUNCATE,UPDATE|postgres
+-grant|users|authenticated|DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|postgres
+-grant|users|service_role|DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|postgres
++grant|users|authenticated|DELETE,INSERT,SELECT,UPDATE|postgres
++grant|users|service_role|DELETE,INSERT,SELECT,UPDATE|postgres
+ policy|ai_usage_logs|Allow all for anon on ai_usage_logs|ALL|anon
+ policy|ai_usage_logs|Allow all for authenticated on ai_usage_logs|ALL|authenticated
+ policy|ai_usage_logs|Allow all for service_role on ai_usage_logs|ALL|service_role
