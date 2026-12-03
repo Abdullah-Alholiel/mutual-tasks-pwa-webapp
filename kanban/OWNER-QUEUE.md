@@ -16,6 +16,20 @@ and strike the line by moving it to the resolved section below — never delete 
   still lacks export-user-data + premium-interest functions. After the promote, the 004 v3
   prod apply (D-057 order) unblocks. Commit range main..staging = the RC's block · brief
   D-20261202-08 (D-099), run 43
+  **UPDATE run 44 (2026-12-03): staging has MOVED past dd5f935** — D-102 username sign-in
+  (PR #52, eb82f92) merged and deployed (smoke 23/23). The RC is STALE: the factory will
+  re-run spaced acceptance on the new head and refresh RELEASE-CANDIDATE.md before this
+  card should be answered. The D-102 function change rides the same promote window but is
+  deployed separately (see the D-20261203-08 card).
+- 2026-12-03 · **Deploy auth-magic-link (D-102 function change) — Claude/owner session, card
+  D-20261203-08** (OWNER-side live deploy; factory built it but never deploys functions).
+  Merged on staging as PR #52 (eb82f92). What changed: request-login now accepts {handle}
+  (server-side service-client resolution; neutral identical 200 for known/unknown/malformed —
+  no existence oracle, no email in any response); the {email} request shape is BYTE-UNCHANGED,
+  so deploying is safe before the promote (production build a639872 keeps working). After
+  deploy, probe on staging: request-login {handle:'@<real-handle>'} → neutral 200 + real
+  email delivery; {handle:'@nonexistent_9z'} → byte-identical neutral 200. Deploy command and
+  rollback (revert deploy = redeploy the previous function bundle) in the run-44 report.
 - 2026-11-22 · **Apply 004 scoped RLS on prod — NOW UNBLOCKED, needs the owner go** (OWNER-ONLY: RLS on prod). The promote went live 2026-11-22 (PR #30, a639872, Pages production, smoke 12/12), so the D-066 order ("ship the new app version first, then apply 004 right after") is satisfied. **UPDATED run 39 (2026-11-30): 004 rebuilt as v3 (PR #49, squash fa9d9e8; owner brief D-091): set-based RLS helpers (the 0.7–1.8 s task_statuses bulk query now 18.6 ms at prod counts, 37 ms at 10x), own-token session writes (anon SELECT + column-locked UPDATE/DELETE on own sessions rows), INSERT..RETURNING fixed, 004b/c/d folded, D-053 column-locks (owner_id/is_public on projects; role/removed_at on participants). Rehearsed on a disposable postgres:17 from the live prod dump: SQL harness 55 PASS + real-app harness (staging client 7/7, prod client passes sessions/create/delete/directory/completion) — NOTHING applied by the factory. Rollout: promote the run-39 RC (head 9a4c310) → fresh dump → quiet window → apply 004 v3 → live gateway header probe (x-momentum-session) → 24 h watch. Rollback updated to restore the 2026-11-22 live state verbatim; the older rehearsal-004.txt 65/65 + its rollback note are SUPERSEDED by the v3 rehearsal (evidence in the fa9d9e8 commit message). Execute in the owner/Claude session; factory verifies after · run 39 (was run 23)
 - 2026-11-22 · Netlify retirement: production is Cloudflare Pages since 2026-11-22 17:45 UTC; Netlify stays untouched as fallback for 48 h (until ≈2026-11-24), then retires on a separate owner yes · L4b step 5, run 23
 - 2026-11-29 · **One-day READ link from the Oracle bucket** (owner, 5 min): the offsite link is
