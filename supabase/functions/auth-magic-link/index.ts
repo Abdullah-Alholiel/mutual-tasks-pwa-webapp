@@ -129,21 +129,48 @@ serve(async (req) => {
       // Kept contract-safe for the pre-promote production build: the email
       // path below is byte-unchanged.
       if (!email && handle !== undefined) {
+        // Same neutral body for every outcome (miss / malformed / delivered):
+        // only a DELIVERY FAILURE on a resolved account returns 502 — an
+        // accepted side channel (the email path answers the same way), noted
+        // in the run report.
+        const NEUTRAL_OK = () => new Response(
+          JSON.stringify({ success: true, message: NEUTRAL_LOGIN_MESSAGE }),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+
         if (!isValidLoginHandle(handle)) {
           // Malformed handle input: same neutral body, no format oracle.
-          return new Response(
-            JSON.stringify({ success: true, message: NEUTRAL_LOGIN_MESSAGE }),
-            { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-          );
+          return NEUTRAL_OK();
         }
 
         const resolved = await resolveHandleToEmail(supabaseClient, handle);
 
         if (resolved) {
-          // Send the link to the resolved email (server-side only).
+          // Mirror the email path EXACTLY: token → magic_links row → link →
+          // send-email. The stored row keeps the link reusable within its
+          // 15-minute window, so a retry creates no duplicate accounts.
+          const token = generateToken();
+          const expiresAt = new Date(Date.now() + MAGIC_LINK_EXPIRY_MS);
+
+          const { error: linkError } = await supabaseClient
+            .from('magic_links')
+            .insert({
+              token,
+              user_id: resolved.id,
+              email: resolved.email,
+              is_signup: false,
+              expires_at: expiresAt.toISOString(),
+            });
+
+          if (linkError) throw linkError;
+
+          const appUrl = getAppUrl();
+          const magicLink = `${appUrl}/auth/verify?token=${token}`;
+
           const delivery = await deliverMagicLink(supabaseClient, {
             type: 'signin',
             to: resolved.email,
+            magicLink,
             userName: resolved.name,
           });
           console.log(delivery.logMessage);
@@ -156,10 +183,7 @@ serve(async (req) => {
         }
 
         // Known or unknown handle: identical neutral 200, no email in the body.
-        return new Response(
-          JSON.stringify({ success: true, message: NEUTRAL_LOGIN_MESSAGE }),
-          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
+        return NEUTRAL_OK();
       }
 
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {

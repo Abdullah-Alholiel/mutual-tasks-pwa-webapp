@@ -81,15 +81,15 @@ function makeSupabase(opts: { rows?: Record<string, unknown>[]; error?: unknown;
 
 describe('D-102: resolveHandleToEmail', () => {
   it('queries with both ilike arms (plain + legacy @ prefix)', async () => {
-    const { client, recorded } = makeSupabase({ rows: [{ email: 'a@x.com', name: 'Alice' }] });
+    const { client, recorded } = makeSupabase({ rows: [{ id: 1, email: 'a@x.com', name: 'Alice' }] });
     await resolveHandleToEmail(client, '@Alice');
     expect(recorded.or).toBe('handle.ilike.alice,handle.ilike.@alice');
   });
 
-  it('returns email+name for a known handle', async () => {
-    const { client } = makeSupabase({ rows: [{ email: 'a@x.com', name: 'Alice' }] });
+  it('returns id+email+name for a known handle', async () => {
+    const { client } = makeSupabase({ rows: [{ id: 7, email: 'a@x.com', name: 'Alice' }] });
     const r = await resolveHandleToEmail(client, 'alice');
-    expect(r).toEqual({ email: 'a@x.com', name: 'Alice' });
+    expect(r).toEqual({ id: 7, email: 'a@x.com', name: 'Alice' });
   });
 
   it('returns null for an unknown handle', async () => {
@@ -103,9 +103,10 @@ describe('D-102: resolveHandleToEmail', () => {
   });
 
   it('tolerates a null name', async () => {
-    const { client } = makeSupabase({ rows: [{ email: 'a@x.com', name: null }] });
+    const { client } = makeSupabase({ rows: [{ id: 2, email: 'a@x.com', name: null }] });
     const r = await resolveHandleToEmail(client, 'alice');
     expect(r?.name).toBeNull();
+    expect(r?.id).toBe(2);
   });
 });
 

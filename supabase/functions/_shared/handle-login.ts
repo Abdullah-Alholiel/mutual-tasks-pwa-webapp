@@ -44,26 +44,38 @@ export function normalizeHandle(handle: string): string {
 }
 
 /**
- * Resolve a handle to the user's email using the SERVICE client.
- * Returns { email, name } or null when no user matches.
+ * Resolve a handle to the user using the SERVICE client.
+ * Returns { id, email, name } or null when no user matches.
  * Case-insensitive both ways (plain + legacy '@' prefix).
+ * A DB error is logged server-side and returns null (neutral response
+ * downstream — never an error body that could act as an oracle).
  */
 export async function resolveHandleToEmail(
   supabase: {
     from: (table: string) => any;
   },
   handle: string,
-): Promise<{ email: string; name: string | null } | null> {
+): Promise<{ id: number | string; email: string; name: string | null } | null> {
   const normalized = normalizeHandle(handle);
   if (!normalized) return null;
 
   const { data, error } = await supabase
     .from('users')
-    .select('email, name')
+    .select('id, email, name')
     .or(`handle.ilike.${normalized},handle.ilike.@${normalized}`)
     .limit(1)
     .maybeSingle();
 
-  if (error || !data) return null;
-  return { email: data.email as string, name: (data.name as string | null) ?? null };
+  if (error) {
+    // Transient DB outage must not look like a crash: log server-side,
+    // answer neutral (the caller returns the standard no-oracle 200).
+    console.error('resolveHandleToEmail: users query failed:', error);
+    return null;
+  }
+  if (!data) return null;
+  return {
+    id: data.id as number | string,
+    email: data.email as string,
+    name: (data.name as string | null) ?? null,
+  };
 }
