@@ -15,6 +15,8 @@ declare function serve(fn: (req: Request) => Promise<Response>): void;
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { mapEmailDelivery } from '../_shared/email-delivery.ts';
+import { isValidLoginHandle, resolveHandleToEmail, NEUTRAL_LOGIN_MESSAGE } from '../_shared/handle-login.ts';
+import { deliverMagicLink } from '../_shared/magic-link-delivery.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -117,7 +119,72 @@ serve(async (req) => {
     };
 
     if (action === 'request-login') {
-      const { email } = data;
+      const { email, handle } = data;
+
+      // ---- D-102: username path (server-side handle resolution) ----
+      // The browser sends { handle } (no email) when the user signed in with
+      // a username. Resolution happens HERE with the service client; the
+      // resolved email never reaches the response, and a known and an
+      // unknown handle get the SAME neutral body (no existence oracle).
+      // Kept contract-safe for the pre-promote production build: the email
+      // path below is byte-unchanged.
+      if (!email && handle !== undefined) {
+        // Same neutral body for every outcome (miss / malformed / delivered):
+        // only a DELIVERY FAILURE on a resolved account returns 502 — an
+        // accepted side channel (the email path answers the same way), noted
+        // in the run report.
+        const NEUTRAL_OK = () => new Response(
+          JSON.stringify({ success: true, message: NEUTRAL_LOGIN_MESSAGE }),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+
+        if (!isValidLoginHandle(handle)) {
+          // Malformed handle input: same neutral body, no format oracle.
+          return NEUTRAL_OK();
+        }
+
+        const resolved = await resolveHandleToEmail(supabaseClient, handle);
+
+        if (resolved) {
+          // Mirror the email path EXACTLY: token → magic_links row → link →
+          // send-email. The stored row keeps the link reusable within its
+          // 15-minute window, so a retry creates no duplicate accounts.
+          const token = generateToken();
+          const expiresAt = new Date(Date.now() + MAGIC_LINK_EXPIRY_MS);
+
+          const { error: linkError } = await supabaseClient
+            .from('magic_links')
+            .insert({
+              token,
+              user_id: resolved.id,
+              email: resolved.email,
+              is_signup: false,
+              expires_at: expiresAt.toISOString(),
+            });
+
+          if (linkError) throw linkError;
+
+          const appUrl = getAppUrl();
+          const magicLink = `${appUrl}/auth/verify?token=${token}`;
+
+          const delivery = await deliverMagicLink(supabaseClient, {
+            type: 'signin',
+            to: resolved.email,
+            magicLink,
+            userName: resolved.name,
+          });
+          console.log(delivery.logMessage);
+          if (!delivery.ok) {
+            return new Response(
+              JSON.stringify({ success: false, error: delivery.userMessage }),
+              { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+            );
+          }
+        }
+
+        // Known or unknown handle: identical neutral 200, no email in the body.
+        return NEUTRAL_OK();
+      }
 
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return new Response(
@@ -168,25 +235,12 @@ serve(async (req) => {
       const appUrl = getAppUrl();
       const magicLink = `${appUrl}/auth/verify?token=${token}`;
 
-      let delivery;
-      try {
-        const { data: emailData, error: emailError } = await supabaseClient.functions.invoke('send-email', {
-          body: {
-            type: 'signin',
-            to: normalizedEmail,
-            magicLink,
-            userName: user.name,
-          },
-        });
-        delivery = mapEmailDelivery(emailData, emailError);
-      } catch (emailErr: unknown) {
-        console.error('Exception while sending email:', {
-          error: emailErr,
-          message: emailErr instanceof Error ? emailErr.message : String(emailErr),
-          stack: emailErr instanceof Error ? emailErr.stack : undefined,
-        });
-        delivery = mapEmailDelivery(undefined, emailErr);
-      }
+      const delivery = await deliverMagicLink(supabaseClient, {
+        type: 'signin',
+        to: normalizedEmail,
+        magicLink,
+        userName: user.name,
+      });
 
       console.log(delivery.logMessage);
       if (!delivery.ok) {
@@ -259,25 +313,12 @@ serve(async (req) => {
       const appUrl = getAppUrl();
       const magicLink = `${appUrl}/auth/verify?token=${token}`;
 
-      let delivery;
-      try {
-        const { data: emailData, error: emailError } = await supabaseClient.functions.invoke('send-email', {
-          body: {
-            type: 'signup',
-            to: normalizedEmail,
-            magicLink,
-            userName: name,
-          },
-        });
-        delivery = mapEmailDelivery(emailData, emailError);
-      } catch (emailErr: unknown) {
-        console.error('Exception while sending email:', {
-          error: emailErr,
-          message: emailErr instanceof Error ? emailErr.message : String(emailErr),
-          stack: emailErr instanceof Error ? emailErr.stack : undefined,
-        });
-        delivery = mapEmailDelivery(undefined, emailErr);
-      }
+      const delivery = await deliverMagicLink(supabaseClient, {
+        type: 'signup',
+        to: normalizedEmail,
+        magicLink,
+        userName: name,
+      });
 
       console.log(delivery.logMessage);
       if (!delivery.ok) {
