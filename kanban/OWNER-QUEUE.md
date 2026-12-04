@@ -31,6 +31,14 @@ and strike the line by moving it to the resolved section below — never delete 
   email delivery; {handle:'@nonexistent_9z'} → byte-identical neutral 200. Deploy command and
   rollback (revert deploy = redeploy the previous function bundle) in the run-44 report.
 - 2026-11-22 · **Apply 004 scoped RLS on prod — NOW UNBLOCKED, needs the owner go** (OWNER-ONLY: RLS on prod). The promote went live 2026-11-22 (PR #30, a639872, Pages production, smoke 12/12), so the D-066 order ("ship the new app version first, then apply 004 right after") is satisfied. **UPDATED run 39 (2026-11-30): 004 rebuilt as v3 (PR #49, squash fa9d9e8; owner brief D-091): set-based RLS helpers (the 0.7–1.8 s task_statuses bulk query now 18.6 ms at prod counts, 37 ms at 10x), own-token session writes (anon SELECT + column-locked UPDATE/DELETE on own sessions rows), INSERT..RETURNING fixed, 004b/c/d folded, D-053 column-locks (owner_id/is_public on projects; role/removed_at on participants). Rehearsed on a disposable postgres:17 from the live prod dump: SQL harness 55 PASS + real-app harness (staging client 7/7, prod client passes sessions/create/delete/directory/completion) — NOTHING applied by the factory. Rollout: promote the run-39 RC (head 9a4c310) → fresh dump → quiet window → apply 004 v3 → live gateway header probe (x-momentum-session) → 24 h watch. Rollback updated to restore the 2026-11-22 live state verbatim; the older rehearsal-004.txt 65/65 + its rollback note are SUPERSEDED by the v3 rehearsal (evidence in the fa9d9e8 commit message). Execute in the owner/Claude session; factory verifies after · run 39 (was run 23)
+  **UPDATE run 45 (2026-12-03, D-101 PR #53): the gate fixes are now IN THE REPO** —
+  004x_gate_addons.sql + 004y_owner_rulings.sql (DRAFT until Claude's browser gate) + the one-file
+  FULL_ROLLBACK (004_rollback_rls.sql, byte-identical to FULL_ROLLBACK_004v3_004x_004y.sql). Factory
+  rehearsal 44/44 PASS on a disposable scratch DB (kanban/RUNS/20261203T2232Z-run45-evidence/).
+  **APPLY ORDER at go time: APPLY_004v3_004x_004y.sql (one transaction) → 005_premium_interest.sql
+  (separate owner yes); rollback = 004_rollback_rls.sql.** Files at go time are the repo's database/vps-migration/
+  copies (sha256-verified against Claude's backup folder). Prereqs unchanged: promote first (D-057),
+  RC refresh on the current staging head, and Claude's re-gate with the signed-out sign-in flows.
 - 2026-11-22 · Netlify retirement: production is Cloudflare Pages since 2026-11-22 17:45 UTC; Netlify stays untouched as fallback for 48 h (until ≈2026-11-24), then retires on a separate owner yes · L4b step 5, run 23
 - 2026-11-29 · **One-day READ link from the Oracle bucket** (owner, 5 min): the offsite link is
   write-only by design; a download-from-bucket restore drill (the remaining L8 half) needs a
