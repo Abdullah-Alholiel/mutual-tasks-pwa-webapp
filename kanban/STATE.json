@@ -4,9 +4,9 @@
   "board": "momentum-factory",
   "phase": "P1",
   "phase_name": "Cloudflare Pages migration + hardening",
-  "last_run": 46,
-  "last_run_at": "2026-12-04T17:34:00Z",
-  "last_run_report": "kanban/RUNS/20261204T1734Z-run46.md",
+  "last_run": 47,
+  "last_run_at": "2026-12-04T22:32:00Z",
+  "last_run_report": "kanban/RUNS/20261204T2232Z-run47.md",
   "consecutive_skip_count": 0,
   "open_blockers": [
     "PROMOTE 2026-12-02 (run 43, UPDATED run 44): RELEASE-CANDIDATE.md was regenerated on dd5f935, but staging has MOVED to eb82f92 (run 44 merged D-102 username sign-in, PR #52, smoke 23/23 on the new deploy). Before any promote: re-run spaced acceptance on eb82f92 and refresh the RC. Promote staging->main = OWNER-ONLY (PR staging->main, never push main); 'Promote Momentum to production?' line in OWNER-QUEUE. Until promoted: production cannot create a due-today task, lacks export-user-data + premium-interest functions, production AI stays dormant, and 004 v3 CANNOT be applied (D-057 order: promote first).",
