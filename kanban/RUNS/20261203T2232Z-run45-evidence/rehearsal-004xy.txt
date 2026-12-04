@@ -64,7 +64,7 @@ PASS: (h) outsider sees 0 completion_logs (private task)
 PASS: (h) member edit of teammate log = 0 rows
 PASS: (f) outsider status row on private task refused
 PASS: (i) owner deletes project (staging sequence, cascade)
-PASS: (i) throwaway sequence rolled back as expected (orphan check N/A; production sequence is the persistence proof)
+NOTE: (i) throwaway sequence rolled back as expected (orphan check N/A; production sequence is the persistence proof)
  setval 
 --------
       3
@@ -76,7 +76,8 @@ PASS: (i) throwaway sequence rolled back as expected (orphan check N/A; producti
 (1 row)
 
 PASS: (i) owner deletes project (production sequence)
-PASS: (j) expired session cannot extend itself
+PASS: (j) expired session cannot extend itself (0 rows, silently filtered)
+PASS: (j) expired session expiry unchanged after committed attempt
 PASS: (j) unexpired session still extends itself
 == 6. 004y owner-ruling cases ==
 PASS: Y1a manager delete refused (owner-only)

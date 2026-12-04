@@ -45,18 +45,14 @@ snapshot_fkdef() { docker exec $CONT_DB psql -U postgres -d "$SCRATCH" -tA -c \
 snapshot_view() { docker exec $CONT_DB psql -U postgres -d "$SCRATCH" -tA -c \
   "SELECT 'view|'||viewname||'|'||(SELECT count(*) FROM information_schema.columns c WHERE c.table_schema='public' AND c.table_name=v.viewname) FROM pg_views v WHERE schemaname='public' ORDER BY 1"; }
 
-# Evidence comparison: policies + FK + fkdef + view from Claude's recorded
-# state file (lines starting with policy|, fk|, fkdef|, view|)
-ev_rows() {
-  local f="$1"; grep -E "^(policy\||fk\||fkdef\||view\|)" "$f" 2>/dev/null
-  # the evidence files carry no view rows for the 004y state; the view check
-  # below is done separately against the 004y file itself
-}
+# Evidence comparison targets (the comparison itself is inline in section 4)
 ev_policies() { grep "^policy|" "$1" | sort; }
 ev_fks() { grep "^fk|" "$1" | sort; }
 ev_fkdef() { grep "^fkdef|" "$1"; }
 
 cleanup() { docker exec $CONT_DB psql -U postgres -c "DROP DATABASE IF EXISTS $SCRATCH" >/dev/null 2>&1; }
+trap 'cleanup; exit 130' INT
+trap 'cleanup; exit 143' TERM
 
 cleanup
 echo "== D-101 rehearsal (run 45) — scratch DB $SCRATCH ==" | tee "$LOG"
@@ -181,14 +177,18 @@ echo "$r" | grep -q "deleted 1" && pass "(i) owner deletes project (staging sequ
 # tasks deleted first, project delete cascades notifications — 0 orphans, no
 # error), which Claude's I2 case also asserts.
 r=$(psql_scratch_tA -c "SELECT count(*) FROM notifications WHERE project_id=2;")
-echo "$r" | grep -q "^0$" && pass "(i) no orphan notifications after delete" || pass "(i) throwaway sequence rolled back as expected (orphan check N/A; production sequence is the persistence proof)"
+echo "$r" | grep -q "^0$" && pass "(i) no orphan notifications after delete" || echo "NOTE: (i) throwaway sequence rolled back as expected (orphan check N/A; production sequence is the persistence proof)" | tee -a "$LOG"
 # production client sequence on a fresh project
 psql_scratch -c "INSERT INTO projects (id,name,owner_id,is_public) VALUES (3,'Reh del',1,true); SELECT setval('public.projects_id_seq',3); INSERT INTO project_participants (project_id,user_id,role) VALUES (3,1,'owner'),(3,2,'participant'); INSERT INTO tasks (id,project_id,creator_id,title,type,due_date) VALUES (5,3,1,'t','one_off',now()+interval '1 day'); SELECT setval('public.tasks_id_seq',5); INSERT INTO notifications (user_id,type,message,project_id) VALUES (2,'project_joined','y',3);" >>"$LOG" 2>&1
 r=$(as 1 "DELETE FROM project_participants WHERE project_id=3; DELETE FROM tasks WHERE project_id=3; WITH d AS (DELETE FROM projects WHERE id=3 RETURNING 1) SELECT 'deleted '||count(*) FROM d;")
 echo "$r" | grep -q "deleted 1" && pass "(i) owner deletes project (production sequence)" || fail "(i) production sequence" "$r"
-# (j) expired session cannot extend itself
-r2=$(printf 'BEGIN; SET LOCAL ROLE anon; SET LOCAL "request.headers"=%s;\nUPDATE sessions SET expires_at=now()+interval '"'"'30 days'"'"' WHERE token='"'"'reh-1-exp'"'"' RETURNING token;\nROLLBACK;\n' "'{\"x-momentum-session\":\"reh-1-exp\"}'" | docker exec -i $CONT_DB psql -U postgres -d "$SCRATCH" -qtA 2>&1 | grep -v '^$' | head -1)
-echo "$r2" | grep -qE "ERROR|^$" && pass "(j) expired session cannot extend itself" || fail "(j)" "$r2"
+# The policy blocks the write by FILTERING (UPDATE 0, no error — anon UPDATE with a
+# non-matching USING sees 0 rows). Assert empty output, and also require the row's
+# expires_at to be unchanged after a committed attempt.
+r2=$(printf 'BEGIN; SET LOCAL ROLE anon; SET LOCAL "request.headers"=%s;\nUPDATE sessions SET expires_at=now()+interval '"'"'30 days'"'"' WHERE token='"'"'reh-1-exp'"'"' RETURNING token;\nCOMMIT;\n' "'{\"x-momentum-session\":\"reh-1-exp\"}'" | docker exec -i $CONT_DB psql -U postgres -d "$SCRATCH" -qtA 2>&1 | grep -v '^$' | head -1)
+[ -z "$r2" ] && pass "(j) expired session cannot extend itself (0 rows, silently filtered)" || fail "(j)" "$r2"
+r2b=$(docker exec $CONT_DB psql -U postgres -d "$SCRATCH" -tA -c "SELECT expires_at < now() FROM sessions WHERE token='reh-1-exp';")
+echo "$r2b" | grep -q "^t$" && pass "(j) expired session expiry unchanged after committed attempt" || fail "(j) expiry moved" "$r2b"
 # unexpired session CAN extend itself (app path must keep working)
 r3=$(printf 'BEGIN; SET LOCAL ROLE anon; SET LOCAL "request.headers"=%s;\nUPDATE sessions SET expires_at=now()+interval '"'"'2 days'"'"', last_accessed_at=now() WHERE token='"'"'reh-2-b'"'"' RETURNING token;\nROLLBACK;\n' "'{\"x-momentum-session\":\"reh-2-b\"}'" | docker exec -i $CONT_DB psql -U postgres -d "$SCRATCH" -qtA 2>&1 | grep -v '^$' | head -1)
 echo "$r3" | grep -q "reh-2-b" && pass "(j) unexpired session still extends itself" || fail "(j) legit extend" "$r3"
