@@ -1,0 +1,109 @@
+fk|completion_logs|completion_logs_task_id_fkey|a|
+fk|notifications|notifications_task_id_fkey|a|
+fk|task_recurrence|task_recurrence_task_id_fkey|a|
+fk|task_statuses|task_statuses_task_id_fkey|a|
+func|app_current_user_id||true|postgres
+func|can_view_project||true|postgres
+func|consume_ai_usage|postgres=X/postgres,service_role=X/postgres|true|postgres
+func|create_task_with_statuses|=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X|true|postgres
+func|delete_task_completely|=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X|true|postgres
+func|is_project_manager||true|postgres
+func|is_project_member||true|postgres
+func|managed_project_ids||true|postgres
+func|member_project_ids||true|postgres
+func|session_token||false|postgres
+func|update_project_task_count||true|postgres
+func|visible_project_ids||true|postgres
+grant|ai_usage_logs|anon|DELETE,INSERT,SELECT,TRUNCATE,UPDATE|postgres
+grant|ai_usage_logs|authenticated|DELETE,INSERT,SELECT,UPDATE|postgres
+grant|ai_usage_logs|service_role|DELETE,INSERT,SELECT,UPDATE|postgres
+grant|completion_logs|anon|DELETE,INSERT,SELECT,TRUNCATE,UPDATE|postgres
+grant|completion_logs|authenticated|DELETE,INSERT,SELECT,UPDATE|postgres
+grant|completion_logs|service_role|DELETE,INSERT,SELECT,UPDATE|postgres
+grant|friends|anon|DELETE,INSERT,SELECT,TRUNCATE,UPDATE|postgres
+grant|friends|authenticated|DELETE,INSERT,SELECT,UPDATE|postgres
+grant|friends|service_role|DELETE,INSERT,SELECT,UPDATE|postgres
+grant|magic_links|anon|DELETE,INSERT,SELECT,TRUNCATE,UPDATE|postgres
+grant|magic_links|authenticated|DELETE,INSERT,SELECT,UPDATE|postgres
+grant|magic_links|service_role|DELETE,INSERT,SELECT,UPDATE|postgres
+grant|notifications|anon|DELETE,INSERT,SELECT,TRUNCATE,UPDATE|postgres
+grant|notifications|authenticated|DELETE,INSERT,SELECT,UPDATE|postgres
+grant|notifications|service_role|DELETE,INSERT,SELECT,UPDATE|postgres
+grant|project_participants|anon|DELETE,INSERT,SELECT,TRUNCATE,UPDATE|postgres
+grant|project_participants|authenticated|DELETE,INSERT,SELECT,UPDATE|postgres
+grant|project_participants|service_role|DELETE,INSERT,SELECT,UPDATE|postgres
+grant|projects|anon|DELETE,INSERT,SELECT,TRUNCATE,UPDATE|postgres
+grant|projects|authenticated|DELETE,INSERT,SELECT,UPDATE|postgres
+grant|projects|service_role|DELETE,INSERT,SELECT,UPDATE|postgres
+grant|sessions|anon|DELETE,INSERT,SELECT,TRUNCATE,UPDATE|postgres
+grant|sessions|authenticated|DELETE,INSERT,SELECT,UPDATE|postgres
+grant|sessions|service_role|DELETE,INSERT,SELECT,UPDATE|postgres
+grant|task_recurrence|anon|DELETE,INSERT,SELECT,TRUNCATE,UPDATE|postgres
+grant|task_recurrence|authenticated|DELETE,INSERT,SELECT,UPDATE|postgres
+grant|task_recurrence|service_role|DELETE,INSERT,SELECT,UPDATE|postgres
+grant|task_statuses|anon|DELETE,INSERT,SELECT,TRUNCATE,UPDATE|postgres
+grant|task_statuses|authenticated|DELETE,INSERT,SELECT,UPDATE|postgres
+grant|task_statuses|service_role|DELETE,INSERT,SELECT,UPDATE|postgres
+grant|tasks|anon|DELETE,INSERT,SELECT,TRUNCATE,UPDATE|postgres
+grant|tasks|authenticated|DELETE,INSERT,SELECT,UPDATE|postgres
+grant|tasks|service_role|DELETE,INSERT,SELECT,UPDATE|postgres
+grant|user_profiles|anon|SELECT|postgres
+grant|user_stats|anon|DELETE,INSERT,SELECT,TRUNCATE,UPDATE|postgres
+grant|user_stats|authenticated|DELETE,INSERT,SELECT,UPDATE|postgres
+grant|user_stats|service_role|DELETE,INSERT,SELECT,UPDATE|postgres
+grant|users|anon|DELETE,INSERT,SELECT,TRUNCATE,UPDATE|postgres
+grant|users|authenticated|DELETE,INSERT,SELECT,UPDATE|postgres
+grant|users|service_role|DELETE,INSERT,SELECT,UPDATE|postgres
+policy|ai_usage_logs|Allow all for anon on ai_usage_logs|ALL|anon
+policy|ai_usage_logs|Allow all for authenticated on ai_usage_logs|ALL|authenticated
+policy|ai_usage_logs|Allow all for service_role on ai_usage_logs|ALL|service_role
+policy|completion_logs|Allow all for anon on completion_logs|ALL|anon
+policy|completion_logs|Allow all for authenticated on completion_logs|ALL|authenticated
+policy|completion_logs|Allow all for service_role on completion_logs|ALL|service_role
+policy|friends|Allow all for anon on friends|ALL|anon
+policy|friends|Allow all for authenticated on friends|ALL|authenticated
+policy|friends|Allow all for service_role on friends|ALL|service_role
+policy|magic_links|Allow all for anon on magic_links|ALL|anon
+policy|magic_links|Allow all for authenticated on magic_links|ALL|authenticated
+policy|magic_links|Allow all for service_role on magic_links|ALL|service_role
+policy|notifications|Allow all for anon on notifications|ALL|anon
+policy|notifications|Allow all for authenticated on notifications|ALL|authenticated
+policy|notifications|Allow all for service_role on notifications|ALL|service_role
+policy|project_participants|Allow all for anon on project_participants|ALL|anon
+policy|project_participants|Allow all for authenticated on project_participants|ALL|authenticated
+policy|project_participants|Allow all for service_role on project_participants|ALL|service_role
+policy|projects|Allow all for anon on projects|ALL|anon
+policy|projects|Allow all for authenticated on projects|ALL|authenticated
+policy|projects|Allow all for service_role on projects|ALL|service_role
+policy|sessions|Allow all for anon on sessions|ALL|anon
+policy|sessions|Allow all for authenticated on sessions|ALL|authenticated
+policy|sessions|Allow all for service_role on sessions|ALL|service_role
+policy|task_recurrence|Allow all for anon on task_recurrence|ALL|anon
+policy|task_recurrence|Allow all for authenticated on task_recurrence|ALL|authenticated
+policy|task_recurrence|Allow all for service_role on task_recurrence|ALL|service_role
+policy|task_statuses|Allow all for anon on task_statuses|ALL|anon
+policy|task_statuses|Allow all for authenticated on task_statuses|ALL|authenticated
+policy|task_statuses|Allow all for service_role on task_statuses|ALL|service_role
+policy|tasks|Allow all for anon on tasks|ALL|anon
+policy|tasks|Allow all for authenticated on tasks|ALL|authenticated
+policy|tasks|Allow all for service_role on tasks|ALL|service_role
+policy|user_stats|Allow all for anon on user_stats|ALL|anon
+policy|user_stats|Allow all for authenticated on user_stats|ALL|authenticated
+policy|user_stats|Allow all for service_role on user_stats|ALL|service_role
+policy|users|Allow all for anon on users|ALL|anon
+policy|users|Allow all for authenticated on users|ALL|authenticated
+policy|users|Allow all for service_role on users|ALL|service_role
+table|ai_usage_logs|postgres|true|
+table|completion_logs|postgres|true|
+table|friends|postgres|true|
+table|magic_links|postgres|true|
+table|notifications|postgres|true|
+table|project_participants|postgres|true|
+table|projects|postgres|true|
+table|sessions|postgres|true|
+table|task_recurrence|postgres|true|
+table|task_statuses|postgres|true|
+table|tasks|postgres|true|
+table|user_stats|postgres|true|
+table|users|postgres|true|
+fkdef|notifications_project_id_fkey|FOREIGN KEY (project_id) REFERENCES projects(id)
