@@ -4,16 +4,16 @@
   "board": "momentum-factory",
   "phase": "P1",
   "phase_name": "Cloudflare Pages migration + hardening",
-  "last_run": 45,
-  "last_run_at": "2026-12-03T22:32:00Z",
-  "last_run_report": "kanban/RUNS/20261203T2232Z-run45.md",
+  "last_run": 46,
+  "last_run_at": "2026-12-04T17:34:00Z",
+  "last_run_report": "kanban/RUNS/20261204T1734Z-run46.md",
   "consecutive_skip_count": 0,
   "open_blockers": [
     "PROMOTE 2026-12-02 (run 43, UPDATED run 44): RELEASE-CANDIDATE.md was regenerated on dd5f935, but staging has MOVED to eb82f92 (run 44 merged D-102 username sign-in, PR #52, smoke 23/23 on the new deploy). Before any promote: re-run spaced acceptance on eb82f92 and refresh the RC. Promote staging->main = OWNER-ONLY (PR staging->main, never push main); 'Promote Momentum to production?' line in OWNER-QUEUE. Until promoted: production cannot create a due-today task, lacks export-user-data + premium-interest functions, production AI stays dormant, and 004 v3 CANNOT be applied (D-057 order: promote first).",
-    "D-102 FUNCTION DEPLOY (run 44): server-side handle lookup is MERGED (PR #52) but the functions container is NOT updated — live deploy waits for owner card D-20261203-08 (Claude/owner session). Production's old {email} request contract is byte-preserved, so deploying is safe pre-promote. After deploy: probe request-login {handle} on staging (neutral 200 + real delivery known / byte-identical 200 unknown).",
+    "D-102 FUNCTION DEPLOY (run 44): server-side handle lookup is MERGED (PR #52) but the functions container is NOT updated \u2014 live deploy waits for owner card D-20261203-08 (Claude/owner session). Production's old {email} request contract is byte-preserved, so deploying is safe pre-promote. After deploy: probe request-login {handle} on staging (neutral 200 + real delivery known / byte-identical 200 unknown).",
     "RLS 2026-11-22 (unchanged): scoped policies BUILT + HARDENED (PR #23 + #26); promote went live 2026-11-22 (PR #30); 004 apply on prod remains OWNER-ONLY (fresh dump -> quiet window -> 004 -> live gateway header probe -> 24h watch).",
     "005 2026-11-29 CORRECTED (run 37): premium_interest table NOT on prod. Owner-only migration; the G3 'Get Premium' button answers a generic error on ALL deploys until applied. Open in OWNER-QUEUE.",
-    "SEC 2026-12-01 (weekly sweep): npm audit full tree 2 critical + 16 high + 17 moderate = 36 total — drift is ALL in the dev/test toolchain; prod tree (--omit=dev) UNCHANGED at 1 critical + 8 high, all build-time; grep of src/ + functions/ finds ZERO runtime imports of any vulnerable pkg. Fixes non-breaking via npm audit fix EXCEPT vite 5->8 (SEC-BACKLOG t_3b38dbfd). CI npm audit stays report-only per D-050; enforcing flip still needs an owner call; gitleaks+trivy not installed on the VPS.",
+    "SEC 2026-12-01 (weekly sweep): npm audit full tree 2 critical + 16 high + 17 moderate = 36 total \u2014 drift is ALL in the dev/test toolchain; prod tree (--omit=dev) UNCHANGED at 1 critical + 8 high, all build-time; grep of src/ + functions/ finds ZERO runtime imports of any vulnerable pkg. Fixes non-breaking via npm audit fix EXCEPT vite 5->8 (SEC-BACKLOG t_3b38dbfd). CI npm audit stays report-only per D-050; enforcing flip still needs an owner call; gitleaks+trivy not installed on the VPS.",
     "DEBT (unchanged): semgrep advisory until 2026-12-11 (default+48h-veto); pr-agent.yml needs an owner Qodo key; forced-fallback AI drill (AI_PROVIDER_MODE) is a Pages env change = owner-side.",
     "INCIDENT 2026-11-10 (unchanged): kanban/ wipe root cause unknown; kanban/ git-tracked; mirror comments stay PAUSED."
   ],
@@ -28,13 +28,11 @@
     "green_streak": 1,
     "last_promote_outcome": "green"
   },
-  "notes": "run44 DONE (2026-12-03 ~23:25Z, ~55 min): D-102 SHIPPED — server-side handle resolution for username sign-in (PR #52, squash eb82f92 on staging). Built in worktree lane run44-d102 per fleet standard. Function: request-login accepts {handle}, service-client resolution (ilike both arms, legacy @ + mixed case), neutral byte-identical 200 known/unknown/malformed (no oracle, no email echoed), email path byte-UNCHANGED (prod build a639872 keeps working); handle path mirrors the email path exactly (token -> magic_links insert with resolved user_id -> link -> send-email). Client: Auth.tsx signed-out users read DELETED; neutral toast both methods; sign-up availability = server 409 (option 3b). Reviewer glm-5.3 (deleg_5f9954fe) first verdict DO-NOT-MERGE on a REAL CRITICAL (linkless email — no token/insert/URL); fixed in c3b8de3. Gates: tsc 0, vitest 290/290 (24 new), build 0, dist grep clean (first build .env-poisoned via worktree symlink — caught by tripwire, rebuilt). CI green (gate, gitleaks blocking, security, semgrep advisory). Deployed staging preview pinned-env (tripwire 1 URL / 0 dev / 0 publishable / 0 service-role); FULL SMOKE 23/23 all hosts + 12/12 on staging.social-momentum-8zq.pages.dev. Function NOT deployed (owner card D-20261203-08). NOTE: the promote RC (dd5f935) is now STALE — staging moved; next run refreshes acceptance + RC before the owner answers the promote card. DEFERRED (D-027): D-105 (unblocked on D-102 side; D-101 still open), D-106. NEXT: RC refresh, then D-101.",
+  "notes": "run44 DONE (2026-12-03 ~23:25Z, ~55 min): D-102 SHIPPED \u2014 server-side handle resolution for username sign-in (PR #52, squash eb82f92 on staging). Built in worktree lane run44-d102 per fleet standard. Function: request-login accepts {handle}, service-client resolution (ilike both arms, legacy @ + mixed case), neutral byte-identical 200 known/unknown/malformed (no oracle, no email echoed), email path byte-UNCHANGED (prod build a639872 keeps working); handle path mirrors the email path exactly (token -> magic_links insert with resolved user_id -> link -> send-email). Client: Auth.tsx signed-out users read DELETED; neutral toast both methods; sign-up availability = server 409 (option 3b). Reviewer glm-5.3 (deleg_5f9954fe) first verdict DO-NOT-MERGE on a REAL CRITICAL (linkless email \u2014 no token/insert/URL); fixed in c3b8de3. Gates: tsc 0, vitest 290/290 (24 new), build 0, dist grep clean (first build .env-poisoned via worktree symlink \u2014 caught by tripwire, rebuilt). CI green (gate, gitleaks blocking, security, semgrep advisory). Deployed staging preview pinned-env (tripwire 1 URL / 0 dev / 0 publishable / 0 service-role); FULL SMOKE 23/23 all hosts + 12/12 on staging.social-momentum-8zq.pages.dev. Function NOT deployed (owner card D-20261203-08). NOTE: the promote RC (dd5f935) is now STALE \u2014 staging moved; next run refreshes acceptance + RC before the owner answers the promote card. DEFERRED (D-027): D-105 (unblocked on D-102 side; D-101 still open), D-106. NEXT: RC refresh, then D-101. | run46: PR #53 merged after assert fix; RC refreshed on 24a40d9; hold merges until owner answers D-20261203-07 or 12-06 (D-107 step 3).",
   "updated_at": "2026-12-03T23:25:00Z",
   "last_run_commits": [
-    "eb82f92 (PR #52 squash: D-102 server-side handle resolution — live on staging preview, smoke 23/23)",
-    "c3b8de3 (reviewer CRITICAL fix: handle path generates a real magic link)",
-    "b183aef (PR #52 first commit: D-102 client + function + tests)",
-    "9a15653 (run 44 checkpoint + D-105/D-106 decision rows)"
+    "24a40d9 (PR #53 squash-merge)",
+    "ce5b80e (RC re-cert artifacts + acceptance AR wait fix)"
   ],
   "failure_reason": "",
   "job_failed": false

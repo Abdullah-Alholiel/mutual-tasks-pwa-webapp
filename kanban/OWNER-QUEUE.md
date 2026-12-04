@@ -30,6 +30,13 @@ and strike the line by moving it to the resolved section below — never delete 
   deploy, probe on staging: request-login {handle:'@<real-handle>'} → neutral 200 + real
   email delivery; {handle:'@nonexistent_9z'} → byte-identical neutral 200. Deploy command and
   rollback (revert deploy = redeploy the previous function bundle) in the run-44 report.
+  **UPDATE run 46 (2026-12-04): RC is FRESH AGAIN — RELEASE-CANDIDATE.md regenerated on
+  staging head 24a40d9** (PR #53 merged; spaced acceptance green ×2 on 24a40d9 — 17:48:59 +
+  17:50:15 UTC, 8/8 both engines each, cleanup ZERO, aiProof workers-ai PASS; full smoke
+  23/23; deploy freshness enforced 24a40d9==staging HEAD). The promote card D-20261203-07 is
+  SAFE TO ANSWER for head 24a40d9. Merge-hold after this candidate: D-107 step 3 — nothing
+  more merges to staging until the owner answers D-20261203-07 or 2026-12-06 passes
+  (the D-105 email lock-down may be built as an OPEN, unmerged PR).
 - 2026-11-22 · **Apply 004 scoped RLS on prod — NOW UNBLOCKED, needs the owner go** (OWNER-ONLY: RLS on prod). The promote went live 2026-11-22 (PR #30, a639872, Pages production, smoke 12/12), so the D-066 order ("ship the new app version first, then apply 004 right after") is satisfied. **UPDATED run 39 (2026-11-30): 004 rebuilt as v3 (PR #49, squash fa9d9e8; owner brief D-091): set-based RLS helpers (the 0.7–1.8 s task_statuses bulk query now 18.6 ms at prod counts, 37 ms at 10x), own-token session writes (anon SELECT + column-locked UPDATE/DELETE on own sessions rows), INSERT..RETURNING fixed, 004b/c/d folded, D-053 column-locks (owner_id/is_public on projects; role/removed_at on participants). Rehearsed on a disposable postgres:17 from the live prod dump: SQL harness 55 PASS + real-app harness (staging client 7/7, prod client passes sessions/create/delete/directory/completion) — NOTHING applied by the factory. Rollout: promote the run-39 RC (head 9a4c310) → fresh dump → quiet window → apply 004 v3 → live gateway header probe (x-momentum-session) → 24 h watch. Rollback updated to restore the 2026-11-22 live state verbatim; the older rehearsal-004.txt 65/65 + its rollback note are SUPERSEDED by the v3 rehearsal (evidence in the fa9d9e8 commit message). Execute in the owner/Claude session; factory verifies after · run 39 (was run 23)
   **UPDATE run 45 (2026-12-03, D-101 PR #53): the gate fixes are now IN THE REPO** —
   004x_gate_addons.sql + 004y_owner_rulings.sql (DRAFT until Claude's browser gate) + the one-file
