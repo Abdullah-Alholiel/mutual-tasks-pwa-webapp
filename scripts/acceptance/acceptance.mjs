@@ -185,6 +185,12 @@ try {
   await step('AR: legal page renders Arabic with dir=rtl', async () => {
     await page.goto(`${STAGING_URL}/privacy?lang=ar`, { waitUntil: 'domcontentloaded', timeout: 45000 });
     await waitAppVisible(page);
+    // LegalPage's useEffect sets lang/dir AFTER the effect tick — wait for the
+    // attribute itself, not just visible paint (webKit effect timing flake).
+    await page.waitForFunction(
+      () => document.documentElement.lang === 'ar' && document.documentElement.dir === 'rtl',
+      null, { timeout: 15000 },
+    );
     const dir = await page.evaluate(() => document.documentElement.dir);
     const lang = await page.evaluate(() => document.documentElement.lang);
     if (dir !== 'rtl' || lang !== 'ar') throw new Error(`dir=${dir} lang=${lang}`);
