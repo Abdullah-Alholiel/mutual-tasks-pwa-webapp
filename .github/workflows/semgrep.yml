@@ -3,11 +3,14 @@ name: Semgrep
 # L7 (A3) — built run 33 (2026-11-27), PR #43. Spec: momentum-security-audit
 # SKILL.md CI-parity table; rules = the standing bug-class sweep (.semgrep/momentum-rules.yml).
 #
-# ADVISORY phase: findings are printed in the step summary and uploaded as a JSON
-# artifact; the job does NOT fail on findings yet. ENFORCE-BY: 2026-12-11 (proposed
-# default+48h-veto on the board run 33; flip the scan step's continue-on-error to
-# false once the date passes with no owner veto — owner standard: no report-only
-# gate forever without a date).
+# ENFORCING since run 48 (2026-12-05, D-113 item 4): the scan step runs with
+# `--error` (findings exit non-zero) and WITHOUT continue-on-error — a finding
+# fails the job. Engine errors (exit 2) also fail via the findings-summary step.
+# Enforcement lands on the ENFORCE-BY date 2026-12-11 with no owner veto, as the
+# default+48h-veto row promised (board run 33). The findings summary + artifact
+# stay so triage context is never lost.
+# Red proof: tests/functions/semgrepRedProof.test.ts scans a planted fixture and
+# asserts the repo rules FIRE on it (a rules-file regression = the proof goes red).
 # Rules are scanned from the repo on every run — rule edits need no workflow change.
 
 on:
@@ -24,7 +27,7 @@ permissions:
 
 jobs:
   semgrep:
-    name: semgrep (advisory until triage)
+    name: semgrep (enforcing)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     container:
@@ -35,13 +38,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: semgrep scan (local rules)
-        # exit 1 = findings exist (advisory here), exit 2 = config/internal error —
-        # the summary step distinguishes them so a broken config never hides as "clean".
-        continue-on-error: true
+      - name: semgrep scan (local rules, enforcing)
+        # --error: any finding exits 1 → the job fails. A config/internal error
+        # exits 2 → also fails (no continue-on-error to swallow it).
         run: >
           semgrep scan --config .semgrep/momentum-rules.yml
-          --json --output semgrep-findings.json
+          --error --json --output semgrep-findings.json
 
       - name: findings summary
         if: always()
@@ -62,7 +64,7 @@ jobs:
               print(f"  [engine error] {e.get('message', e)}")
           if errs:
               raise SystemExit(1)
-          print('ADVISORY: findings do not block this PR yet (triage pending; enforce-by on the board).')
+          print('ENFORCING: findings blocked this PR (escalate/fix or scope the rule deliberately).')
           EOF
 
       - name: upload findings artifact

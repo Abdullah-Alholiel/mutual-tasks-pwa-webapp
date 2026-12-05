@@ -25,6 +25,14 @@ CREATE INDEX IF NOT EXISTS idx_premium_interest_created ON public.premium_intere
 -- (netlify function), which bypasses RLS.
 ALTER TABLE public.premium_interest ENABLE ROW LEVEL SECURITY;
 
+-- D-112 item 4 (D-20261202-10 gap): RLS alone does not stop access when a
+-- future default/allow-all policy lands or RLS is toggled — belt-and-braces
+-- the privilege side too. No anon/authenticated grant exists by default on a
+-- fresh table, but REVOKE ALL makes that explicit and survives tooling that
+-- auto-grants. Idempotent, safe to re-run, apply is still OWNER-ONLY.
+REVOKE ALL ON public.premium_interest FROM anon;
+REVOKE ALL ON public.premium_interest FROM authenticated;
+
 NOTIFY pgrst, 'reload schema';
 
 COMMIT;
