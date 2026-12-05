@@ -18,7 +18,9 @@
     "INCIDENT 2026-11-10 (unchanged): kanban/ wipe root cause unknown; kanban/ git-tracked; mirror comments stay PAUSED."
   ],
   "pending_escalations": [],
-  "in_review_items": [],
+  "in_review_items": [
+    "PR #54 (D-110, run 47) + PR #55 (D-112/D-113, run 48) — both OPEN, merge-hold D-20261203-07 / 2026-12-06"
+  ],
   "last_promote": {
     "date": "2026-11-22",
     "merge_sha": "a639872",
@@ -28,11 +30,12 @@
     "green_streak": 1,
     "last_promote_outcome": "green"
   },
-  "notes": "run47 DONE (2026-12-04 ~22:50Z, ~20 min build + close-out): D-110 blueprint C1-C4 BUILT as PR #54 (OPEN, unmerged — D-107 merge-hold respected). kanban/GATE.md (PROPOSED tier path list, real-repo paths after reviewer fixes), kanban/DELEGATION.md (five kinds + owner-only list, no handbacks), kanban/KNOWN-CHECKS.md (C1 template), OWNER-QUEUE ASK-1 (kind: factory — Claude reviews GATE.md so the gate can take effect; closes the D-087 wait loop). Out-of-repo, backed up .bak-20261204-blueprint: momentum-factory-prestate.py (C1 due-list + C2 wake scan + C3 counter line + C4 kinded waiting-owner count — live: waiting-owner=0 · staging-ahead=89 · owner-asks open=10 · due=0 · wake=0) and factory-loop SKILL.md (preflight 3b/3c, BUILD SELECTION 1b + ASK routing, C1 close-out row, counter line in report format). Reviewer glm-5.3 deleg_3e2f64ab: ACTIVATE-WITH-FIXES — 2 CRITICALs (fictional tier-C paths incl. missing src/features/auth; waiting-owner counting unlabeled history) + IMP/MINORs ALL fixed pre-close-out (4869527), CI re-green. No merge, no deploy, RC 24a40d9 untouched. NEXT: merge PR #54 when the hold lifts (owner D-20261203-07 or 12-06), then D-105 open PR, D-108 after D-20261204-07.",
-  "updated_at": "2026-12-04T22:50:00Z",
+  "notes": "run48 DONE (2026-12-05 ~18:20Z, ~50 min): D-112+D-113 built as PR #55 (OPEN, unmerged — merge-hold respected). handle-login ilike wildcard escape (a_b no longer matches axb), request-signup filter-injection closed (.eq email + .in handleForms over all storage shapes — reviewer F2 legacy-@ bypass fixed), release-smoke send-email accepts 400/401/403, semgrep workflow now ENFORCING (--error, no continue-on-error; enforce-by 2026-12-11 arrived, no veto) with a permanent vitest red-proof (all 8 rules fire on planted fixtures, CI-proven green incl. pr-gate pipx semgrep==1.187.0 for the CRITICAL F1), LAWYER-GAPS.md (13 gaps), LAUNCH-LANE L12 backlog row, 005 REVOKE ALL (file-only, apply owner-only). Reviewer glm-5.3 deleg_b1beafe6 MERGE-WITH-FIXES: 1 CRITICAL + 1 IMPORTANT + 5 MINOR — CRITICAL/IMPORTANT/F3/F7 fixed (67df1d6), rest recorded. Gates: tsc 0, vitest 307/307, build 0, CI all green on PR, full smoke 23/23. No deploy, no merge. NEXT: when hold lifts merge #54 then #55, functions deploy (D-20261204-01), spaced acceptance, RC refresh; smoke :84 400->401/403 rides the lock-down run; L12 holds the unbuilt backlog.",
+  "updated_at": "2026-12-05T18:20:00Z",
   "last_run_commits": [
-    "4869527 (PR #54 head, reviewer fixes — UNMERGED per merge-hold)",
-    "dce9a29 (run 47 checkpoint)"
+    "67df1d6 (PR #55 head — reviewer fixes, OPEN per merge-hold)",
+    "3e43da0 (PR #55 — D-112/D-113 worker requests)",
+    "59be9dd (run 48 checkpoint)"
   ],
   "failure_reason": "",
   "job_failed": false
