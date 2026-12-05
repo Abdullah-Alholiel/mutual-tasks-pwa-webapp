@@ -1,0 +1,41 @@
+name: uptime-probe
+
+# Lane L9 (F10): EXTERNAL uptime probe. Runs on GitHub runners, outside the
+# VPS, so it answers when the VPS itself is down. Reuses the release smoke
+# HTTP legs + the VPS watchdog heartbeat age check. On FAIL it opens a single
+# labeled issue per outage episode; on recovery it closes it. The VPS-side
+# factory watchdog greps for that issue and surfaces it to Telegram.
+
+on:
+  schedule:
+    - cron: "0 */2 * * *"   # every 2 hours = 12 runs/day (free-tier safe)
+  workflow_dispatch:
+    inputs:
+      drill:
+        description: "Inject a synthetic failure to drill the alert path (L9)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: uptime-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run external uptime probe
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROBE_DRILL: ${{ inputs.drill && '1' || '' }}
+        run: |
+          python3 scripts/uptime-probe.py
