@@ -34,10 +34,14 @@ git add "$HB"
 if git diff --cached --quiet; then
   exit 0  # same minute — nothing to push
 fi
-# Rebase-only push; never force. A sibling landing a commit first = retry next beat.
-if ! git pull --rebase --quiet origin staging 2>/dev/null; then
-  echo "heartbeat: rebase failed, skipping this beat"; git rebase --abort 2>/dev/null || true
-  git reset --hard HEAD -- "$HB" 2>/dev/null || git checkout -- "$HB"
+# Commit OUR beat first (rebase requires a clean tree), then rebase-only push;
+# never force. A sibling landing a commit first = retry next beat.
+git commit -m "chore(monitoring): heartbeat beat ${STAMP}" --quiet || {
+  echo "heartbeat: commit failed, skipping this beat"; exit 0; }
+if ! git pull --rebase --quiet origin staging; then
+  echo "heartbeat: rebase failed, dropping this beat (retry next cycle)"
+  git rebase --abort 2>/dev/null || true
+  git reset --hard HEAD~1  # drop only OUR just-made beat commit
   exit 0
 fi
 if git push origin staging --quiet; then
