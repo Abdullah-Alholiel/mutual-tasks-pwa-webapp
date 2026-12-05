@@ -4,22 +4,22 @@
   "board": "momentum-factory",
   "phase": "P1",
   "phase_name": "Cloudflare Pages migration + hardening",
-  "last_run": 48,
-  "last_run_at": "2026-12-05T17:30:00Z",
-  "last_run_report": "kanban/RUNS/20261205T1730Z-run48.md",
+  "last_run": 49,
+  "last_run_at": "2026-12-05T22:33:37Z",
+  "last_run_report": "kanban/RUNS/20261205T2233Z-run49.md",
   "consecutive_skip_count": 0,
   "open_blockers": [
     "PROMOTE 2026-12-02 (run 43, UPDATED run 44): RELEASE-CANDIDATE.md was regenerated on dd5f935, but staging has MOVED to eb82f92 (run 44 merged D-102 username sign-in, PR #52, smoke 23/23 on the new deploy). Before any promote: re-run spaced acceptance on eb82f92 and refresh the RC. Promote staging->main = OWNER-ONLY (PR staging->main, never push main); 'Promote Momentum to production?' line in OWNER-QUEUE. Until promoted: production cannot create a due-today task, lacks export-user-data + premium-interest functions, production AI stays dormant, and 004 v3 CANNOT be applied (D-057 order: promote first).",
-    "D-102 FUNCTION DEPLOY (run 44): server-side handle lookup is MERGED (PR #52) but the functions container is NOT updated — live deploy waits for owner card D-20261203-08 (Claude/owner session). Production's old {email} request contract is byte-preserved, so deploying is safe pre-promote. After deploy: probe request-login {handle} on staging (neutral 200 + real delivery known / byte-identical 200 unknown).",
+    "D-102 FUNCTION DEPLOY (run 44): server-side handle lookup is MERGED (PR #52) but the functions container is NOT updated \u2014 live deploy waits for owner card D-20261203-08 (Claude/owner session). Production's old {email} request contract is byte-preserved, so deploying is safe pre-promote. After deploy: probe request-login {handle} on staging (neutral 200 + real delivery known / byte-identical 200 unknown).",
     "RLS 2026-11-22 (unchanged): scoped policies BUILT + HARDENED (PR #23 + #26); promote went live 2026-11-22 (PR #30); 004 apply on prod remains OWNER-ONLY (fresh dump -> quiet window -> 004 -> live gateway header probe -> 24h watch).",
     "005 2026-11-29 CORRECTED (run 37): premium_interest table NOT on prod. Owner-only migration; the G3 'Get Premium' button answers a generic error on ALL deploys until applied. Open in OWNER-QUEUE.",
-    "SEC 2026-12-01 (weekly sweep): npm audit full tree 2 critical + 16 high + 17 moderate = 36 total — drift is ALL in the dev/test toolchain; prod tree (--omit=dev) UNCHANGED at 1 critical + 8 high, all build-time; grep of src/ + functions/ finds ZERO runtime imports of any vulnerable pkg. Fixes non-breaking via npm audit fix EXCEPT vite 5->8 (SEC-BACKLOG t_3b38dbfd). CI npm audit stays report-only per D-050; enforcing flip still needs an owner call; gitleaks+trivy not installed on the VPS.",
+    "SEC 2026-12-01 (weekly sweep): npm audit full tree 2 critical + 16 high + 17 moderate = 36 total \u2014 drift is ALL in the dev/test toolchain; prod tree (--omit=dev) UNCHANGED at 1 critical + 8 high, all build-time; grep of src/ + functions/ finds ZERO runtime imports of any vulnerable pkg. Fixes non-breaking via npm audit fix EXCEPT vite 5->8 (SEC-BACKLOG t_3b38dbfd). CI npm audit stays report-only per D-050; enforcing flip still needs an owner call; gitleaks+trivy not installed on the VPS.",
     "DEBT (unchanged): semgrep advisory until 2026-12-11 (default+48h-veto); pr-agent.yml needs an owner Qodo key; forced-fallback AI drill (AI_PROVIDER_MODE) is a Pages env change = owner-side.",
     "INCIDENT 2026-11-10 (unchanged): kanban/ wipe root cause unknown; kanban/ git-tracked; mirror comments stay PAUSED."
   ],
   "pending_escalations": [],
   "in_review_items": [
-    "PR #54 (D-110, run 47) + PR #55 (D-112/D-113, run 48) — both OPEN, merge-hold D-20261203-07 / 2026-12-06"
+    "PR #54 (D-110, run 47) + PR #55 (D-112/D-113, run 48) \u2014 both OPEN, merge-hold D-20261203-07 / 2026-12-06"
   ],
   "last_promote": {
     "date": "2026-11-22",
@@ -30,11 +30,11 @@
     "green_streak": 1,
     "last_promote_outcome": "green"
   },
-  "notes": "run48 DONE (2026-12-05 ~18:20Z, ~50 min): D-112+D-113 built as PR #55 (OPEN, unmerged — merge-hold respected). handle-login ilike wildcard escape (a_b no longer matches axb), request-signup filter-injection closed (.eq email + .in handleForms over all storage shapes — reviewer F2 legacy-@ bypass fixed), release-smoke send-email accepts 400/401/403, semgrep workflow now ENFORCING (--error, no continue-on-error; enforce-by 2026-12-11 arrived, no veto) with a permanent vitest red-proof (all 8 rules fire on planted fixtures, CI-proven green incl. pr-gate pipx semgrep==1.187.0 for the CRITICAL F1), LAWYER-GAPS.md (13 gaps), LAUNCH-LANE L12 backlog row, 005 REVOKE ALL (file-only, apply owner-only). Reviewer glm-5.3 deleg_b1beafe6 MERGE-WITH-FIXES: 1 CRITICAL + 1 IMPORTANT + 5 MINOR — CRITICAL/IMPORTANT/F3/F7 fixed (67df1d6), rest recorded. Gates: tsc 0, vitest 307/307, build 0, CI all green on PR, full smoke 23/23. No deploy, no merge. NEXT: when hold lifts merge #54 then #55, functions deploy (D-20261204-01), spaced acceptance, RC refresh; smoke :84 400->401/403 rides the lock-down run; L12 holds the unbuilt backlog.",
+  "notes": "run48 DONE (2026-12-05 ~18:20Z, ~50 min): D-112+D-113 built as PR #55 (OPEN, unmerged \u2014 merge-hold respected). handle-login ilike wildcard escape (a_b no longer matches axb), request-signup filter-injection closed (.eq email + .in handleForms over all storage shapes \u2014 reviewer F2 legacy-@ bypass fixed), release-smoke send-email accepts 400/401/403, semgrep workflow now ENFORCING (--error, no continue-on-error; enforce-by 2026-12-11 arrived, no veto) with a permanent vitest red-proof (all 8 rules fire on planted fixtures, CI-proven green incl. pr-gate pipx semgrep==1.187.0 for the CRITICAL F1), LAWYER-GAPS.md (13 gaps), LAUNCH-LANE L12 backlog row, 005 REVOKE ALL (file-only, apply owner-only). Reviewer glm-5.3 deleg_b1beafe6 MERGE-WITH-FIXES: 1 CRITICAL + 1 IMPORTANT + 5 MINOR \u2014 CRITICAL/IMPORTANT/F3/F7 fixed (67df1d6), rest recorded. Gates: tsc 0, vitest 307/307, build 0, CI all green on PR, full smoke 23/23. No deploy, no merge. NEXT: when hold lifts merge #54 then #55, functions deploy (D-20261204-01), spaced acceptance, RC refresh; smoke :84 400->401/403 rides the lock-down run; L12 holds the unbuilt backlog.",
   "updated_at": "2026-12-05T18:20:00Z",
   "last_run_commits": [
-    "67df1d6 (PR #55 head — reviewer fixes, OPEN per merge-hold)",
-    "3e43da0 (PR #55 — D-112/D-113 worker requests)",
+    "67df1d6 (PR #55 head \u2014 reviewer fixes, OPEN per merge-hold)",
+    "3e43da0 (PR #55 \u2014 D-112/D-113 worker requests)",
     "59be9dd (run 48 checkpoint)"
   ],
   "failure_reason": "",
