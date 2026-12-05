@@ -15,7 +15,11 @@ HB="$REPO/docs/monitoring/VPS-WATCHDOG-HEARTBEAT.md"
 STAMP="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 
 cd "$REPO"
-git rev-parse --abbrev-ref HEAD | grep -Eq '^(staging|lane/)' || { echo "heartbeat: not on staging/lane branch, skip"; exit 0; }
+# HARD GUARD: stamping/pushing may only happen when the checked-out branch IS
+# staging. A shared checkout left on a lane branch must NEVER push anywhere
+# (that would bypass PR gates and could move staging to unreviewed lane HEAD).
+BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+[ "$BRANCH" = "staging" ] || { echo "heartbeat: not on staging ($BRANCH), skip"; exit 0; }
 
 mkdir -p "$(dirname "$HB")"
 cat > "$HB" <<EOF

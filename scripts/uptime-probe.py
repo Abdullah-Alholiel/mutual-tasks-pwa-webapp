@@ -73,20 +73,36 @@ def gh(*args):
     return subprocess.run([GH, *args], capture_output=True, text=True, timeout=60)
 
 
-def find_open_issue():
+def find_open_issues():
     # Match by TITLE, not label: the VPS PAT can open issues but not label or
     # close them (fine-grained token, no issues:write), so a drill artifact
     # created from the VPS may arrive unlabeled — still an open episode that
     # the Actions run (github.token, issues:write) must find and close.
+    # ALL matches are returned: every one must close on recovery, or the
+    # watchdog's open-issue grep reports a perpetual outage.
     r = gh("issue", "list", "--state", "open", "--search",
-           "uptime-probe FAIL in:title", "--json", "number,title")
+           "uptime-probe FAIL in:title", "--limit", "100", "--json", "number,title")
     if r.returncode != 0:
         print("gh issue list failed:", r.stderr.strip()[:200])
-        return None
-    for it in json.loads(r.stdout or "[]"):
-        if it.get("title", "").startswith("uptime-probe FAIL"):
-            return it["number"]
-    return None
+        return []
+    return [it["number"] for it in json.loads(r.stdout or "[]")
+            if it.get("title", "").startswith("uptime-probe FAIL")]
+
+
+def close_issue(num):
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    gh("issue", "comment", str(num), "--body",
+       f"Recovered at {stamp} — next probe green, closing.")
+    gh("issue", "close", str(num))
+    print(f"closed episode issue #{num}")
+
+
+def bump_issue(num, fail_lines):
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    gh("issue", "comment", str(num), "--body",
+       f"Still failing at **{stamp}** ({len(fail_lines)} failed):\n\n```\n"
+       + "\n".join(fail_lines) + "\n```")
+    print(f"bumped episode issue #{num}")
 
 
 def open_issue(first_fail):
@@ -100,26 +116,26 @@ def open_issue(first_fail):
         "VPS watchdog's open-issue check."
     )
     r = gh("issue", "create", "--title", f"{TITLE} {stamp}", "--label", LABEL,
-           "--body", body)
+           "--body", body, "--json", "number")
     if r.returncode != 0:
         print("gh issue create failed:", r.stderr.strip()[:200])
         return None
-    num = r.stdout.strip().splitlines()[-1].rsplit("/", 1)[-1]
+    try:
+        num = json.loads(r.stdout)["number"]
+    except Exception:
+        print("gh issue create: unparseable output:", r.stdout[:120])
+        return None
     print(f"opened issue #{num}")
     return num
 
 
-def close_issue(num):
-    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    gh("issue", "comment", str(num), "--body",
-       f"Recovered at {stamp} — next probe green, closing.")
-    gh("issue", "close", str(num))
-    print(f"closed episode issue #{num}")
-
-
 def check_heartbeat():
-    """Fetch the watchdog heartbeat file via the GitHub API and check its age."""
-    r = gh("api", f"repos/{REPO_SLUG}/contents/{HEARTBEAT_REL}", "-H",
+    """Fetch the watchdog heartbeat file via the GitHub API and check its age.
+
+    Reads ref=staging explicitly (heartbeat.sh pushes to staging) — the
+    default-branch copy only updates at a promote and would false-FAIL.
+    """
+    r = gh("api", f"repos/{REPO_SLUG}/contents/{HEARTBEAT_REL}?ref=staging", "-H",
            "Accept: application/vnd.github.raw")
     if r.returncode != 0:
         return False, f"heartbeat fetch failed: {r.stderr.strip()[:120]}"
@@ -177,21 +193,26 @@ def main():
     if os.environ.get("PROBE_DRILL") == "1":
         fail_lines.append("drill :: INJECTED synthetic failure (PROBE_DRILL=1) — alert-path drill, no real outage")
 
-    episode = find_open_issue()
+    episodes = find_open_issues()
     if fail_lines:
         summary = "\n".join(fail_lines)
         print(f"UPTIME PROBE: FAIL ({len(fail_lines)} failed)")
-        if episode is None:
+        if episodes:
+            # One issue per episode: the FIRST is the live episode (bump it so
+            # a long outage stays visible), any extras are stray duplicates —
+            # close them so the watchdog grep stays truthful.
+            bump_issue(episodes[0], fail_lines)
+            for extra in episodes[1:]:
+                close_issue(extra)
+        else:
             opened = open_issue(summary)
             if opened is None:
                 print("WARNING: could not open the episode issue (label or perms)")
-        else:
-            print(f"episode issue #{episode} already open — no duplicate")
         sys.exit(1)
     else:
         print("UPTIME PROBE: PASS (all legs + heartbeat green)")
-        if episode is not None:
-            close_issue(episode)
+        for num in episodes:
+            close_issue(num)
         sys.exit(0)
 
 
