@@ -44,9 +44,21 @@ export function normalizeHandle(handle: string): string {
 }
 
 /**
+ * Escape PostgREST pattern-syntax characters for use inside an ilike arm.
+ * Without this, `_` in a typed handle acts as a single-char wildcard:
+ * the lookup for `a_b` would also match `axb` (D-113 item 1). `a_b` shape
+ * inputs never reach here without passing isValidLoginHandle first, but
+ * `_` IS legal inside a handle, so the pattern must escape it.
+ */
+export function escapeIlikePattern(pattern: string): string {
+  return pattern.replace(/([%_\\])/g, '\\$1');
+}
+
+/**
  * Resolve a handle to the user using the SERVICE client.
  * Returns { id, email, name } or null when no user matches.
- * Case-insensitive both ways (plain + legacy '@' prefix).
+ * Case-insensitive both ways (plain + legacy '@' prefix); the pattern is
+ * escaped so `_` in the typed handle matches literally, not as a wildcard.
  * A DB error is logged server-side and returns null (neutral response
  * downstream — never an error body that could act as an oracle).
  */
@@ -59,10 +71,12 @@ export async function resolveHandleToEmail(
   const normalized = normalizeHandle(handle);
   if (!normalized) return null;
 
+  const pattern = escapeIlikePattern(normalized);
+
   const { data, error } = await supabase
     .from('users')
     .select('id, email, name')
-    .or(`handle.ilike.${normalized},handle.ilike.@${normalized}`)
+    .or(`handle.ilike.${pattern},handle.ilike.@${pattern}`)
     .limit(1)
     .maybeSingle();
 

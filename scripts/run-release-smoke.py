@@ -81,7 +81,11 @@ def check_site(site):
     add(site, "sign-in function reachable", code not in (0, 404, 502, 503), f"HTTP {code}")
     code, _, body = http(f"{supa}/functions/v1/send-email", method="POST",
                          headers={**auth, "Content-Type": "application/json"}, data=b"{}")
-    add(site, "email function reachable", code == 400, f"HTTP {code} (400 = up, asks for fields)")
+    # D-113 item 3: the function has been auth-locked (D-20261203-09 lock-down
+    # direction) — an unauthenticated/anon-key POST answers 401 or 403, not the
+    # old field-validation 400. Either code proves the function is up.
+    add(site, "email function reachable", code in (400, 401, 403),
+        f"HTTP {code} (400 = up, asks for fields; 401/403 = up, caller-auth locked)")
 
     # ── 401-unauth legs (run 37, D-083): the session-authenticated Pages
     # Functions must answer an EXACT unauth JSON error, never HTML/200/204
