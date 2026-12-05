@@ -68,6 +68,11 @@ describe('D-113 item 1: escapeIlikePattern', () => {
     expect(escapeIlikePattern('100%')).toBe('100\\%');
     expect(escapeIlikePattern('a\\b')).toBe('a\\\\b');
   });
+  it('escapes PostgREST or() delimiters (reviewer F3 defense in depth)', () => {
+    expect(escapeIlikePattern('a,b')).toBe('a\\,b');
+    expect(escapeIlikePattern('a)b')).toBe('a\\)b');
+    expect(escapeIlikePattern('a(b')).toBe('a\\(b');
+  });
   it('leaves plain handles untouched', () => {
     expect(escapeIlikePattern('alice')).toBe('alice');
   });

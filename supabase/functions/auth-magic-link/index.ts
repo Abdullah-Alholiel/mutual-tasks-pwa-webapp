@@ -298,16 +298,31 @@ serve(async (req) => {
 
       // Check if user already exists — both arms are now validated, and the
       // two .eq queries replace the .or() string so no arm can inject filters.
+      // D-113 reviewer F2: handles are stored in BOTH shapes historically
+      // ('alice' and legacy '@alice', mixed case) — normalizeHandle strips
+      // the @ and lowercases, but .eq is case-sensitive text equality, so the
+      // existence check must probe BOTH case forms of the stored handle or a
+      // legacy row silently bypasses the 409 and a duplicate identity is born
+      // (login's ilike then matches both). Probe: plain as-typed, plain
+      // lowercased, @-prefixed as-typed, @-prefixed lowercased.
       const { data: byEmail } = await supabaseClient
         .from('users')
         .select('id')
         .eq('email', normalizedEmail)
         .limit(1);
-      const { data: byHandle } = await supabaseClient
+      const bareHandle = handle.startsWith('@') ? handle.slice(1) : handle;
+      const handleForms = [...new Set([
+        bareHandle,
+        bareHandle.toLowerCase(),
+        `@${bareHandle}`,
+        `@${bareHandle.toLowerCase()}`,
+      ])];
+      const { data: byHandleRows } = await supabaseClient
         .from('users')
         .select('id')
-        .eq('handle', handle.startsWith('@') ? handle.slice(1) : handle)
+        .in('handle', handleForms)
         .limit(1);
+      const byHandle = byHandleRows;
 
       if ((byEmail && byEmail.length > 0) || (byHandle && byHandle.length > 0)) {
         return new Response(

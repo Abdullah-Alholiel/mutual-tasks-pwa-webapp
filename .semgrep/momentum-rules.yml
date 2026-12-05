@@ -2,9 +2,9 @@
 # Spec source: momentum-security-audit SKILL.md, CI security-gate parity table (semgrep row).
 # Rule classes = the standing bug-class sweep (F-numbers = DECISIONS.md findings ledger).
 #
-# CI posture: ADVISORY (JSON artifact + step summary) until the first triage lands;
-# the enforce-by date is recorded on the board + run report (owner standard: no
-# report-only gate forever without one).
+# CI posture: ENFORCING since run 48 (2026-12-05, D-113 item 4) — the workflow
+# runs --error with no continue-on-error; a finding blocks the PR. Red proof:
+# tests/functions/semgrepRedProof.test.ts.
 #
 # Path patterns are scan-root-anchored ('/src/**'): in CI and locally the scan root is
 # the repo root, so these match the repo's own layout and no others.

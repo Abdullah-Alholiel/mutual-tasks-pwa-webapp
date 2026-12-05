@@ -49,9 +49,12 @@ export function normalizeHandle(handle: string): string {
  * the lookup for `a_b` would also match `axb` (D-113 item 1). `a_b` shape
  * inputs never reach here without passing isValidLoginHandle first, but
  * `_` IS legal inside a handle, so the pattern must escape it.
+ * `,` `(` `)` are also escaped: they are PostgREST or()-list delimiters, so
+ * a future caller passing UNVALIDATED input cannot inject extra arms (D-113
+ * reviewer F3 — defense in depth; today's callers pre-validate).
  */
 export function escapeIlikePattern(pattern: string): string {
-  return pattern.replace(/([%_\\])/g, '\\$1');
+  return pattern.replace(/([%_,()\\])/g, '\\$1');
 }
 
 /**

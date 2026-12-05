@@ -65,6 +65,10 @@ describe('D-113 item 2: the existence check no longer uses .or()', () => {
       .join('\n');
     expect(codeOnly).not.toMatch(/\.or\(/);
     expect(codeOnly).toMatch(/\.eq\('email', normalizedEmail\)/);
-    expect(codeOnly).toMatch(/\.eq\('handle'/);
+    // Reviewer F2: the existence check probes BOTH storage shapes (legacy
+    // '@'-prefixed rows, mixed case) — a bare single-shape .eq would let a
+    // legacy row bypass the 409.
+    expect(codeOnly).toMatch(/\.in\('handle', handleForms\)/);
+    expect(codeOnly).toMatch(/handleForms/);
   });
 });
