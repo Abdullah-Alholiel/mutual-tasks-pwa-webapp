@@ -295,6 +295,16 @@ production outranks the lane.
       an upload script). REMAINS for the factory: a download-from-bucket restore drill (needs a
       one-day READ link from the owner, queued in OWNER-QUEUE).
 - [ ] L9 · Monitoring drill: injected failure reaches Telegram; external uptime probe (A10).
+      UPDATE 2026-12-05 run 49: BUILT as PR #57 (OPEN per merge-hold D-107 — merges nothing):
+      scripts/uptime-probe.py (GitHub Actions every 2 h + drill dispatch; reuses release-smoke
+      legs; heartbeat-age check; episode-issue alert path) + scripts/heartbeat.sh stamped by
+      every live watchdog run (first beat 3af40b3 on staging) + watchdog steps 0/2d (stale
+      heartbeat + open episode issue → ⚠️ output → Telegram). DRILL PROVEN: probe opened issue
+      #56 live, dedupe + bump + recovery verified; reviewer glm-5.3 DNM findings (2 CRITICAL)
+      fixed pre-push, CI green (gate/gitleaks/npm-audit/semgrep PASS). REMAINS for the tick:
+      merge after the hold lifts, then the promote carries the workflow to main (schedule
+      fires only from the default branch), then verify the first green run closes #56; set
+      PROBE_FULL_PROD=1 post-promote so production's export/premium legs page too.
 - [ ] L10 · Core-loop browser proof on staging then production, EN + AR (A11).
 - [ ] L11 · Launch-readiness report against C1–C6 (the hosting switch itself moved to L4b); retire
        Netlify after the owner's separate yes.

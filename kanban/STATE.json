@@ -5,7 +5,7 @@
   "phase": "P1",
   "phase_name": "Cloudflare Pages migration + hardening",
   "last_run": 49,
-  "last_run_at": "2026-12-05T22:33:37Z",
+  "last_run_at": "2026-12-05T22:58:00Z",
   "last_run_report": "kanban/RUNS/20261205T2233Z-run49.md",
   "consecutive_skip_count": 0,
   "open_blockers": [
@@ -19,7 +19,7 @@
   ],
   "pending_escalations": [],
   "in_review_items": [
-    "PR #54 (D-110, run 47) + PR #55 (D-112/D-113, run 48) \u2014 both OPEN, merge-hold D-20261203-07 / 2026-12-06"
+    "PR #54 (D-110, run 47) + PR #55 (D-112/D-113, run 48) + PR #57 (L9 monitoring, run 49) \u2014 all OPEN, merge-hold D-20261203-07 / 2026-12-06"
   ],
   "last_promote": {
     "date": "2026-11-22",
@@ -30,7 +30,7 @@
     "green_streak": 1,
     "last_promote_outcome": "green"
   },
-  "notes": "run48 DONE (2026-12-05 ~18:20Z, ~50 min): D-112+D-113 built as PR #55 (OPEN, unmerged \u2014 merge-hold respected). handle-login ilike wildcard escape (a_b no longer matches axb), request-signup filter-injection closed (.eq email + .in handleForms over all storage shapes \u2014 reviewer F2 legacy-@ bypass fixed), release-smoke send-email accepts 400/401/403, semgrep workflow now ENFORCING (--error, no continue-on-error; enforce-by 2026-12-11 arrived, no veto) with a permanent vitest red-proof (all 8 rules fire on planted fixtures, CI-proven green incl. pr-gate pipx semgrep==1.187.0 for the CRITICAL F1), LAWYER-GAPS.md (13 gaps), LAUNCH-LANE L12 backlog row, 005 REVOKE ALL (file-only, apply owner-only). Reviewer glm-5.3 deleg_b1beafe6 MERGE-WITH-FIXES: 1 CRITICAL + 1 IMPORTANT + 5 MINOR \u2014 CRITICAL/IMPORTANT/F3/F7 fixed (67df1d6), rest recorded. Gates: tsc 0, vitest 307/307, build 0, CI all green on PR, full smoke 23/23. No deploy, no merge. NEXT: when hold lifts merge #54 then #55, functions deploy (D-20261204-01), spaced acceptance, RC refresh; smoke :84 400->401/403 rides the lock-down run; L12 holds the unbuilt backlog.",
+  "notes": "run49 DONE (2026-12-05 ~22:58Z, ~25 min): L9 monitoring drill + external uptime probe built as PR #57 (OPEN, merge-hold respected \u2014 nothing merged/deployed). uptime-probe.py on GitHub Actions (2-hourly + drill dispatch) reuses release-smoke legs vs prod+staging + heartbeat-age check; heartbeat.sh stamps docs/monitoring on every live watchdog run (beat 3af40b3 pushed to staging); watchdog steps 0+2d added to profile scripts (stale heartbeat / open episode issue -> Telegram). DRILL PROVEN: probe opened issue #56 live (pre-promote gap + missing-heartbeat), PROBE_DRILL=1 injects synthetic failure, dedupe+bump verified, recovery run PASSED and closed #56 via API (VPS PAT close is 403 - first post-promote Actions run will close it for real; watchdog will page on #56 until then - expected, drill artifact, labeled in body). Reviewer glm-5.3 deleg_ed85608b DO-NOT-MERGE: 2 CRITICAL (heartbeat ref mismatch default-branch-vs-staging; heartbeat.sh could push lane HEAD to staging) + 2 IMPORTANT (docs/ pushes burning gate runs ~10/day; schedule fires only from main = activation note) all fixed in 0e621a0+2ca5757; paths-ignore docs/** added to pr-gate/semgrep/security. Gates: py_compile+yaml OK, probe live 4x (21 legs), CI on PR green (gate 1m08s, gitleaks, npm-audit, semgrep). Full smoke 23/23 re-verified. KC-9 appended (KNOWN-CHECKS.md seeded from PR #54 branch). Mirror card t_3dedc74d created. NEXT: hold lifts (owner answer or 2026-12-06) -> merge #54, #55, #57 then spaced acceptance + RC refresh; or if hold stands, L10 core-loop browser proof (no merge needed). Post-promote: PROBE_FULL_PROD=1.",
   "updated_at": "2026-12-05T18:20:00Z",
   "last_run_commits": [
     "67df1d6 (PR #55 head \u2014 reviewer fixes, OPEN per merge-hold)",
