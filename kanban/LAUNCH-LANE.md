@@ -306,6 +306,15 @@ production outranks the lane.
       fires only from the default branch), then verify the first green run closes #56; set
       PROBE_FULL_PROD=1 post-promote so production's export/premium legs page too.
 - [ ] L10 · Core-loop browser proof on staging then production, EN + AR (A11).
+      UPDATE 2026-12-06 run 51: STAGING HALF PROVEN — the acceptance suite (plan F11: "the
+      acceptance suite IS this proof's engine") ran the core loop green on staging twice on
+      2026-12-06 (run 50): both engines 8/8 incl. the AR dir=rtl step, cleanup ZERO,
+      aiProof workers-ai PASS, deploy freshness enforced b064d61
+      (kanban/ACCEPTANCE.json; kanban/RUNS/20261206T1731Z-run50-evidence/). PRODUCTION HALF
+      cannot pass until the owner promotes: production still serves the 2026-11-22 bundle
+      (a639872) whose core loop cannot create a due-today task. No tick yet (same precedent
+      as L0: staging done, tick gated on promote + owner's production check).
+
 - [ ] L11 · Launch-readiness report against C1–C6 (the hosting switch itself moved to L4b); retire
        Netlify after the owner's separate yes.
 
