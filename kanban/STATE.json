@@ -4,9 +4,9 @@
   "board": "momentum-factory",
   "phase": "P1",
   "phase_name": "Cloudflare Pages migration + hardening",
-  "last_run": 50,
-  "last_run_at": "2026-12-06T17:31:00Z",
-  "last_run_report": "kanban/RUNS/20261206T1731Z-run50.md",
+  "last_run": 51,
+  "last_run_at": "2026-12-06T22:31:30Z",
+  "last_run_report": "kanban/RUNS/20261206T2231Z-run51.md",
   "consecutive_skip_count": 0,
   "open_blockers": [
     "PROMOTE 2026-12-06 (run 50 UPDATE of the run-43/44 blocker): RELEASE-CANDIDATE.md is FRESH AGAIN — regenerated 2026-12-06T17:47:52Z on staging head b064d61 (deploy a06d419a; spaced acceptance pair green 10m05s apart, both engines 8/8 each run, cleanup ZERO, aiProof workers-ai PASS; full smoke 23/23). Promote card D-20261203-07 is SAFE TO ANSWER for b064d61; merge-hold D-107 expires end of 2026-12-06. Promote staging->main = OWNER-ONLY (PR staging->main, never push main). Until promoted: production cannot create a due-today task, lacks export-user-data + premium-interest functions, production AI stays dormant, and 004 v3 CANNOT be applied (D-057 order: promote first).",
