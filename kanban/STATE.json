@@ -4,21 +4,23 @@
   "board": "momentum-factory",
   "phase": "P1",
   "phase_name": "Cloudflare Pages migration + hardening",
-  "last_run": 48,
-  "last_run_at": "2026-12-05T17:30:00Z",
-  "last_run_report": "kanban/RUNS/20261205T1730Z-run48.md",
+  "last_run": 51,
+  "last_run_at": "2026-12-06T22:31:30Z",
+  "last_run_report": "kanban/RUNS/20261206T2231Z-run51.md",
   "consecutive_skip_count": 0,
   "open_blockers": [
-    "PROMOTE 2026-12-02 (run 43, UPDATED run 44): RELEASE-CANDIDATE.md was regenerated on dd5f935, but staging has MOVED to eb82f92 (run 44 merged D-102 username sign-in, PR #52, smoke 23/23 on the new deploy). Before any promote: re-run spaced acceptance on eb82f92 and refresh the RC. Promote staging->main = OWNER-ONLY (PR staging->main, never push main); 'Promote Momentum to production?' line in OWNER-QUEUE. Until promoted: production cannot create a due-today task, lacks export-user-data + premium-interest functions, production AI stays dormant, and 004 v3 CANNOT be applied (D-057 order: promote first).",
-    "D-102 FUNCTION DEPLOY (run 44): server-side handle lookup is MERGED (PR #52) but the functions container is NOT updated — live deploy waits for owner card D-20261203-08 (Claude/owner session). Production's old {email} request contract is byte-preserved, so deploying is safe pre-promote. After deploy: probe request-login {handle} on staging (neutral 200 + real delivery known / byte-identical 200 unknown).",
+    "PROMOTE 2026-12-06 (run 50 UPDATE of the run-43/44 blocker): RELEASE-CANDIDATE.md is FRESH AGAIN — regenerated 2026-12-06T17:47:52Z on staging head b064d61 (deploy a06d419a; spaced acceptance pair green 10m05s apart, both engines 8/8 each run, cleanup ZERO, aiProof workers-ai PASS; full smoke 23/23). Promote card D-20261203-07 is SAFE TO ANSWER for b064d61; merge-hold D-107 expires end of 2026-12-06. Promote staging->main = OWNER-ONLY (PR staging->main, never push main). Until promoted: production cannot create a due-today task, lacks export-user-data + premium-interest functions, production AI stays dormant, and 004 v3 CANNOT be applied (D-057 order: promote first).",
+    "D-102 FUNCTION DEPLOY (run 44): server-side handle lookup is MERGED (PR #52) but the functions container is NOT updated \u2014 live deploy waits for owner card D-20261203-08 (Claude/owner session). Production's old {email} request contract is byte-preserved, so deploying is safe pre-promote. After deploy: probe request-login {handle} on staging (neutral 200 + real delivery known / byte-identical 200 unknown).",
     "RLS 2026-11-22 (unchanged): scoped policies BUILT + HARDENED (PR #23 + #26); promote went live 2026-11-22 (PR #30); 004 apply on prod remains OWNER-ONLY (fresh dump -> quiet window -> 004 -> live gateway header probe -> 24h watch).",
     "005 2026-11-29 CORRECTED (run 37): premium_interest table NOT on prod. Owner-only migration; the G3 'Get Premium' button answers a generic error on ALL deploys until applied. Open in OWNER-QUEUE.",
-    "SEC 2026-12-01 (weekly sweep): npm audit full tree 2 critical + 16 high + 17 moderate = 36 total — drift is ALL in the dev/test toolchain; prod tree (--omit=dev) UNCHANGED at 1 critical + 8 high, all build-time; grep of src/ + functions/ finds ZERO runtime imports of any vulnerable pkg. Fixes non-breaking via npm audit fix EXCEPT vite 5->8 (SEC-BACKLOG t_3b38dbfd). CI npm audit stays report-only per D-050; enforcing flip still needs an owner call; gitleaks+trivy not installed on the VPS.",
+    "SEC 2026-12-01 (weekly sweep): npm audit full tree 2 critical + 16 high + 17 moderate = 36 total \u2014 drift is ALL in the dev/test toolchain; prod tree (--omit=dev) UNCHANGED at 1 critical + 8 high, all build-time; grep of src/ + functions/ finds ZERO runtime imports of any vulnerable pkg. Fixes non-breaking via npm audit fix EXCEPT vite 5->8 (SEC-BACKLOG t_3b38dbfd). CI npm audit stays report-only per D-050; enforcing flip still needs an owner call; gitleaks+trivy not installed on the VPS.",
     "DEBT (unchanged): semgrep advisory until 2026-12-11 (default+48h-veto); pr-agent.yml needs an owner Qodo key; forced-fallback AI drill (AI_PROVIDER_MODE) is a Pages env change = owner-side.",
     "INCIDENT 2026-11-10 (unchanged): kanban/ wipe root cause unknown; kanban/ git-tracked; mirror comments stay PAUSED."
   ],
   "pending_escalations": [],
-  "in_review_items": [],
+  "in_review_items": [
+    "PR #54 (D-110, run 47) + PR #55 (D-112/D-113, run 48) + PR #57 (L9 monitoring, run 49) \u2014 all OPEN, merge-hold D-20261203-07 / 2026-12-06"
+  ],
   "last_promote": {
     "date": "2026-11-22",
     "merge_sha": "a639872",
@@ -28,11 +30,11 @@
     "green_streak": 1,
     "last_promote_outcome": "green"
   },
-  "notes": "run47 DONE (2026-12-04 ~22:50Z, ~20 min build + close-out): D-110 blueprint C1-C4 BUILT as PR #54 (OPEN, unmerged — D-107 merge-hold respected). kanban/GATE.md (PROPOSED tier path list, real-repo paths after reviewer fixes), kanban/DELEGATION.md (five kinds + owner-only list, no handbacks), kanban/KNOWN-CHECKS.md (C1 template), OWNER-QUEUE ASK-1 (kind: factory — Claude reviews GATE.md so the gate can take effect; closes the D-087 wait loop). Out-of-repo, backed up .bak-20261204-blueprint: momentum-factory-prestate.py (C1 due-list + C2 wake scan + C3 counter line + C4 kinded waiting-owner count — live: waiting-owner=0 · staging-ahead=89 · owner-asks open=10 · due=0 · wake=0) and factory-loop SKILL.md (preflight 3b/3c, BUILD SELECTION 1b + ASK routing, C1 close-out row, counter line in report format). Reviewer glm-5.3 deleg_3e2f64ab: ACTIVATE-WITH-FIXES — 2 CRITICALs (fictional tier-C paths incl. missing src/features/auth; waiting-owner counting unlabeled history) + IMP/MINORs ALL fixed pre-close-out (4869527), CI re-green. No merge, no deploy, RC 24a40d9 untouched. NEXT: merge PR #54 when the hold lifts (owner D-20261203-07 or 12-06), then D-105 open PR, D-108 after D-20261204-07.",
-  "updated_at": "2026-12-04T22:50:00Z",
+  "notes": "run51 DONE (2026-12-06 ~23:05Z, ~35 min): verification + lane-audit run under the D-107 merge-hold (still standing at run start; expires end of 2026-12-06). PICK: L10 audited — staging half ALREADY PROVEN (run 50 acceptance = the core-loop proof: 8/8 both engines incl AR dir=rtl, cleanup ZERO, aiProof workers-ai PASS, freshness b064d61); production half promote-gated; L10 stays unticked with the update recorded in LAUNCH-LANE. KEY FINDING (IMPORTANT): release-verify on main+staging still targets Netlify (retired as prod 11-22); its 401-unauth legs (run 37, PR #48) have NEVER run on a promote — the promote commit will be its first run and FAILS 8/10 vs Netlify (verified live: export 200-HTML, premium-interest 404; Pages staging 10/10 PASS) -> red release-verify = Level A. FIX FIRST after the hold: D-106(3) retarget release checks to https://social-momentum-8zq.pages.dev (+ profile smoke SITES), then merge #54 -> #55 -> #57 -> retarget, redeploy, one acceptance + smoke, re-stamp RC, THEN the promote window; after promote PROBE_FULL_PROD=1 + KC-9 disposition. No code merged, no PR opened (retarget needs full gates in a worktree; recorded not half-started). Run-50 claims re-verified (RC facts hold). Monitoring plane cross-checked live: watchdog cron firing, heartbeat beats on staging, health.log fresh, digest correct. Provider probes glm-5.3-flash/glm-5.3 both 200 via profile .env (repo .env has NO LLM keys). Report kanban/RUNS/20261206T2231Z-run51.md.",
+  "updated_at": "2026-12-06T23:05:00Z",
   "last_run_commits": [
-    "4869527 (PR #54 head, reviewer fixes — UNMERGED per merge-hold)",
-    "dce9a29 (run 47 checkpoint)"
+    "68e28fe docs(kanban): run 51 — started",
+    "(close-out commit: run 51 report + lane/queue updates + STATE)"
   ],
   "failure_reason": "",
   "job_failed": false

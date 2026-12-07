@@ -1,57 +1,57 @@
 {
-  "time": "2026-12-04T17:50:15.453Z",
+  "time": "2026-12-06T17:47:52.175Z",
   "url": "https://staging.social-momentum-8zq.pages.dev",
   "engines": {
     "chromium": {
       "phase": "browser",
       "engine": "chromium",
       "url": "https://staging.social-momentum-8zq.pages.dev",
-      "time": "2026-12-04T17:49:22.357Z",
-      "projectName": "QA 2026-12-04T17:49 project",
+      "time": "2026-12-06T17:46:59.280Z",
+      "projectName": "QA 2026-12-06T17:46 project",
       "taskTitles": [
-        "QA 2026-12-04T17:49 task one",
-        "QA 2026-12-04T17:49 task rt"
+        "QA 2026-12-06T17:46 task one",
+        "QA 2026-12-06T17:46 task rt"
       ],
       "steps": [
         {
           "name": "app loads signed-out",
           "pass": true,
-          "ms": 700
+          "ms": 934
         },
         {
           "name": "sign in as @qa-bot (session token from DB)",
           "pass": true,
-          "ms": 411
+          "ms": 647
         },
         {
           "name": "create a project",
           "pass": true,
-          "ms": 1936
+          "ms": 2112
         },
         {
           "name": "add a task to the project",
           "pass": true,
-          "ms": 1061
+          "ms": 1220
         },
         {
           "name": "complete the task",
           "pass": true,
-          "ms": 3853
+          "ms": 3372
         },
         {
           "name": "second tab shows the new task after refocus/refetch",
           "pass": true,
-          "ms": 2515
+          "ms": 2666
         },
         {
           "name": "delete the project via UI",
           "pass": true,
-          "ms": 4949
+          "ms": 4915
         },
         {
           "name": "AR: legal page renders Arabic with dir=rtl",
           "pass": true,
-          "ms": 235
+          "ms": 308
         }
       ],
       "crossTab": "refocus",
@@ -61,52 +61,52 @@
       "phase": "browser",
       "engine": "webkit",
       "url": "https://staging.social-momentum-8zq.pages.dev",
-      "time": "2026-12-04T17:49:39.527Z",
-      "projectName": "QA 2026-12-04T17:49 project",
+      "time": "2026-12-06T17:47:16.758Z",
+      "projectName": "QA 2026-12-06T17:47 project",
       "taskTitles": [
-        "QA 2026-12-04T17:49 task one",
-        "QA 2026-12-04T17:49 task rt"
+        "QA 2026-12-06T17:47 task one",
+        "QA 2026-12-06T17:47 task rt"
       ],
       "steps": [
         {
           "name": "app loads signed-out",
           "pass": true,
-          "ms": 785
+          "ms": 879
         },
         {
           "name": "sign in as @qa-bot (session token from DB)",
           "pass": true,
-          "ms": 603
+          "ms": 610
         },
         {
           "name": "create a project",
           "pass": true,
-          "ms": 9352
+          "ms": 9680
         },
         {
           "name": "add a task to the project",
           "pass": true,
-          "ms": 3292
+          "ms": 3741
         },
         {
           "name": "complete the task",
           "pass": true,
-          "ms": 7490
+          "ms": 6838
         },
         {
           "name": "second tab shows the new task after refocus/refetch",
           "pass": true,
-          "ms": 4619
+          "ms": 5381
         },
         {
           "name": "delete the project via UI",
           "pass": true,
-          "ms": 6997
+          "ms": 6426
         },
         {
           "name": "AR: legal page renders Arabic with dir=rtl",
           "pass": true,
-          "ms": 645
+          "ms": 426
         }
       ],
       "crossTab": "refocus",
@@ -121,10 +121,10 @@
   },
   "sessionCreated": 0,
   "pass": true,
-  "commit": "24a40d9",
-  "deployedCommit": "24a40d9",
+  "commit": "b064d61",
+  "deployedCommit": "b064d61",
   "aiProof": {
     "pass": true,
-    "detail": "aiProof: PASS provider=workers-ai usage={\"prompt_tokens\":139,\"completion_tokens\":28,\"total_tokens\":167} desc=Review AI-generated content for accuracy and coherence by December 4, 2026, at 5"
+    "detail": "aiProof: PASS provider=workers-ai usage={\"prompt_tokens\":139,\"completion_tokens\":30,\"total_tokens\":169} desc=Review and validate AI-generated content for accuracy and coherence by December "
   }
 }
