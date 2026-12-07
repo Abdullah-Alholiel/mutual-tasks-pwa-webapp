@@ -112,7 +112,9 @@ def main():
     sites = [a for a in sys.argv[1:] if not a.startswith("--")]
     if not sites:
         print("usage: run-release-smoke.py <site-url> [more-urls...] (default: production)")
-        sites = ["https://social-momentum.netlify.app"]
+        # D-106(3): production is Cloudflare Pages since 2026-11-22; Netlify is
+        # a legacy fallback only and fails the 401-unauth function legs.
+        sites = ["https://social-momentum-8zq.pages.dev"]
     for site in sites:
         check_site(site.rstrip("/"))
     failed = [r for r in results if not r[2]]
