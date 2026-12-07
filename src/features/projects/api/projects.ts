@@ -214,10 +214,12 @@ export class ProjectsRepository {
 
     // Row-count check (D-104): only the owner may delete a project; under
     // scoped policies a refused delete returns success with 0 rows — surface
-    // that as an error instead of a false success.
+    // that as an error instead of a false success. count requires
+    // { count: 'exact' } (adds the Prefer: count header); .select() alone
+    // never populates it (reviewer CRITICAL, run 53).
     const { error, count } = await this.supabase
       .from('projects')
-      .delete()
+      .delete({ count: 'exact' })
       .eq('id', sid)
       .select('id');
     if (error) throw error;

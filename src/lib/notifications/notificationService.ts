@@ -83,9 +83,6 @@ async function sendNotification({
   // request shape the locked-down function rejects anyway. Email is now
   // server-side only. project_created/project_deleted keep email:true in the
   // channel map for in-app wording parity; no browser fetch fires.
-  if (channels.email) {
-    console.warn(`[Notification] Email channel requested for ${type} — browser email sends were removed (D-104); email is server-side only.`);
-  }
 }
 
 /**

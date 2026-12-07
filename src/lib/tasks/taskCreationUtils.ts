@@ -130,7 +130,7 @@ export const validateProjectForTaskCreation = (
 ): { isValid: boolean; error?: string } => {
   // For public projects, skip participant validation
   // Tasks in public projects are automatically assigned to all members
-  // Only owners and managers can create tasks in public projects
+  // Any active member can create tasks (owner rulings 2026-12-02: D-103/D-104)
   if (project.isPublic) {
     return { isValid: true };
   }

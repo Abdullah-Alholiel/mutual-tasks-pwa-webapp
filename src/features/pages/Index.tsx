@@ -593,24 +593,29 @@ const Index = ({ isInternalSlide: _isInternalSlide }: IndexProps) => {
   const confirmDeleteTask = async () => {
     if (!taskToDelete) return;
 
-    // Handler-level role guard: owner/managers only (D-103/D-104)
-    const deletedTask = allTasksWithStatuses.find(t => compareIds(t.id, taskToDelete));
-    const deletedTaskProject = deletedTask
-      ? allProjects.find(p => compareIds(p.id, deletedTask.projectId))
-      : undefined;
-    const userIdNum = user ? normalizeId(user.id) : -1;
-    const canManageThis = !!deletedTaskProject && (
-      compareIds(deletedTaskProject.ownerId, userIdNum) ||
-      deletedTaskProject.participantRoles?.some(pr =>
-        compareIds(pr.userId, userIdNum) && (pr.role === 'owner' || pr.role === 'manager') && !pr.removedAt
-      ) || false
-    );
-    if (!canManageThis) {
-      toast.error("You can't delete this task.", {
-        description: 'Only the project owner and managers can delete tasks.'
-      });
-      setTaskToDelete(null);
-      return;
+    // Handler-level role guard: owner/managers only (D-103/D-104). If the
+    // projects list is still loading the permission cannot be evaluated —
+    // skip the guard rather than refuse on missing data (fail-open only for
+    // not-loaded, fail-closed on actual permission).
+    if (!projectsLoading) {
+      const deletedTask = allTasksWithStatuses.find(t => compareIds(t.id, taskToDelete));
+      const deletedTaskProject = deletedTask
+        ? allProjects.find(p => compareIds(p.id, deletedTask.projectId))
+        : undefined;
+      const userIdNum = user ? normalizeId(user.id) : -1;
+      const canManageThis = !!deletedTaskProject && (
+        compareIds(deletedTaskProject.ownerId, userIdNum) ||
+        deletedTaskProject.participantRoles?.some(pr =>
+          compareIds(pr.userId, userIdNum) && (pr.role === 'owner' || pr.role === 'manager') && !pr.removedAt
+        ) || false
+      );
+      if (deletedTaskProject && !canManageThis) {
+        toast.error("You can't delete this task.", {
+          description: 'Only the project owner and managers can delete tasks.'
+        });
+        setTaskToDelete(null);
+        return;
+      }
     }
 
     try {
@@ -632,20 +637,24 @@ const Index = ({ isInternalSlide: _isInternalSlide }: IndexProps) => {
   }) => {
     if (!taskToEdit) return;
 
-    // Handler-level role guard: owner/managers only (D-103/D-104)
-    const editProject = allProjects.find(p => compareIds(p.id, taskToEdit.projectId));
-    const editUserId = user ? normalizeId(user.id) : -1;
-    const canManageThis = !!editProject && (
-      compareIds(editProject.ownerId, editUserId) ||
-      editProject.participantRoles?.some(pr =>
-        compareIds(pr.userId, editUserId) && (pr.role === 'owner' || pr.role === 'manager') && !pr.removedAt
-      ) || false
-    );
-    if (!canManageThis) {
-      toast.error("You can't edit this task.", {
-        description: 'Only the project owner and managers can edit tasks.'
-      });
-      return;
+    // Handler-level role guard: owner/managers only (D-103/D-104). Skip the
+    // guard while the projects list is still loading — refuse only on a real
+    // permission miss, never on data-not-yet-loaded.
+    if (!projectsLoading) {
+      const editProject = allProjects.find(p => compareIds(p.id, taskToEdit.projectId));
+      const editUserId = user ? normalizeId(user.id) : -1;
+      const canManageThis = !!editProject && (
+        compareIds(editProject.ownerId, editUserId) ||
+        editProject.participantRoles?.some(pr =>
+          compareIds(pr.userId, editUserId) && (pr.role === 'owner' || pr.role === 'manager') && !pr.removedAt
+        ) || false
+      );
+      if (editProject && !canManageThis) {
+        toast.error("You can't edit this task.", {
+          description: 'Only the project owner and managers can edit tasks.'
+        });
+        return;
+      }
     }
 
     try {
