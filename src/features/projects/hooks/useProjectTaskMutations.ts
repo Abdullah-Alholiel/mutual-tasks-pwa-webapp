@@ -35,6 +35,22 @@ interface UseProjectTaskMutationsParams {
 }
 
 /**
+ * Handler-level role guard (owner rulings 2026-12-02, D-103/D-104):
+ * only the project owner and managers may edit or delete any task.
+ * The UI already hides these controls for plain members — this guard makes
+ * the handlers refuse too, so a stale/stale-rendered UI can never report a
+ * refused write as success.
+ */
+const canManageTasksIn = (project: ProjectWithParticipants | undefined, user: User | null): boolean => {
+  if (!project || !user) return false;
+  const userIdNum = normalizeId(user.id);
+  if (compareIds(project.ownerId, userIdNum)) return true;
+  return project.participantRoles?.some(pr =>
+    compareIds(pr.userId, userIdNum) && (pr.role === 'owner' || pr.role === 'manager') && !pr.removedAt
+  ) || false;
+};
+
+/**
  * Hook for task mutation operations (create, complete, recover, delete)
  */
 export const useProjectTaskMutations = ({
@@ -576,6 +592,13 @@ export const useProjectTaskMutations = ({
    */
   const handleDeleteTask = useCallback(async (taskId: number) => {
     try {
+      // Handler-level role guard: owner/managers only (D-103/D-104)
+      if (!canManageTasksIn(projectWithParticipants, user)) {
+        toast.error("You can't delete this task.", {
+          description: 'Only the project owner and managers can delete tasks.'
+        });
+        return;
+      }
       const db = getDatabaseClient();
 
       // Capture task data BEFORE deletion
@@ -646,6 +669,13 @@ export const useProjectTaskMutations = ({
   */
   const handleDeleteTaskSeries = useCallback(async (series: HabitSeries) => {
     try {
+      // Handler-level role guard: owner/managers only (D-103/D-104)
+      if (!canManageTasksIn(projectWithParticipants, user)) {
+        toast.error("You can't delete this series.", {
+          description: 'Only the project owner and managers can delete tasks.'
+        });
+        return;
+      }
       const taskIds = series.tasks.map((t: Task) => t.id);
       const seriesTitle = series.title;
       const projectId = projectWithParticipants?.id;
@@ -702,6 +732,13 @@ export const useProjectTaskMutations = ({
    */
   const handleUpdateTask = useCallback(async (taskId: number, taskData: TaskCreationData) => {
     try {
+      // Handler-level role guard: owner/managers only (D-103/D-104)
+      if (!canManageTasksIn(projectWithParticipants, user)) {
+        toast.error("You can't edit this task.", {
+          description: 'Only the project owner and managers can edit tasks.'
+        });
+        return;
+      }
       const existingTask = tasks.find(t => t.id === taskId);
 
       if (!existingTask) {

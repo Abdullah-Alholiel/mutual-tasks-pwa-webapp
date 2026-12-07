@@ -52,8 +52,17 @@ function makeClient(taskIds: number[], script: Partial<Record<string, (unknown |
                 } else {
                     const q = `delete:${op.table}`;
                     const queue = queues.get(q);
-                    const err = queue?.shift();
-                    result = err ? { data: null, error: err } : { data: null, error: null };
+                    // D-104: delete statements now use .select() (row-count
+                    // check), so PostgREST answers with the deleted rows.
+                    // The mock mirrors that: 1 row deleted unless scripted
+                    // otherwise; script entry 0 (an integer) sets the count,
+                    // an error object is returned for that ONE statement.
+                    const raw = queue?.[0];
+                    const scripted = typeof raw === 'number' ? (queue!.shift() as number) : 1;
+                    const err = typeof raw === 'number' ? undefined : queue?.shift();
+                    result = err
+                        ? { data: null, count: null, error: err }
+                        : { data: Array.from({ length: scripted }, () => ({})), count: scripted, error: null };
                 }
                 return Promise.resolve(result).then(resolve, reject);
             },
@@ -132,5 +141,15 @@ describe('ProjectsRepository.delete — FK-safe order (pre-004 live schema)', ()
         const { client } = makeClient([41, 42]);
         const repo = new ProjectsRepository(client as never);
         await expect(repo.delete(7)).resolves.toBeUndefined();
+    });
+
+    it('D-104: a refused project delete (0 affected rows) surfaces as an error, not a silent success', async () => {
+        const { client } = makeClient([41], {
+            // Final projects delete answers 0 rows — what scoped RLS returns
+            // for a caller the policies refuse.
+            'delete:projects': [0],
+        });
+        const repo = new ProjectsRepository(client as never);
+        await expect(repo.delete(7)).rejects.toThrow(/permission to delete/);
     });
 });

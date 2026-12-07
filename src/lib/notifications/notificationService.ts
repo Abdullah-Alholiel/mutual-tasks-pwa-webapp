@@ -1,5 +1,4 @@
 import { getDatabaseClient } from '@/db';
-import { getSupabaseUrl, getSupabaseAnonKey } from '@/lib/env';
 import type { NotificationType } from '@/types';
 import { sendPushNotification } from '@/lib/onesignal/pushNotificationApi';
 import { getNotificationMessage } from './notificationMessages';
@@ -78,36 +77,12 @@ async function sendNotification({
     }).catch(err => console.warn(`[Notification] Push failed for user ${userId}:`, err));
   }
 
-  // 3. Email Notification
-  if (channels.email) {
-    try {
-      const supabaseUrl = getSupabaseUrl()?.endsWith('/') ? getSupabaseUrl()?.slice(0, -1) : getSupabaseUrl();
-      const supabaseAnonKey = getSupabaseAnonKey();
-
-      if (supabaseUrl && supabaseAnonKey) {
-        // Fetch recipient email
-        const recipient = await db.users.getById(userId);
-        if (recipient?.email) {
-          fetch(`${supabaseUrl}/functions/v1/send-email`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${supabaseAnonKey}`,
-              'apikey': supabaseAnonKey,
-            },
-            body: JSON.stringify({
-              type: type.replace('_', '-'),
-              to: recipient.email,
-              message,
-              data: { ...data, taskId, projectId },
-            }),
-          }).catch(err => console.error(`[Notification] Email failed for user ${userId}:`, err));
-        }
-      }
-    } catch (err) {
-      console.error(`[Notification] Error initiating email for user ${userId}:`, err);
-    }
-  }
+  // 3. Email Notification — REMOVED (D-104 step 4): the browser-side email
+  // path read another user's email from the users table (a cross-user read
+  // the scoped rules refuse) and called send-email with the anon key, a
+  // request shape the locked-down function rejects anyway. Email is now
+  // server-side only. project_created/project_deleted keep email:true in the
+  // channel map for in-app wording parity; no browser fetch fires.
 }
 
 /**
