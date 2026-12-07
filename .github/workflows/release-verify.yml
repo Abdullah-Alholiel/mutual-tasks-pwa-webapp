@@ -52,7 +52,9 @@ jobs:
           echo "release-verify target: $(git log --oneline -1)"
 
       - name: Smoke test production (sign-in path, not just page 200)
-        run: python3 scripts/run-release-smoke.py https://social-momentum.netlify.app
+        # D-106(3): production is Cloudflare Pages (social-momentum-8zq.pages.dev)
+        # since 2026-11-22 (PR #30); Netlify is a legacy fallback only.
+        run: python3 scripts/run-release-smoke.py https://social-momentum-8zq.pages.dev
 
       - name: Post-promote probe result
         if: always()
