@@ -12,6 +12,9 @@ on:
     branches: [staging, main]
   push:
     branches: [staging]
+    paths-ignore:
+      # heartbeat beats (docs-only, every 150 min) must not burn gate runs
+      - 'docs/**'
 
 permissions:
   contents: read

@@ -11,6 +11,8 @@ name: Security
 on:
   push:
     branches: [staging, main]
+    paths-ignore:
+      - 'docs/**'   # heartbeat beats must not burn scan runs (run 49)
   pull_request:
     branches: [staging, main]
   schedule:
