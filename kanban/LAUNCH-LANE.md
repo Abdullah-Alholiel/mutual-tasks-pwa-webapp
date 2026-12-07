@@ -287,8 +287,10 @@ production outranks the lane.
       FIX: the new gate found generateAIProject.ts reading VITE_N8N_SECRET client-side
       (F2 latent — verified absent from served prod chunks); now behind
       import.meta.env.DEV so prod builds dead-code-eliminate it. Staging redeployed
-      (smoke 12/12), Pages prod smoke 12/12. REMAINS: pr-agent — needs an owner key
-      (CodiumAI/Qodo), see OWNER-QUEUE.
+      (smoke 12/12), Pages prod smoke 12/12. UPDATE 2026-12-07 run 52: PR #55 merged (7d0fba3) — semgrep is now ENFORCING
+ (--error, no continue-on-error; red-proof tests shipped in the PR), plus the
+ D-112/D-113 auth fixes (handle-lookup escape, signup guard, smoke 401/403).
+ REMAINS: pr-agent — needs an owner key (CodiumAI/Qodo), see OWNER-QUEUE.
 - [ ] L8 · Off-site backup to the shared Oracle bucket — UPLOAD HALF DONE outside the factory
       (D-090, 2026-11-29: ~/momentum-supabase/ops/offsite-backup.sh + nightly timer, upload +
       checksum proven, scratch-DB restore drill passed; D-084 superseded — factory must NOT build
@@ -302,9 +304,15 @@ production outranks the lane.
       heartbeat + open episode issue → ⚠️ output → Telegram). DRILL PROVEN: probe opened issue
       #56 live, dedupe + bump + recovery verified; reviewer glm-5.3 DNM findings (2 CRITICAL)
       fixed pre-push, CI green (gate/gitleaks/npm-audit/semgrep PASS). REMAINS for the tick:
-      merge after the hold lifts, then the promote carries the workflow to main (schedule
-      fires only from the default branch), then verify the first green run closes #56; set
-      PROBE_FULL_PROD=1 post-promote so production's export/premium legs page too.
+ merge after the hold lifts, then the promote carries the workflow to main (schedule
+ fires only from the default branch), then verify the first green run closes #56; set
+ PROBE_FULL_PROD=1 post-promote so production's export/premium legs page too.
+ UPDATE 2026-12-07 run 52: MERGED — PR #57 squash 67858d9 (conflict vs staging
+ resolved in the lane worktree, docs file staging-wins; CI green on the merged head).
+ STILL the same remainder: the promote carries the workflow to main, the first green
+ run closes #56, PROBE_FULL_PROD=1. Also fixed in run 52: the #57 squash had
+ REGRESSED the heartbeat stamp on staging (brought back the 12-05 beat, overwriting
+ the 12-07 beats); re-stamped 17:55Z (57c7182) — watch beats resume (KC-10).
 - [ ] L10 · Core-loop browser proof on staging then production, EN + AR (A11).
       UPDATE 2026-12-06 run 51: STAGING HALF PROVEN — the acceptance suite (plan F11: "the
       acceptance suite IS this proof's engine") ran the core loop green on staging twice on

@@ -55,6 +55,15 @@ and strike the line by moving it to the resolved section below — never delete 
   retarget (release checks → https://social-momentum-8zq.pages.dev) in the first
   post-hold batch, before the promote PR. Post-promote the export/premium legs pass on
   Pages production, so the retargeted gate is green. · run 51
+  **UPDATE run 52 (2026-12-07 18:1x): POST-HOLD BATCH DONE — RC RE-STAMPED ON da76224.
+  Merged in order: #54 (5b7a0ce) → #55 (7d0fba3) → #57 (67858d9) → #58 D-106(3) retarget
+  (7a7335a; release-verify + run-release-smoke default now Pages production; profile smoke
+  SITES probes Pages + Netlify). Staging redeployed pinned-env (63338cfc @ 7a7335a, then
+  17:59Z @ da76224), FULL SMOKE 45/45 both times. Acceptance: 17:58 green on 7a7335a,
+  18:10 green on da76224 (spaced 12m), final 18:13 SMOKE_OK=1 → RELEASE-CANDIDATE.md
+  regenerated on **da76224** (both engines 8/8 each run, cleanup ZERO, aiProof workers-ai
+  PASS). **The promote card D-20261203-07 is SAFE TO ANSWER for da76224.** Post-promote
+  steps: PROBE_FULL_PROD=1, KC-9 disposition, then 004 v3 + 005 applies (owner sessions). · run 52
 - 2026-11-22 · **Apply 004 scoped RLS on prod — NOW UNBLOCKED, needs the owner go** (OWNER-ONLY: RLS on prod). The promote went live 2026-11-22 (PR #30, a639872, Pages production, smoke 12/12), so the D-066 order ("ship the new app version first, then apply 004 right after") is satisfied. **UPDATED run 39 (2026-11-30): 004 rebuilt as v3 (PR #49, squash fa9d9e8; owner brief D-091): set-based RLS helpers (the 0.7–1.8 s task_statuses bulk query now 18.6 ms at prod counts, 37 ms at 10x), own-token session writes (anon SELECT + column-locked UPDATE/DELETE on own sessions rows), INSERT..RETURNING fixed, 004b/c/d folded, D-053 column-locks (owner_id/is_public on projects; role/removed_at on participants). Rehearsed on a disposable postgres:17 from the live prod dump: SQL harness 55 PASS + real-app harness (staging client 7/7, prod client passes sessions/create/delete/directory/completion) — NOTHING applied by the factory. Rollout: promote the run-39 RC (head 9a4c310) → fresh dump → quiet window → apply 004 v3 → live gateway header probe (x-momentum-session) → 24 h watch. Rollback updated to restore the 2026-11-22 live state verbatim; the older rehearsal-004.txt 65/65 + its rollback note are SUPERSEDED by the v3 rehearsal (evidence in the fa9d9e8 commit message). Execute in the owner/Claude session; factory verifies after · run 39 (was run 23)
   **UPDATE run 45 (2026-12-03, D-101 PR #53): the gate fixes are now IN THE REPO** —
   004x_gate_addons.sql + 004y_owner_rulings.sql (DRAFT until Claude's browser gate) + the one-file
