@@ -203,9 +203,20 @@ export class TasksRepository {
       .eq('task_id', toStringId(id));
     if (logsErr) throw logsErr;
 
-    const { error } = await this.supabase.from('tasks').delete().eq('id', toStringId(id));
+    const { error, count } = await this.supabase
+      .from('tasks')
+      .delete()
+      .eq('id', toStringId(id))
+      .select('id');
 
     if (error) throw error;
+
+    // Row-count check (D-104): under scoped policies a refused delete can
+    // return success with 0 affected rows — that must surface as an error,
+    // never as a silent success.
+    if ((count ?? 0) === 0) {
+      throw new Error('Task not found or you do not have permission to delete it.');
+    }
   }
 
   /**

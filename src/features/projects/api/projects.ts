@@ -212,8 +212,18 @@ export class ProjectsRepository {
     const { error: partErr } = await this.supabase.from('project_participants').delete().eq('project_id', sid);
     if (partErr) throw partErr;
 
-    const { error } = await this.supabase.from('projects').delete().eq('id', sid);
+    // Row-count check (D-104): only the owner may delete a project; under
+    // scoped policies a refused delete returns success with 0 rows — surface
+    // that as an error instead of a false success.
+    const { error, count } = await this.supabase
+      .from('projects')
+      .delete()
+      .eq('id', sid)
+      .select('id');
     if (error) throw error;
+    if ((count ?? 0) === 0) {
+      throw new Error('Project not found or you do not have permission to delete it.');
+    }
   }
 
   /**

@@ -60,7 +60,7 @@ export const ProjectHeader = ({
               </Button>
             </>
           ) : (
-            canManage && (
+            isParticipant && (
               <Button
                 onClick={onCreateTask}
                 className="gradient-primary text-white rounded-full h-10 w-10 p-0"
@@ -143,7 +143,7 @@ export const ProjectHeader = ({
             </>
           ) : (
             <>
-              {canManage && (
+              {isParticipant && (
                 <Button
                   onClick={onCreateTask}
                   className="gradient-primary text-white rounded-full h-10 px-4 text-sm font-semibold"

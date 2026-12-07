@@ -111,9 +111,14 @@ export async function createTaskAtomic(input: AtomicTaskInput): Promise<AtomicTa
             .insert(statuses);
 
         if (statusError) {
-            console.error('[AtomicTask] Status creation failed, rolling back task:', statusError);
-            // ROLLBACK: delete the task we just created
-            await supabase.from('tasks').delete().eq('id', taskData.id);
+            // Member-created tasks (owner rulings 2026-12-02, D-103/D-104):
+            // under 004y a member may insert status rows, but if the insert
+            // still fails we MUST NOT delete the task — the rules refuse the
+            // member's rollback delete too, and deleting shared data the
+            // member cannot re-create would be worse than a visible error.
+            // Surface the error and keep the task; the owner/manager can fix
+            // statuses from the UI.
+            console.error('[AtomicTask] Status creation failed (task kept):', statusError);
             throw new Error(`Status creation failed: ${statusError.message}`);
         }
 

@@ -36,7 +36,7 @@ import { ProjectTaskSections } from './components/ProjectTaskSections';
 import { TaskCard } from '../tasks/components/TaskCard';
 import { AIGenerateButton } from '@/components/ui/ai-generate-button';
 import { Loader, PageLoader } from '@/components/ui/loader';
-import { normalizeId, compareIds } from '@/lib/idUtils';
+import { compareIds } from '@/lib/idUtils';
 import { canEditTask } from '@/lib/tasks/taskUtils';
 import { validateHandleFormat, findUserByIdentifier } from '@/lib/userUtils';
 import { ProjectHeader } from '@/features/projects/components/ProjectHeader';
@@ -318,6 +318,9 @@ const ProjectDetail = () => {
 
   const getOnEditTask = (task: Task) => {
     // Only upcoming, active, and recovered tasks can be edited/deleted.
+    // Edit stays owner/manager-only (owner rulings 2026-12-02: members may
+    // add tasks but never change or delete them — the old "creator can edit"
+    // branch was dead code and is removed).
     const myTaskStatus = task.taskStatus?.find(ts => currentUser && compareIds(ts.userId, currentUser.id));
     const myCompletion = completionLogs.find(log =>
       currentUser && compareIds(log.taskId, task.id) && compareIds(log.userId, currentUser.id)
@@ -328,7 +331,7 @@ const ProjectDetail = () => {
       return undefined;
     }
 
-    if (isParticipant && (canManage || (currentUser && normalizeId(task.creatorId) === normalizeId(currentUser.id)))) {
+    if (isParticipant && canManage) {
       return handleEditTaskWrapper;
     }
     return undefined;
@@ -523,10 +526,10 @@ const ProjectDetail = () => {
                 projectTasks.length === 0 ? (
                   <EmptyState
                     title="No tasks yet"
-                    description={canManage
+                    description={isParticipant
                       ? "Get started by creating your first task for this project."
                       : "There are no tasks in this project yet."}
-                    action={canManage ? {
+                    action={isParticipant ? {
                       label: "Create Task",
                       onClick: () => setShowTaskForm(true),
                       icon: <Plus className="w-4 h-4" />
