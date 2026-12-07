@@ -1,57 +1,57 @@
 {
-  "time": "2026-12-06T17:47:52.175Z",
+  "time": "2026-12-07T17:58:12.697Z",
   "url": "https://staging.social-momentum-8zq.pages.dev",
   "engines": {
     "chromium": {
       "phase": "browser",
       "engine": "chromium",
       "url": "https://staging.social-momentum-8zq.pages.dev",
-      "time": "2026-12-06T17:46:59.280Z",
-      "projectName": "QA 2026-12-06T17:46 project",
+      "time": "2026-12-07T17:57:16.046Z",
+      "projectName": "QA 2026-12-07T17:57 project",
       "taskTitles": [
-        "QA 2026-12-06T17:46 task one",
-        "QA 2026-12-06T17:46 task rt"
+        "QA 2026-12-07T17:57 task one",
+        "QA 2026-12-07T17:57 task rt"
       ],
       "steps": [
         {
           "name": "app loads signed-out",
           "pass": true,
-          "ms": 934
+          "ms": 1127
         },
         {
           "name": "sign in as @qa-bot (session token from DB)",
           "pass": true,
-          "ms": 647
+          "ms": 653
         },
         {
           "name": "create a project",
           "pass": true,
-          "ms": 2112
+          "ms": 1819
         },
         {
           "name": "add a task to the project",
           "pass": true,
-          "ms": 1220
+          "ms": 1253
         },
         {
           "name": "complete the task",
           "pass": true,
-          "ms": 3372
+          "ms": 3427
         },
         {
           "name": "second tab shows the new task after refocus/refetch",
           "pass": true,
-          "ms": 2666
+          "ms": 2800
         },
         {
           "name": "delete the project via UI",
           "pass": true,
-          "ms": 4915
+          "ms": 4863
         },
         {
           "name": "AR: legal page renders Arabic with dir=rtl",
           "pass": true,
-          "ms": 308
+          "ms": 289
         }
       ],
       "crossTab": "refocus",
@@ -61,52 +61,52 @@
       "phase": "browser",
       "engine": "webkit",
       "url": "https://staging.social-momentum-8zq.pages.dev",
-      "time": "2026-12-06T17:47:16.758Z",
-      "projectName": "QA 2026-12-06T17:47 project",
+      "time": "2026-12-07T17:57:35.068Z",
+      "projectName": "QA 2026-12-07T17:57 project",
       "taskTitles": [
-        "QA 2026-12-06T17:47 task one",
-        "QA 2026-12-06T17:47 task rt"
+        "QA 2026-12-07T17:57 task one",
+        "QA 2026-12-07T17:57 task rt"
       ],
       "steps": [
         {
           "name": "app loads signed-out",
           "pass": true,
-          "ms": 879
+          "ms": 1795
         },
         {
           "name": "sign in as @qa-bot (session token from DB)",
           "pass": true,
-          "ms": 610
+          "ms": 1128
         },
         {
           "name": "create a project",
           "pass": true,
-          "ms": 9680
+          "ms": 8760
         },
         {
           "name": "add a task to the project",
           "pass": true,
-          "ms": 3741
+          "ms": 3381
         },
         {
           "name": "complete the task",
           "pass": true,
-          "ms": 6838
+          "ms": 6742
         },
         {
           "name": "second tab shows the new task after refocus/refetch",
           "pass": true,
-          "ms": 5381
+          "ms": 4985
         },
         {
           "name": "delete the project via UI",
           "pass": true,
-          "ms": 6426
+          "ms": 6203
         },
         {
           "name": "AR: legal page renders Arabic with dir=rtl",
           "pass": true,
-          "ms": 426
+          "ms": 405
         }
       ],
       "crossTab": "refocus",
