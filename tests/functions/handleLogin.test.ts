@@ -7,6 +7,7 @@ import {
   isValidLoginHandle,
   normalizeHandle,
   resolveHandleToEmail,
+  escapeIlikePattern,
   NEUTRAL_LOGIN_MESSAGE,
 } from '../../supabase/functions/_shared/handle-login';
 import { deliverMagicLink } from '../../supabase/functions/_shared/magic-link-delivery';
@@ -56,6 +57,32 @@ describe('D-102: normalizeHandle', () => {
   });
   it('handles empty input', () => {
     expect(normalizeHandle('')).toBe('');
+  });
+});
+
+describe('D-113 item 1: escapeIlikePattern', () => {
+  it('escapes underscore so a_b no longer matches axb', () => {
+    expect(escapeIlikePattern('a_b')).toBe('a\\_b');
+  });
+  it('escapes percent and backslash', () => {
+    expect(escapeIlikePattern('100%')).toBe('100\\%');
+    expect(escapeIlikePattern('a\\b')).toBe('a\\\\b');
+  });
+  it('escapes PostgREST or() delimiters (reviewer F3 defense in depth)', () => {
+    expect(escapeIlikePattern('a,b')).toBe('a\\,b');
+    expect(escapeIlikePattern('a)b')).toBe('a\\)b');
+    expect(escapeIlikePattern('a(b')).toBe('a\\(b');
+  });
+  it('leaves plain handles untouched', () => {
+    expect(escapeIlikePattern('alice')).toBe('alice');
+  });
+});
+
+describe('D-113 item 1: resolveHandleToEmail escapes the pattern', () => {
+  it('builds the ilike or() from the ESCAPED handle', async () => {
+    const { client, recorded } = makeSupabase({ rows: [] });
+    await resolveHandleToEmail(client, 'a_b');
+    expect(recorded.or).toBe('handle.ilike.a\\_b,handle.ilike.@a\\_b');
   });
 });
 

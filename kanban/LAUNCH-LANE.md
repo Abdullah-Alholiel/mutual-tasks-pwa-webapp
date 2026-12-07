@@ -318,6 +318,12 @@ production outranks the lane.
 - [ ] L11 · Launch-readiness report against C1–C6 (the hosting switch itself moved to L4b); retire
        Netlify after the owner's separate yes.
 
+- [ ] L12 · ADDED run 48 (D-112, D-20261205-06): unbuilt worker-request backlog, oldest first,
+      with size budget D-20261116-18. Build AFTER the merge hold lifts (D-20261203-07 or
+      2026-12-06): D-20261203-10 (email lock-down D-20261203-09's deploy leg — the run-48 PR
+      carries the smoke-side fix), D-20261202-18, D-20261202-09, D-20261202-06. D-108 part 2
+      (legal facts + landing claims PR) also rides here.
+
 ## Growth lane (owner 2026-11-16; build AFTER L5 access rules, except G1 which may ride any run)
 
 - [x] G1 · Sign-in logo without the square background. DONE 2026-11-25 run 30: PR #39 merged
