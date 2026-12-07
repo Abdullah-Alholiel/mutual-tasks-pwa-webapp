@@ -295,9 +295,34 @@ production outranks the lane.
       an upload script). REMAINS for the factory: a download-from-bucket restore drill (needs a
       one-day READ link from the owner, queued in OWNER-QUEUE).
 - [ ] L9 · Monitoring drill: injected failure reaches Telegram; external uptime probe (A10).
+      UPDATE 2026-12-05 run 49: BUILT as PR #57 (OPEN per merge-hold D-107 — merges nothing):
+      scripts/uptime-probe.py (GitHub Actions every 2 h + drill dispatch; reuses release-smoke
+      legs; heartbeat-age check; episode-issue alert path) + scripts/heartbeat.sh stamped by
+      every live watchdog run (first beat 3af40b3 on staging) + watchdog steps 0/2d (stale
+      heartbeat + open episode issue → ⚠️ output → Telegram). DRILL PROVEN: probe opened issue
+      #56 live, dedupe + bump + recovery verified; reviewer glm-5.3 DNM findings (2 CRITICAL)
+      fixed pre-push, CI green (gate/gitleaks/npm-audit/semgrep PASS). REMAINS for the tick:
+      merge after the hold lifts, then the promote carries the workflow to main (schedule
+      fires only from the default branch), then verify the first green run closes #56; set
+      PROBE_FULL_PROD=1 post-promote so production's export/premium legs page too.
 - [ ] L10 · Core-loop browser proof on staging then production, EN + AR (A11).
+      UPDATE 2026-12-06 run 51: STAGING HALF PROVEN — the acceptance suite (plan F11: "the
+      acceptance suite IS this proof's engine") ran the core loop green on staging twice on
+      2026-12-06 (run 50): both engines 8/8 incl. the AR dir=rtl step, cleanup ZERO,
+      aiProof workers-ai PASS, deploy freshness enforced b064d61
+      (kanban/ACCEPTANCE.json; kanban/RUNS/20261206T1731Z-run50-evidence/). PRODUCTION HALF
+      cannot pass until the owner promotes: production still serves the 2026-11-22 bundle
+      (a639872) whose core loop cannot create a due-today task. No tick yet (same precedent
+      as L0: staging done, tick gated on promote + owner's production check).
+
 - [ ] L11 · Launch-readiness report against C1–C6 (the hosting switch itself moved to L4b); retire
        Netlify after the owner's separate yes.
+
+- [ ] L12 · ADDED run 48 (D-112, D-20261205-06): unbuilt worker-request backlog, oldest first,
+      with size budget D-20261116-18. Build AFTER the merge hold lifts (D-20261203-07 or
+      2026-12-06): D-20261203-10 (email lock-down D-20261203-09's deploy leg — the run-48 PR
+      carries the smoke-side fix), D-20261202-18, D-20261202-09, D-20261202-06. D-108 part 2
+      (legal facts + landing claims PR) also rides here.
 
 ## Growth lane (owner 2026-11-16; build AFTER L5 access rules, except G1 which may ride any run)
 

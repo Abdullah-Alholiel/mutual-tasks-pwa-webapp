@@ -37,6 +37,24 @@ and strike the line by moving it to the resolved section below — never delete 
   SAFE TO ANSWER for head 24a40d9. Merge-hold after this candidate: D-107 step 3 — nothing
   more merges to staging until the owner answers D-20261203-07 or 2026-12-06 passes
   (the D-105 email lock-down may be built as an OPEN, unmerged PR).
+  **UPDATE run 50 (2026-12-06): RC RE-CERTIFIED on current staging head b064d61** —
+  RELEASE-CANDIDATE.md regenerated 17:47:52Z (deploy a06d419a = b064d61, enforced by the
+  freshness gate; spaced acceptance green 10m05s apart, both engines 8/8 each run, cleanup
+  ZERO, aiProof workers-ai PASS; full smoke 23/23). The promote card D-20261203-07 is SAFE
+  TO ANSWER for **b064d61**. The merge-hold expires at the end of 2026-12-06 (today) unless
+  the owner answers; once it lifts, merge #54 → #55 → #57, redeploy, re-stamp the RC if the
+  head moves (one acceptance run + full smoke), THEN promote. Evidence:
+  kanban/RUNS/20261206T1731Z-run50-evidence/ · report kanban/RUNS/20261206T1731Z-run50.md.
+  **UPDATE run 51 (2026-12-06 22:3x): FACTS RE-VERIFIED + ONE ORDERING CONSTRAINT FOUND.**
+  RC re-checked live (ACCEPTANCE.json + evidence folder) — still safe to answer for b064d61.
+  NEW: release-verify on BOTH main and staging still targets https://social-momentum.netlify.app
+  (retired as production 2026-11-22); its 401-unauth legs landed after the last promote, so
+  the promote commit will be release-verify's FIRST run — against Netlify it FAILS 8/10
+  (verified live 2026-12-06: PDPL export 200-HTML, premium-interest 404). A red
+  release-verify returns the loop to Level A. FIX BEFORE PROMOTE: merge the D-106(3)
+  retarget (release checks → https://social-momentum-8zq.pages.dev) in the first
+  post-hold batch, before the promote PR. Post-promote the export/premium legs pass on
+  Pages production, so the retargeted gate is green. · run 51
 - 2026-11-22 · **Apply 004 scoped RLS on prod — NOW UNBLOCKED, needs the owner go** (OWNER-ONLY: RLS on prod). The promote went live 2026-11-22 (PR #30, a639872, Pages production, smoke 12/12), so the D-066 order ("ship the new app version first, then apply 004 right after") is satisfied. **UPDATED run 39 (2026-11-30): 004 rebuilt as v3 (PR #49, squash fa9d9e8; owner brief D-091): set-based RLS helpers (the 0.7–1.8 s task_statuses bulk query now 18.6 ms at prod counts, 37 ms at 10x), own-token session writes (anon SELECT + column-locked UPDATE/DELETE on own sessions rows), INSERT..RETURNING fixed, 004b/c/d folded, D-053 column-locks (owner_id/is_public on projects; role/removed_at on participants). Rehearsed on a disposable postgres:17 from the live prod dump: SQL harness 55 PASS + real-app harness (staging client 7/7, prod client passes sessions/create/delete/directory/completion) — NOTHING applied by the factory. Rollout: promote the run-39 RC (head 9a4c310) → fresh dump → quiet window → apply 004 v3 → live gateway header probe (x-momentum-session) → 24 h watch. Rollback updated to restore the 2026-11-22 live state verbatim; the older rehearsal-004.txt 65/65 + its rollback note are SUPERSEDED by the v3 rehearsal (evidence in the fa9d9e8 commit message). Execute in the owner/Claude session; factory verifies after · run 39 (was run 23)
   **UPDATE run 45 (2026-12-03, D-101 PR #53): the gate fixes are now IN THE REPO** —
   004x_gate_addons.sql + 004y_owner_rulings.sql (DRAFT until Claude's browser gate) + the one-file
@@ -55,6 +73,7 @@ and strike the line by moving it to the resolved section below — never delete 
 - 2026-11-27 · **semgrep enforce-by 2026-12-11 (default+48h-veto)**: the new advisory gate (PR #43) flips to ENFORCING on 2026-12-11 unless the owner vetoes in chat/board; baseline at flip = 0 findings on 252 files · run 33
 - 2026-11-27 · **pr-agent key (L7 remainder)**: the PR-review workflow needs an owner-provided CodiumAI/Qodo key before it can be built; factory cannot self-serve credentials. Spec ready: digest-pinned CLI, zai coding endpoint for the model, covers PRs to staging AND main, job success ≠ reviewed (verify the review BODY) · run 33
 - 2026-11-28 · **Apply 005_premium_interest.sql on prod** (OWNER-ONLY: prod DB migration; schema-only, no data change). File: database/vps-migration/005_premium_interest.sql (RLS ON, zero policies, service_role writes only, indexes on user_id + created_at). Needed for the NEW Premium "Get Premium / record interest" button (PR #45): until applied, the button answers a generic error and logs server-side; ALL G3 caps work without it (ai_usage_logs only). Safe to run with/after the 004 window; psql: `\i database/vps-migration/005_premium_interest.sql` after a fresh dump · run 35
+- ASK-1 2026-12-04 · kind: **factory** · **Review kanban/GATE.md (PROPOSED merge-gate tier path list) so the gate can take effect** (D-087/D-20261122-03 claude part, built by run 47 per D-110/D-111). The file says PROPOSED at the top; the old merge rules stay in force until Claude reviews the path list and records the verdict in kanban/DECISIONS.md. Options: (1, recommended) review + activate as written; (2) request path-list changes; (3) reject → delete kanban/GATE.md + DELEGATION.md + the skill section (rollback note in the file). Holds up: the tier-gate takes effect; nothing else blocks · run 47 (D-110 brief step 6)
 
 ## Resolved
 

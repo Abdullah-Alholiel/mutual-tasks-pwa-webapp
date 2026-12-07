@@ -34,6 +34,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # D-113 item 4 red-proof dependency: tests/functions/semgrepRedProof.test.ts
+      # drives the real semgrep binary against planted fixtures. Version-pinned
+      # to the same image tag as semgrep.yml so the proof can never drift.
+      - name: Install semgrep (red-proof dependency)
+        run: pipx install semgrep==1.187.0
+
       # Lane L6 (run 32, PR #42): the 97-error baseline debt was CLEARED to zero
       # — this is now a plain enforcing `npx tsc -b`. Any type error fails the PR.
       - name: Type check (tsc -b, enforcing)

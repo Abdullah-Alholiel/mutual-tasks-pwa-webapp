@@ -266,6 +266,9 @@ serve(async (req) => {
         );
       }
 
+      // Normalize email to lowercase for case-insensitive comparison
+      const normalizedEmail = email.trim().toLowerCase();
+
       if (!name || !handle) {
         return new Response(
           JSON.stringify({ error: 'Name and handle are required' }),
@@ -273,17 +276,55 @@ serve(async (req) => {
         );
       }
 
-      // Normalize email to lowercase for case-insensitive comparison
-      const normalizedEmail = email.trim().toLowerCase();
+      // ---- D-113 item 2: validate BOTH arms BEFORE they enter the .or() ----
+      // The existence check builds a PostgREST or() expression from raw
+      // signup input: an unvalidated handle or email with commas/parens/
+      // dots can inject extra or-arms (filter manipulation on the users
+      // table). The email regex is also tightened to the same shape the
+      // login path enforces (no spaces/quotes/commas anywhere).
+      const EMAIL_RE = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+      if (!isValidLoginHandle(handle)) {
+        return new Response(
+          JSON.stringify({ error: 'Handle must be @ followed by 2-29 letters, numbers or underscores' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      if (!EMAIL_RE.test(normalizedEmail)) {
+        return new Response(
+          JSON.stringify({ error: 'Valid email address is required' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
 
-      // Check if user already exists
-      const { data: existingUser } = await supabaseClient
+      // Check if user already exists — both arms are now validated, and the
+      // two .eq queries replace the .or() string so no arm can inject filters.
+      // D-113 reviewer F2: handles are stored in BOTH shapes historically
+      // ('alice' and legacy '@alice', mixed case) — normalizeHandle strips
+      // the @ and lowercases, but .eq is case-sensitive text equality, so the
+      // existence check must probe BOTH case forms of the stored handle or a
+      // legacy row silently bypasses the 409 and a duplicate identity is born
+      // (login's ilike then matches both). Probe: plain as-typed, plain
+      // lowercased, @-prefixed as-typed, @-prefixed lowercased.
+      const { data: byEmail } = await supabaseClient
         .from('users')
         .select('id')
-        .or(`email.eq.${normalizedEmail},handle.eq.${handle}`)
+        .eq('email', normalizedEmail)
         .limit(1);
+      const bareHandle = handle.startsWith('@') ? handle.slice(1) : handle;
+      const handleForms = [...new Set([
+        bareHandle,
+        bareHandle.toLowerCase(),
+        `@${bareHandle}`,
+        `@${bareHandle.toLowerCase()}`,
+      ])];
+      const { data: byHandleRows } = await supabaseClient
+        .from('users')
+        .select('id')
+        .in('handle', handleForms)
+        .limit(1);
+      const byHandle = byHandleRows;
 
-      if (existingUser && existingUser.length > 0) {
+      if ((byEmail && byEmail.length > 0) || (byHandle && byHandle.length > 0)) {
         return new Response(
           JSON.stringify({ error: 'User with this email or handle already exists' }),
           { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
