@@ -28,17 +28,14 @@
     "green_streak": 1,
     "last_promote_outcome": "green"
   },
-  "notes": "run52 DONE (2026-12-07 ~18:18Z, ~65 min): POST-HOLD MERGE BATCH — the D-107 hold expired end of 2026-12-06, so this run merged everything queued behind it. PICK: merge #54 → #55 → #57, then build + merge the D-106(3) retarget as PR #58 (run-51 top item). #54/#57 had conflicts vs staging (kanban/KNOWN-CHECKS + heartbeat doc add/add) — resolved in isolated worktrees, staging-wins. #58: release-verify.yml + run-release-smoke.py default → https://social-momentum-8zq.pages.dev (production since 11-22); tsc 0 / vitest 307/307 / build 0 in the worktree; reviewer glm-5.3 MERGE; profile momentum-smoke.py SITES folded (Pages + Netlify = 45 checks). Staging redeployed pinned-env ×2 (63338cfc @ 7a7335a; 17:59Z @ da76224), smoke 12/12 each + full 45/45. RC RE-STAMPED da76224 18:13Z (spaced acceptance 17:58 + 18:10, final SMOKE_OK=1, engines 8/8 ×2, cleanup ZERO, aiProof workers-ai PASS) → promote card D-20261203-07 SAFE TO ANSWER for da76224. NEW FINDING FIXED: the #57 squash REGRESSED the heartbeat stamp (lane carried the 12-05 beat over the 12-07 beats — squash rewrites living files wholesale); re-stamped 57c7182, tracked in KC-10. KC-9 dispositioned: not verifiable pre-promote (probe fires only from main), re-dued. semgrep now ENFORCING (#55). Owner asks: promote go; pr-agent key; Netlify retirement. Report kanban/RUNS/20261207T1732Z-run52.md.",
-  "updated_at": "2026-12-07T18:18:30Z",
+  "notes": "run54 DONE (2026-12-08 ~18:05Z, ~45 min): D-108 part 2 SHIPPED (PR #60, squash 11ad25c) — legal facts to verified state (Sentry reporting marked switched-off, bundle-verified: zero DSN in prod+staging bundles; export path + 2-week backup retention disclosed; n8n dropped from processors), landing 'One link' claim replaced with the real add-by-handle/email flow (EN+AR, parity tests green), sentry beforeSend now scrubs token/handoff_token from URLs + query_string + hash fragments + webpack frames (extracted scrubEvent, test-mode init, 7 scrub proofs). Reviewer glm-5.3 MERGE-WITH-FIXES (3 IMPORTANT: query_string field, hash-only tokens, n8n log contradiction — all fixed pre-merge f1a5513; self-caught CI red: import.meta.env?. optional chain trips the env-inlining vector gate, fixed c46a7d3). Gates: tsc 0 / vitest 327/327 / build 0; CI gate+gitleaks+semgrep green; staging deployed pinned-env 930aaa96, full smoke 45/45; live bundle greps all clean. KC-10 dispositioned (heartbeat half confirmed, six beats on 12-08; release-verify waits for promote). FINDING: PR #59 already covered most of D-20261202-18 (convert-gating + toast); remainder = leave-project row check (D-100 item 1). RC da76224 now STALE (staging moved to 11ad25c) — owner answers promote for da76224 as-is or run 55 re-stamps on 11ad25c. Owner asks: promote go; D-102 deploy card; Qodo key; 004v3+005 after promote.",
+  "updated_at": "2026-12-08T18:05:00Z",
   "last_run_commits": [
-    "66732b2 docs(kanban): run 52 — started",
-    "5b7a0ce PR #54 (D-110) squash-merge",
-    "7d0fba3 PR #55 (D-112/D-113) squash-merge",
-    "67858d9 PR #57 (L9) squash-merge",
-    "57c7182 heartbeat stamp restore",
-    "da76224 acceptance evidence (first RC-pair run)",
-    "dd29ba8 RC re-stamped on da76224",
-    "(close-out commit: run 52 report + lane/queue/checks + STATE)"
+    "7340adb docs(kanban): run 54 — started",
+    "f1a5513 PR #60 review fixes (query_string + hash-only scrub, n8n log)",
+    "c46a7d3 PR #60 CI fix (static import.meta.env access)",
+    "11ad25c PR #60 (D-108 part 2) squash-merge",
+    "(close-out commit: run 54 report + L12 tick + KC-10 + STATE)"
   ],
   "failure_reason": "",
   "job_failed": false

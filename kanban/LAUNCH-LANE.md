@@ -328,9 +328,23 @@ production outranks the lane.
 
 - [ ] L12 · ADDED run 48 (D-112, D-20261205-06): unbuilt worker-request backlog, oldest first,
       with size budget D-20261116-18. Build AFTER the merge hold lifts (D-20261203-07 or
-      2026-12-06): D-20261203-10 (email lock-down D-20261203-09's deploy leg — the run-48 PR
-      carries the smoke-side fix), D-20261202-18, D-20261202-09, D-20261202-06. D-108 part 2
+      2026-12-06 — hold EXPIRED 2026-12-06, post-hold batch merged in run 52): D-20261203-10
+      (email lock-down D-20261203-09's deploy leg — the run-48 PR carries the smoke-side fix),
+      D-20261202-18, D-20261202-09, D-20261202-06. D-108 part 2
       (legal facts + landing claims PR) also rides here.
+      UPDATE 2026-12-08 run 54: **D-108 part 2 DONE** — PR #60 merged (squash 11ad25c):
+      legalContent.ts EN+AR corrected to verified facts (Sentry reporting "currently switched
+      off" — bundle-verified zero DSN in prod+staging; export path + 2-week backup retention
+      disclosed; n8n removed from processors; AI-training claim scoped), landingCopy.ts EN+AR
+      "One link" claim → real add-by-handle/email flow, sentry beforeSend scrubEvent strips
+      token/handoff_token everywhere (incl. query_string + hash-only, per reviewer glm-5.3
+      MERGE-WITH-FIXES fixes). tsc 0 / vitest 327/327 / build 0, CI green, staging deployed,
+      full smoke 45/45, live bundle greps clean.
+      UPDATE 2026-12-08 run 54 (re-audit): **D-20261202-18 MOSTLY DONE by PR #59 (run 53)** —
+      convert-to-habit edit gating (TaskCard canModify = owner/manager) and the monthly toast
+      (D-081) already shipped. REMAINS: leave-project success-without-change
+      (useProjects.ts:351-409 — removeParticipant lacks .select()/row check; D-100 item 1)
+      + duplicate-guard re-disposition. D-20261203-10 stays owner-card-gated (D-20261203-08).
 
 ## Growth lane (owner 2026-11-16; build AFTER L5 access rules, except G1 which may ride any run)
 
