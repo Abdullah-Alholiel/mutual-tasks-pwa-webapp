@@ -355,7 +355,11 @@ export class ProjectsRepository {
   async removeParticipant(projectId: number, userId: number): Promise<void> {
     const now = new Date().toISOString();
 
-    // Perform soft delete by setting removed_at
+    // Perform soft delete by setting removed_at.
+    // `.is('removed_at', null)` (reviewer F1, run 55): without it a second
+    // leave of an ALREADY-removed member still matches 1 row and reads as
+    // success — the predicate makes that a 0-row refusal, which the guard
+    // below reports honestly.
     const { error, count } = await this.supabase
       .from('project_participants')
       .update(
@@ -367,6 +371,7 @@ export class ProjectsRepository {
       )
       .eq('project_id', toStringId(projectId))
       .eq('user_id', toStringId(userId))
+      .is('removed_at', null)
       .select('id');
 
     if (error) throw error;

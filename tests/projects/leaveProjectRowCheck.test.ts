@@ -15,16 +15,21 @@ import { describe, it, expect, vi } from 'vitest';
 import { ProjectsRepository } from '../../src/features/projects/api/projects';
 
 function makeUpdateClient(script: { rows?: number; error?: unknown } = {}) {
-    const calls: { updateOptions: unknown; selected: boolean }[] = [];
-    let state: 'fresh' | 'updated' | 'selected' = 'fresh';
+    const calls: { updateOptions: unknown; selected: boolean; filters: string[] }[] = [];
 
     const chain: any = {
         update: vi.fn((payload: unknown, options: unknown) => {
-            calls.push({ updateOptions: options, selected: false });
-            state = 'updated';
+            calls.push({ updateOptions: options, selected: false, filters: [] });
             return chain;
         }),
-        eq: vi.fn(() => chain),
+        eq: vi.fn((col: string, _v: unknown) => {
+            calls[calls.length - 1].filters.push(`eq:${col}`);
+            return chain;
+        }),
+        is: vi.fn((col: string, _v: unknown) => {
+            calls[calls.length - 1].filters.push(`is:${col}`);
+            return chain;
+        }),
         select: vi.fn((cols?: unknown) => {
             calls[calls.length - 1].selected = true;
             return chain;
@@ -67,6 +72,16 @@ describe('ProjectsRepository.removeParticipant — row-count check (D-100 item 1
         expect(calls).toHaveLength(1);
         expect(calls[0].updateOptions).toEqual({ count: 'exact' });
         expect(calls[0].selected).toBe(true);
+    });
+
+    it('reviewer F1: the update filters on removed_at IS NULL, so a re-leave of an already-removed member is a 0-row refusal, not a silent success', async () => {
+        const { client, calls } = makeUpdateClient({ rows: 0 });
+        const repo = new ProjectsRepository(client as never);
+        await expect(repo.removeParticipant(7, 42)).rejects.toThrow(/not an active member/);
+
+        expect(calls[0].filters).toEqual(
+            expect.arrayContaining(['is:removed_at'])
+        );
     });
 
     it('a PostgREST error still propagates as-is', async () => {
