@@ -42,17 +42,33 @@ export const scrubEvent = (event: SentryEvent, hint: SentryHint): SentryEvent | 
           changed = true;
         }
       }
-      if (changed && url.hash) {
-        // token can also appear in the hash fragment (#token=...)
-        url.hash = url.hash.replace(/([?&])(token|handoff_token)=[^&]*/g, '$1');
+      // Hash fragments can carry tokens on their own (#/auth?token=... on SPA
+      // routes) — always scrub them, not only when a query param matched.
+      if (url.hash && /([?&#])(token|handoff_token)=[^&]*/.test(url.hash)) {
+        url.hash = url.hash
+          .replace(/([?&#])(token|handoff_token)=[^&]*/g, '$1')
+          .replace(/[?&]+$/, '');
+        changed = true;
       }
-      return changed ? url.toString() : u;
+      if (!changed) return u;
+      let out = url.toString();
+      // Belt-and-braces: the regex pass also catches token-shaped strings in
+      // schemes URL() parses without query semantics (webpack:// etc.).
+      return out.replace(/([?&#])(token|handoff_token)=[^&]*/g, '$1').replace(/[?&]+$/, '');
     } catch {
-      return u.replace(/([?&#])(token|handoff_token)=[^&]*/g, '$1');
+      return u.replace(/([?&#])(token|handoff_token)=[^&]*/g, '$1').replace(/[?&]+$/, '');
     }
   };
   if (event.request?.url) {
     event.request.url = scrubUrl(event.request.url);
+  }
+  // The SDK fills query_string separately from url — scrub it too (it is a
+  // raw 'a=1&token=X' string, not a full URL).
+  if (typeof (event.request as { query_string?: unknown })?.query_string === 'string') {
+    const qs = event.request as { query_string: string };
+    qs.query_string = qs.query_string
+      .replace(/(^|&)(token|handoff_token)=[^&]*/g, '$1')
+      .replace(/^&+/, '');
   }
   for (const value of event.exception?.values ?? []) {
     const frames = value.stacktrace?.frames;

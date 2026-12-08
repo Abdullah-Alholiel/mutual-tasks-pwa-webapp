@@ -126,7 +126,9 @@ export async function generateAIProject(
         const limit = parseInt(response.headers.get('X-RateLimit-Limit') || '3');
 
         const responseText = await response.text();
-        aiLogger.info('Received response from n8n', { responseLength: responseText.length });
+        // Legacy DEV-only direct-n8n path (VITE_USE_LOCAL_N8N): the log text
+        // predates the function route and misnames the non-local path.
+        aiLogger.info('Received AI response', { responseLength: responseText.length });
 
         // Parse the response
         let project: AIGeneratedProject | undefined;

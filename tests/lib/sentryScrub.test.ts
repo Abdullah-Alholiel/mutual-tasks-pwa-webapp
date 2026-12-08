@@ -70,4 +70,34 @@ describe('sentry beforeSend token scrubbing (D-108 part 2)', () => {
     const out = scrub({ request: { url } });
     expect((out.request as { url: string }).url).toBe(url);
   });
+
+  // Reviewer findings: query_string is a separate SDK field; hash-only tokens.
+  it('strips token from event.request.query_string (raw a=1&token=X string)', () => {
+    const out = scrub({
+      request: { url: 'https://app.example.com/auth', query_string: 'next=/home&token=SECRET5' },
+    });
+    const req = out.request as { query_string: string };
+    expect(req.query_string).not.toContain('SECRET5');
+    expect(req.query_string).toContain('next=/home');
+  });
+
+  it('strips a hash-only token (token lives only in the fragment)', () => {
+    const out = scrub({
+      request: { url: 'https://app.example.com/#/auth?token=SECRET6' },
+    });
+    expect((out.request as { url: string }).url).not.toContain('SECRET6');
+  });
+
+  it('never throws on webpack-style frame filenames with tokens', () => {
+    const out = scrub({
+      exception: {
+        values: [{
+          stacktrace: { frames: [{ filename: 'webpack://app/./x.js?token=SECRET7' }] },
+        }],
+      },
+    });
+    const frames = (out.exception as { values: { stacktrace?: { frames: { filename?: string } }[] }[] })
+      .values[0].stacktrace!.frames ?? [];
+    expect(frames[0]?.filename).not.toContain('SECRET7');
+  });
 });
