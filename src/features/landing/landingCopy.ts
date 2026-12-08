@@ -71,7 +71,7 @@ export const LANDING_COPY = {
       title: 'How it works',
       steps: [
         { title: 'Create a project', body: 'Start from scratch or let AI draft it from one sentence.' },
-        { title: 'Invite your partner', body: 'One link. They join as a participant and the project is now co-owned.' },
+        { title: 'Invite your partner', body: 'Add them by their handle or email. They join as a participant and the project is now co-owned.' },
         { title: 'Keep the streak alive', body: 'Check tasks off, watch the streak grow, and don\'t be the one who breaks it.' },
       ],
     },
@@ -83,7 +83,7 @@ export const LANDING_COPY = {
       premiumLabel: 'Premium',
       premiumNumbers: `${PREMIUM_PROJECTS} + ${PREMIUM_DESCRIPTIONS.toLocaleString('en-US')}`,
       premiumItem: `AI projects + task descriptions per month`,
-      note: 'No card needed. Upgrade inside the app whenever you outgrow Free.',
+      note: 'No card needed. Sign in and upgrade from the app whenever you outgrow Free.',
     },
     finalCta: {
       headline: 'Ready to build momentum?',
@@ -134,7 +134,7 @@ export const LANDING_COPY = {
       title: 'كيف يعمل',
       steps: [
         { title: 'أنشئ مشروعًا', body: 'ابدأ من الصفر أو دع الذكاء الاصطناعي يصيغه من جملة واحدة.' },
-        { title: 'ادعُ شريكك', body: 'رابط واحد. ينضم كمشارك ويصبح المشروع ملكًا مشتركًا.' },
+        { title: 'ادعُ شريكك', body: 'أضفه باسم المستخدم أو بريده الإلكتروني. ينضم كمشارك ويصبح المشروع ملكًا مشتركًا.' },
         { title: 'حافظ على السلسلة', body: 'أنجز مهامك وشاهد السلسلة تنمو — ولا تكن من يكسرها.' },
       ],
     },
@@ -146,7 +146,7 @@ export const LANDING_COPY = {
       premiumLabel: 'بريميوم',
       premiumNumbers: `${PREMIUM_PROJECTS_AR} + ${PREMIUM_DESCRIPTIONS_AR}`,
       premiumItem: 'مشروع ذكاء اصطناعي + وصفًا للمهام شهريًا',
-      note: 'لا حاجة لبطاقة. حدّث خطتك من داخل التطبيق عندما تتجاوز حدود المجاني.',
+      note: 'لا حاجة لبطاقة. سجّل دخولك وحدّث خطتك من داخل التطبيق عندما تتجاوز حدود المجاني.',
     },
     finalCta: {
       headline: 'جاهز تبني زخمك؟',
