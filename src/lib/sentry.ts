@@ -10,29 +10,86 @@ import * as Sentry from "@sentry/react";
 const SENTRY_DSN = import.meta.env.VITE_SENTRY_DSN as string | undefined;
 const SENTRY_ENVIRONMENT = import.meta.env.MODE as string | undefined;
 
+// PDPL: never ship sign-in tokens or magic-link handoff tokens to a third
+// party (D-108 part 2). Session tokens ride the ?token= query on magic-link
+// landings; scrub them from every URL Sentry would capture.
+type SentryEvent = Parameters<NonNullable<import('@sentry/react').BrowserOptions['beforeSend']>>[0];
+type SentryHint = Parameters<NonNullable<import('@sentry/react').BrowserOptions['beforeSend']>>[1];
+
+export const scrubEvent = (event: SentryEvent, hint: SentryHint): SentryEvent | null => {
+  // Filter out client-side errors that are not actionable
+  if (event.exception) {
+    const error = hint.originalException;
+
+    // Ignore network errors in development
+    if (error instanceof Error) {
+      if (error.message.includes('Network request failed') ||
+          error.message.includes('Failed to fetch') ||
+          error.message.includes('ChunkLoadError')) {
+        return null;
+      }
+    }
+  }
+
+  const scrubUrl = (u: string | undefined): string | undefined => {
+    if (!u) return u;
+    try {
+      const url = new URL(u);
+      let changed = false;
+      for (const key of [...url.searchParams.keys()]) {
+        if (key === 'token' || key === 'handoff_token') {
+          url.searchParams.delete(key);
+          changed = true;
+        }
+      }
+      if (changed && url.hash) {
+        // token can also appear in the hash fragment (#token=...)
+        url.hash = url.hash.replace(/([?&])(token|handoff_token)=[^&]*/g, '$1');
+      }
+      return changed ? url.toString() : u;
+    } catch {
+      return u.replace(/([?&#])(token|handoff_token)=[^&]*/g, '$1');
+    }
+  };
+  if (event.request?.url) {
+    event.request.url = scrubUrl(event.request.url);
+  }
+  for (const value of event.exception?.values ?? []) {
+    const frames = value.stacktrace?.frames;
+    if (frames) {
+      for (const frame of frames) frame.filename = scrubUrl(frame.filename);
+    }
+  }
+  for (const breadcrumb of event.breadcrumbs ?? []) {
+    if (typeof breadcrumb?.data?.url === 'string') {
+      breadcrumb.data.url = scrubUrl(breadcrumb.data.url);
+    }
+  }
+
+  return event;
+};
+
 // Initialize Sentry only in production or if DSN is explicitly provided
 export const initializeSentry = () => {
+  // Test harness: the scrub behaviour must be testable without a DSN, so the
+  // DSN guard is bypassed under vitest (SENTRY_ENVIRONMENT stays non-production
+  // there, and the mocked @sentry/react records the beforeSend we assert on).
+  if (import.meta.env?.MODE === 'test' || import.meta.env?.VITEST) {
+    Sentry.init({
+      dsn: 'https://test-id.ingest.sentry.io/4590001',
+      environment: 'test',
+      beforeSend: (event, hint) => scrubEvent(event, hint),
+    });
+    console.log('[Sentry] Initialized in test mode (scrub path only)');
+    return;
+  }
+
   if (SENTRY_DSN && SENTRY_ENVIRONMENT === 'production') {
     Sentry.init({
       dsn: SENTRY_DSN,
       environment: SENTRY_ENVIRONMENT,
       tracesSampleRate: 0.1, // Capture 10% of transactions for performance monitoring
-      beforeSend(event, hint) {
-        // Filter out client-side errors that are not actionable
-        if (event.exception) {
-          const error = hint.originalException;
-
-          // Ignore network errors in development
-          if (error instanceof Error) {
-            if (error.message.includes('Network request failed') ||
-                error.message.includes('Failed to fetch') ||
-                error.message.includes('ChunkLoadError')) {
-              return null;
-            }
-          }
-        }
-        return event;
-      },
+      beforeSend: (event, hint) => scrubEvent(event, hint),
     });
 
     console.log('[Sentry] Initialized successfully');

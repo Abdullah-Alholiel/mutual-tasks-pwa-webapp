@@ -60,4 +60,32 @@ describe('legal content (D-056)', () => {
       }
     }
   });
+
+  // D-108 part 2: the privacy draft states only VERIFIED facts.
+  it.each(LANGS)('privacy (%s) says error reporting is switched off, not claimed as live', (lang) => {
+    const all = LEGAL_DOCS.privacy[lang].sections.map((s: { h: string; p: string }) => `${s.h}\n${s.p}`).join('\n');
+    // Old text claimed reports ARE sent; the new text must say reporting is off.
+    expect(all).not.toMatch(/error reports are sent to our error-tracking provider/);
+    if (lang === 'en') {
+      expect(all.toLowerCase()).toContain('currently switched off');
+    } else {
+      expect(all).toContain('معطّلة حاليًا');
+    }
+  });
+
+  it.each(LANGS)('privacy (%s) discloses the export path and backup retention', (lang) => {
+    const all = LEGAL_DOCS.privacy[lang].sections.map((s: { h: string; p: string }) => `${s.h}\n${s.p}`).join('\n');
+    if (lang === 'en') {
+      expect(all.toLowerCase()).toContain('profile screen');
+      expect(all.toLowerCase()).toContain('two weeks');
+    } else {
+      expect(all).toContain('شاشة الملف الشخصي');
+      expect(all).toContain('أسبوعين');
+    }
+  });
+
+  it.each(LANGS)('privacy (%s) no longer names the retired n8n processor', (lang) => {
+    const all = LEGAL_DOCS.privacy[lang].sections.map((s: { h: string; p: string }) => `${s.h}\n${s.p}`).join('\n');
+    expect(all).not.toContain('n8n');
+  });
 });
