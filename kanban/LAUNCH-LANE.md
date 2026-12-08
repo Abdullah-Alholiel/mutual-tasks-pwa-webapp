@@ -345,6 +345,16 @@ production outranks the lane.
       (D-081) already shipped. REMAINS: leave-project success-without-change
       (useProjects.ts:351-409 — removeParticipant lacks .select()/row check; D-100 item 1)
       + duplicate-guard re-disposition. D-20261203-10 stays owner-card-gated (D-20261203-08).
+      UPDATE 2026-12-08 run 55: **REMAINDER DONE** — PR #61 merged (squash e832f0f):
+      removeParticipant row-checked ({ count: 'exact' } + .is('removed_at', null), throws on
+      0 rows), removal-first order in useLeaveProject AND handleRemoveParticipant (statuses
+      deleted only after the leave succeeds), reviewer glm-5.3 MERGE-WITH-FIXES (F1
+      re-leave hole) fixed pre-merge (7124af4). Tests 334/334 (7 new), tsc 0, build 0,
+      CI green, staging deployed, full smoke 45/45. Duplicate-guard disposition = KEEP
+      (in-memory guard covers cross-user sends under scoped RLS; DB pre-read still dedups
+      self-addressed notifications) — recorded in the run report. KC-12 opened for the
+      004-self-leave-policy check. The brief's browser-proof leg (member leaves + gone
+      after reload) rides the next acceptance run.
 
 ## Growth lane (owner 2026-11-16; build AFTER L5 access rules, except G1 which may ride any run)
 

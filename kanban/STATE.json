@@ -4,9 +4,9 @@
   "board": "momentum-factory",
   "phase": "P1",
   "phase_name": "Cloudflare Pages migration + hardening",
-  "last_run": 54,
-  "last_run_at": "2026-12-08T17:31:00Z",
-  "last_run_report": "kanban/RUNS/20261208T1731Z-run54.md",
+  "last_run": 55,
+  "last_run_at": "2026-12-08T23:10:00Z",
+  "last_run_report": "kanban/RUNS/20261208T2235Z-run55.md",
   "consecutive_skip_count": 0,
   "open_blockers": [
     "PROMOTE 2026-12-07 (run 52 UPDATE): POST-HOLD BATCH DONE — #54 #55 #57 #58 all merged (5b7a0ce → 7d0fba3 → 67858d9 → 7a7335a), D-106(3) release checks now target Pages production, staging redeployed pinned-env, FULL SMOKE 45/45, RC RE-STAMPED on da76224 (2026-12-07T18:13Z; spaced acceptance 17:58/18:10 + final SMOKE_OK=1, both engines 8/8, cleanup ZERO, aiProof workers-ai PASS). Promote card D-20261203-07 is SAFE TO ANSWER for **da76224**. Promote staging->main = OWNER-ONLY (PR staging->main, never push main). Until promoted: production cannot create a due-today task, lacks export-user-data + premium-interest functions, production AI stays dormant, 004 v3 + 005 CANNOT be applied (D-057 order: promote first), and the retargeted release-verify + uptime-probe schedule stay unexercised (they fire only from main).",
@@ -28,14 +28,15 @@
     "green_streak": 1,
     "last_promote_outcome": "green"
   },
-  "notes": "run54 DONE (2026-12-08 ~18:05Z, ~45 min): D-108 part 2 SHIPPED (PR #60, squash 11ad25c) — legal facts to verified state (Sentry reporting marked switched-off, bundle-verified: zero DSN in prod+staging bundles; export path + 2-week backup retention disclosed; n8n dropped from processors), landing 'One link' claim replaced with the real add-by-handle/email flow (EN+AR, parity tests green), sentry beforeSend now scrubs token/handoff_token from URLs + query_string + hash fragments + webpack frames (extracted scrubEvent, test-mode init, 7 scrub proofs). Reviewer glm-5.3 MERGE-WITH-FIXES (3 IMPORTANT: query_string field, hash-only tokens, n8n log contradiction — all fixed pre-merge f1a5513; self-caught CI red: import.meta.env?. optional chain trips the env-inlining vector gate, fixed c46a7d3). Gates: tsc 0 / vitest 327/327 / build 0; CI gate+gitleaks+semgrep green; staging deployed pinned-env 930aaa96, full smoke 45/45; live bundle greps all clean. KC-10 dispositioned (heartbeat half confirmed, six beats on 12-08; release-verify waits for promote). FINDING: PR #59 already covered most of D-20261202-18 (convert-gating + toast); remainder = leave-project row check (D-100 item 1). RC da76224 now STALE (staging moved to 11ad25c) — owner answers promote for da76224 as-is or run 55 re-stamps on 11ad25c. Owner asks: promote go; D-102 deploy card; Qodo key; 004v3+005 after promote.",
-  "updated_at": "2026-12-08T18:05:00Z",
+  "notes": "run55 DONE (2026-12-08 ~23:10Z, ~35 min): leave-project truthfulness SHIPPED (PR #61, squash e832f0f) — the L12/D-20261202-18 remainder from run 54's re-audit. removeParticipant now row-checked ({ count: 'exact' } + .is('removed_at', null), throws on 0 matched rows instead of a silent success); useLeaveProject AND handleRemoveParticipant reordered removal-first (task-status cleanup only after the leave succeeds — no half-done leave). Reviewer glm-5.3 MERGE-WITH-FIXES: F1 IMPORTANT (re-leave of an already-removed member still matched 1 row) fixed pre-merge 7124af4 with the IS-NULL predicate + filter test; F2-F4 MINORs recorded (typed error class, member-path order test, member-path query invalidation pre-existing). Gates: tsc 0 / vitest 334/334 (7 new) / build 0; CI gate+gitleaks+semgrep green; staging deployed pinned-env, FULL SMOKE 45/45. Duplicate-guard re-disposition = KEEP (in-memory guard covers cross-user under scoped RLS; DB pre-read still dedups self-addressed). KC-12 opened: verify 004's project_participants policy allows a member's self-leave UPDATE before the prod apply. Probes: flash+5.3 both 200 (first attempt 401 = sourced repo .env by mistake). RC da76224 now doubly stale (staging = e832f0f); next run re-stamps via spaced acceptance. Owner asks unchanged: promote go, D-102 functions deploy card, Qodo key, 004v3+005 after promote.",
+  "updated_at": "2026-12-08T23:10:00Z",
   "last_run_commits": [
-    "7340adb docs(kanban): run 54 — started",
-    "f1a5513 PR #60 review fixes (query_string + hash-only scrub, n8n log)",
-    "c46a7d3 PR #60 CI fix (static import.meta.env access)",
-    "11ad25c PR #60 (D-108 part 2) squash-merge",
-    "(close-out commit: run 54 report + L12 tick + KC-10 + STATE)"
+    "8f2cec2 docs(kanban): run 55 — started",
+    "21e32b0 PR #61: leave-project row check + removal-first order",
+    "7124af4 PR #61 reviewer F1 fix (removed_at IS NULL predicate)",
+    "e832f0f PR #61 squash-merge",
+    "f6af863 docs(kanban): run 55 — PR #61 merged, pre-deploy report update",
+    "(close-out commit: run 55 report + KC-12 + L12 note + STATE + lock removal)"
   ],
   "failure_reason": "",
   "job_failed": false
