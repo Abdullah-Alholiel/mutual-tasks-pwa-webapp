@@ -345,21 +345,41 @@ export class ProjectsRepository {
 
   /**
    * Remove a participant from a project (Soft Delete)
+   *
+   * Row-count check (D-100 item 1 / D-20261202-18): under scoped policies a
+   * refused or already-removed participant answers success with 0 rows.
+   * Mirrors the delete() D-104 pattern ({ count: 'exact' } — .select() alone
+   * never populates count). Throws so callers can abort BEFORE deleting the
+   * member's task statuses, instead of reporting a leave that never happened.
    */
   async removeParticipant(projectId: number, userId: number): Promise<void> {
     const now = new Date().toISOString();
 
-    // Perform soft delete by setting removed_at
-    const { error } = await this.supabase
+    // Perform soft delete by setting removed_at.
+    // `.is('removed_at', null)` (reviewer F1, run 55): without it a second
+    // leave of an ALREADY-removed member still matches 1 row and reads as
+    // success — the predicate makes that a 0-row refusal, which the guard
+    // below reports honestly.
+    const { error, count } = await this.supabase
       .from('project_participants')
-      .update({
-        removed_at: now,
-        role: 'participant' // Reset role to participant to avoid zombie managers/owners if they rejoin
-      })
+      .update(
+        {
+          removed_at: now,
+          role: 'participant' // Reset role to participant to avoid zombie managers/owners if they rejoin
+        },
+        { count: 'exact' }
+      )
       .eq('project_id', toStringId(projectId))
-      .eq('user_id', toStringId(userId));
+      .eq('user_id', toStringId(userId))
+      .is('removed_at', null)
+      .select('id');
 
     if (error) throw error;
+    if ((count ?? 0) === 0) {
+      throw new Error(
+        'You are not an active member of this project, or you do not have permission to leave it.'
+      );
+    }
   }
 }
 

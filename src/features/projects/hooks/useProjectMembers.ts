@@ -356,19 +356,22 @@ export const useProjectMembers = ({
       const db = getDatabaseClient();
       const pId = typeof currentProject.id === 'string' ? parseInt(currentProject.id) : currentProject.id;
 
-      // 1. Get all tasks for this project
+      // 1. Remove the user from the project FIRST, with a row check (D-100
+      //    item 1): removeParticipant throws on 0 matched rows, so a refused
+      //    or already-gone member aborts here and their task statuses stay
+      //    untouched — no half-done removal.
+      await db.projects.removeParticipant(pId, userIdToRemove);
+
+      // 2. Get all tasks for this project (only after the removal succeeded)
       const projectTasks = await db.tasks.getAll({ projectId: pId });
       const projectTaskIds = projectTasks.map(task =>
         typeof task.id === 'string' ? parseInt(task.id) : task.id
       );
 
-      // 2. Delete all task statuses for this user in this project
+      // 3. Delete that member's task statuses in the project (post-removal cleanup)
       if (projectTaskIds.length > 0) {
         await db.taskStatus.deleteByProjectAndUser(projectTaskIds, userIdToRemove);
       }
-
-      // 3. Remove the user from the project (soft delete)
-      await db.projects.removeParticipant(pId, userIdToRemove);
 
       setProjectParticipants(prev =>
         prev.filter(pp => {

@@ -362,19 +362,22 @@ export const useLeaveProject = () => {
       const pId = typeof projectId === 'string' ? parseInt(projectId) : projectId;
       const userId = typeof user.id === 'string' ? parseInt(user.id) : user.id;
 
-      // 1. Get all tasks for this project
+      // 1. Remove the user from the project FIRST, with a row check (D-100
+      //    item 1): removeParticipant throws on 0 matched rows, so a refused
+      //    or already-gone member aborts here and the task-status cleanup
+      //    below never runs — no half-done leave.
+      await db.projects.removeParticipant(pId, userId);
+
+      // 2. Get all tasks for this project (only after the leave succeeded)
       const projectTasks = await db.tasks.getAll({ projectId: pId });
       const projectTaskIds = projectTasks.map(task =>
         typeof task.id === 'string' ? parseInt(task.id) : task.id
       );
 
-      // 2. Delete all task statuses for this user in this project
+      // 3. Delete this user's task statuses in the project (post-leave cleanup)
       if (projectTaskIds.length > 0) {
         await db.taskStatus.deleteByProjectAndUser(projectTaskIds, userId);
       }
-
-      // 3. Remove the user from the project (soft delete)
-      await db.projects.removeParticipant(pId, userId);
       return { projectId: pId, userId };
     },
     onSuccess: async (_, projectId) => {
