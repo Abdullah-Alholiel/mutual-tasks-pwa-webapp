@@ -323,8 +323,14 @@ production outranks the lane.
       (a639872) whose core loop cannot create a due-today task. No tick yet (same precedent
       as L0: staging done, tick gated on promote + owner's production check).
 
-- [ ] L11 · Launch-readiness report against C1–C6 (the hosting switch itself moved to L4b); retire
-       Netlify after the owner's separate yes.
+- [x] L11 · Launch-readiness report against C1–C6 (the hosting switch itself moved to L4b); retire
+      Netlify after the owner's separate yes.
+      DONE 2026-12-09 run 57: kanban/RUNS/20261209T2230Z-run57-launch-readiness.md — every
+      claim re-verified live this run (full smoke 45/45, ACCEPTANCE.json 901e490, backups +
+      offsite logs, CI runs, issue #56). Verdict: C1/C4/C5 GREEN, C2 GREEN-on-staging
+      (promote-gated for production), C3/C6 RED (pure owner/lawyer actions, zero factory
+      work left). Score moved from 1G/2Y/2R (2026-11-23) to 3G/1Y/2R. The report is the
+      owner's soft-launch input; it decides nothing.
 
 - [ ] L12 · ADDED run 48 (D-112, D-20261205-06): unbuilt worker-request backlog, oldest first,
       with size budget D-20261116-18. Build AFTER the merge hold lifts (D-20261203-07 or
