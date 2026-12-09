@@ -55,6 +55,12 @@ and strike the line by moving it to the resolved section below — never delete 
   retarget (release checks → https://social-momentum-8zq.pages.dev) in the first
   post-hold batch, before the promote PR. Post-promote the export/premium legs pass on
   Pages production, so the retargeted gate is green. · run 51
+  **UPDATE run 56 (2026-12-09 18:0x): RC RE-STAMPED ON 901e490** — spaced acceptance green
+  17:40Z + 18:03Z (23m apart; both engines 8/8 each, cleanup ZERO, aiProof workers-ai PASS,
+  SMOKE_OK=1), RELEASE-CANDIDATE.md regenerated on **901e490**. **The promote card
+  D-20261203-07 is SAFE TO ANSWER for 901e490.** Post-promote steps unchanged (run 52 line
+  below). Evidence: kanban/ACCEPTANCE.json (deployedCommit 901e490) · report
+  kanban/RUNS/20261209T1730Z-run56.md.
   **UPDATE run 52 (2026-12-07 18:1x): POST-HOLD BATCH DONE — RC RE-STAMPED ON da76224.
   Merged in order: #54 (5b7a0ce) → #55 (7d0fba3) → #57 (67858d9) → #58 D-106(3) retarget
   (7a7335a; release-verify + run-release-smoke default now Pages production; profile smoke

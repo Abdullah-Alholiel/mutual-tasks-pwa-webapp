@@ -5,7 +5,7 @@
   "phase": "P1",
   "phase_name": "Cloudflare Pages migration + hardening",
   "last_run": 56,
-  "last_run_at": "2026-12-09T17:30:49Z",
+  "last_run_at": "2026-12-09T18:15:00Z",
   "last_run_report": "kanban/RUNS/20261209T1730Z-run56.md",
   "consecutive_skip_count": 0,
   "open_blockers": [
@@ -28,15 +28,13 @@
     "green_streak": 1,
     "last_promote_outcome": "green"
   },
-  "notes": "run55 DONE (2026-12-08 ~23:10Z, ~35 min): leave-project truthfulness SHIPPED (PR #61, squash e832f0f) — the L12/D-20261202-18 remainder from run 54's re-audit. removeParticipant now row-checked ({ count: 'exact' } + .is('removed_at', null), throws on 0 matched rows instead of a silent success); useLeaveProject AND handleRemoveParticipant reordered removal-first (task-status cleanup only after the leave succeeds — no half-done leave). Reviewer glm-5.3 MERGE-WITH-FIXES: F1 IMPORTANT (re-leave of an already-removed member still matched 1 row) fixed pre-merge 7124af4 with the IS-NULL predicate + filter test; F2-F4 MINORs recorded (typed error class, member-path order test, member-path query invalidation pre-existing). Gates: tsc 0 / vitest 334/334 (7 new) / build 0; CI gate+gitleaks+semgrep green; staging deployed pinned-env, FULL SMOKE 45/45. Duplicate-guard re-disposition = KEEP (in-memory guard covers cross-user under scoped RLS; DB pre-read still dedups self-addressed). KC-12 opened: verify 004's project_participants policy allows a member's self-leave UPDATE before the prod apply. Probes: flash+5.3 both 200 (first attempt 401 = sourced repo .env by mistake). RC da76224 now doubly stale (staging = e832f0f); next run re-stamps via spaced acceptance. Owner asks unchanged: promote go, D-102 functions deploy card, Qodo key, 004v3+005 after promote.",
+  "notes": "run56 DONE (2026-12-09 ~18:15Z, ~45 min, board-only+RC re-cert): NO code lane item — every open lane item is owner- or promote-gated (L0 iPhone+promote, L7 Qodo key, L8 read link, L9/L10 promote-gated, L12 remainders closed: D-20261202-09 and -06 verified already shipped, G2 ticked with run-41 proof). RC RE-STAMPED on 901e490: spaced acceptance green 17:40Z + 18:03Z (engines 8/8 both each, cleanup ZERO, aiProof workers-ai PASS 173/174 tok, SMOKE_OK=1), RELEASE-CANDIDATE.md regenerated; promote card D-20261203-07 SAFE TO ANSWER for 901e490. Staging deploys ee08945 + 901e490 pinned-env, smoke 12/12 after each (deploy-script paint check = warm-up flake, re-runs clean — recorded as known pattern). Known-checks: KC-9 re-dispositioned open (promote-gated), KC-11 ok (live bundle greps 0 Sentry DSN prod+staging; scrubber over-strip risk accepted — no ?token= params in src), KC-12 ok (004 policy stack verified SAFE for run-55 self-leave: base UPDATE grants role/removed_at + 004x(g) self-leave policy + 004y(1) self-or-owner DELETE; no migration change needed), KC-13 opened (promote-time release-verify + probe + issue #56). Correction of the record: users-directory PII hole does NOT exist in current app code (useUserSearch has no component consumer; friends search never matches email) — digest item stays an owner-confirmation matter. Mirror comments stay PAUSED (11-10 incident). Probes: flash+5.3 both 200. Owner asks unchanged: PROMOTE GO (153 ahead), D-102 functions deploy card, GATE.md review, Qodo key, Oracle read link, iPhone diag readout, 004v3+005 after promote.",
   "updated_at": "2026-12-08T23:10:00Z",
   "last_run_commits": [
-    "8f2cec2 docs(kanban): run 55 — started",
-    "21e32b0 PR #61: leave-project row check + removal-first order",
-    "7124af4 PR #61 reviewer F1 fix (removed_at IS NULL predicate)",
-    "e832f0f PR #61 squash-merge",
-    "f6af863 docs(kanban): run 55 — PR #61 merged, pre-deploy report update",
-    "(close-out commit: run 55 report + KC-12 + L12 note + STATE + lock removal)"
+    "ee08945 docs(kanban): run 56 — started",
+    "901e490 chore(acceptance): run 56 acceptance green on ee08945 (first of the RC pair)",
+    "e6e02c2 chore(acceptance): run 56 RC re-stamped on 901e490 (spaced pair green, smoke OK)",
+    "(close-out commit: run 56 report + KNOWN-CHECKS dispositions + G2 tick + OWNER-QUEUE + STATE + lock removal)"
   ],
   "failure_reason": null,
   "job_failed": false

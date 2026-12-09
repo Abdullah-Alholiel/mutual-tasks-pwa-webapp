@@ -370,7 +370,11 @@ production outranks the lane.
       forced-rtl phone screenshots — NO tile, wordmark readable in both themes, old plate asset
       0 hits, layout intact (kanban/RUNS/20261125T2231Z-run30-evidence/g1-*.png). Installed-app
       icons unchanged per D-046. Owner review at the next promote.
-- [ ] G2 · Public landing page for signed-out visitors (no data queries, EN + AR).
+- [x] G2 · Public landing page for signed-out visitors (no data queries, EN + AR). DONE run 41
+      (2026-12-01, PR #50): / route for signed-out, EN+AR, all copy in one file (landingCopy.ts),
+      no data queries, sitemap.xml, real og image, Lighthouse mobile measured; reviewer fixes
+      landed (AR labels, landing.test.tsx, robots.txt Sitemap). Ticked run 56 (was shipped but
+      never ticked). · run 41 evidence in kanban/RUNS/20261201T2231Z-run41*.md
 - [x] G3 · Plans and paywall without payment code: limits from one config, usage meter, upgrade
       screen that records interest. Numbers come from the owner's pricing card; never invent them.
       DONE run 35 (2026-11-28): PR #45 (squash f70d89b) — planLimits.ts single config

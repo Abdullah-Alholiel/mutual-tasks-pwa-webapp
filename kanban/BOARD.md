@@ -220,6 +220,18 @@ AI limits owner-only · Level A until P3 conditions met.
   RC-backing pair spaced 10m06s. OWNER-QUEUE 004 line updated to v3 rollout (promote → dump →
   quiet window → 004 v3 → header probe → 24h watch). Report: kanban/RUNS/20261130T1733Z-run39.md
 
+- Run 56 (2026-12-09): **RC RE-STAMPED on 901e490 + all 3 due known-checks dispositioned**.
+  No code lane item (prestate: only promote-gated or owner-gated work left; lane L0/L7/L8
+  all blocked on owner actions). Housekeeping run: spaced acceptance green (17:40Z on the
+  ee08945-head deploy + 18:03Z on the 901e490 deploy, engines 8/8 both, cleanup ZERO,
+  aiProof workers-ai PASS, SMOKE_OK=1) -> RELEASE-CANDIDATE.md regenerated on 901e490.
+  The promote card D-20261203-07 is SAFE TO ANSWER for **901e490**. KC-9 re-disposition
+  (promote still pending), KC-11 ok (live bundle greps 0 Sentry DSN prod+staging; scrubber
+  risk accepted), KC-12 ok (004 policy stack verified safe for self-leave),
+  KC-13 opened (promote-time release-verify + probe checks). Staging deploys: ee08945 +
+  901e490 pinned-env, smoke 12/12 after each (first-paint FAIL = warm-up flake, re-runs
+  clean). Report: kanban/RUNS/20261209T1730Z-run56.md
+
 ## Factory candidates (small, pre-scored; next runs pick from LAUNCH-LANE first)
 
 - run 12 reviewer MINORs (none user-blocking): LegalPage unmount resets html lang/dir
