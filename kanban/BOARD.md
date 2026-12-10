@@ -234,8 +234,9 @@ AI limits owner-only · Level A until P3 conditions met.
 
 ## Factory candidates (small, pre-scored; next runs pick from LAUNCH-LANE first)
 
-- run 12 reviewer MINORs (none user-blocking): LegalPage unmount resets html lang/dir
-  unconditionally; auth legal links do full page reloads (SPA-nav nit);
-  checkIntegrity export lacks its own token guard (sole caller is gated today).
+- run 12 reviewer MINORs → **CLOSED run 58**: PR #62 merged (squash 2481e2d) — all three fixed
+  (useDocumentLocale baseline restore; SPA LegalLink with lang-only forwarding;
+  checkIntegrity self-gate) + a NEW same-class Premium/Profile dir-clobber fixed; tier-B
+  claude-opus-5-5 review, 3 IMPORTANT + 5 MINOR all fixed pre-merge; smoke 45/45.
 - run 38/39 reviewer MINORs (post-merge hardening backlog, NOT blockers): users directory
   PII exposure; notification spoofing (deleg_04f37d51 verdict, recorded run 39).

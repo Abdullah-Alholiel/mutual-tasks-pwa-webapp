@@ -5,7 +5,7 @@
   "phase": "P1",
   "phase_name": "Cloudflare Pages migration + hardening",
   "last_run": 58,
-  "last_run_at": "2026-12-10T17:30:47Z",
+  "last_run_at": "2026-12-10T18:20:00Z",
   "last_run_report": "kanban/RUNS/20261210T1730Z-run58.md",
   "consecutive_skip_count": 0,
   "open_blockers": [
@@ -28,11 +28,10 @@
     "green_streak": 1,
     "last_promote_outcome": "green"
   },
-  "notes": "run57 DONE (2026-12-09 ~23:0xZ, ~35 min): L11 BUILT + TICKED \u2014 launch-readiness report vs C1\u2013C6 (kanban/RUNS/20261209T2230Z-run57-launch-readiness.md), every claim re-verified live (full smoke 45/45; ACCEPTANCE.json deployedCommit=901e490; 14 local dumps newest today; offsite.log ok=true nightly through 12-09; pr-gate/security/semgrep PASS 22:31Z; release-verify last PASS on main 11-22; issue #56 open; uptime-probe.yml correctly 404 on main). Verdict: C1/C4/C5 GREEN, C2 green-on-staging (promote-gated), C3/C6 RED (pure owner/lawyer actions \u2014 zero factory work left in the lane). Score 1G/2Y/2R (11-23) -> 3G/1Y/2R. Run 56 claims re-verified (RC on 901e490 valid; staging moved +1 docs commit only). KC-9 re-dispositioned open, re-due to the promote date. STATE DEBT line corrected: semgrep ENFORCING since run 48 (2026-12-05) \u2014 old 'advisory until 12-11' was stale. No code lane item: every other open lane item is owner- or promote-gated. Reviewer delegation set glm-5.3 (probes flash+5.3 both 200); no PR this run (docs deliverable, direct kanban commit). Mirror comments stay PAUSED (11-10 incident). Owner asks unchanged: PROMOTE GO for 901e490 (161 ahead), 004v3+005, Oracle read link, lawyer URLs, Qodo key, GATE.md review (ASK-1), D-102 functions deploy, iPhone diag post-promote.",
+  "notes": "Run 58 (2026-12-10): PR #62 merged (squash 2481e2d) \u2014 run-12 reviewer MINORs + tier-B review fixes: useDocumentLocale one-owner of document lang/dir/title (Legal/Premium/Profile/Landing restore the app baseline, no more en/ltr clobber), Auth legal links SPA LegalLink forwarding only ?lang= (no token leak into /terms URLs), checkIntegrity self-gates signed-out. Reviewer claude-opus-5-5 (first successful tier-2 rung; 3 IMPORTANT + 5 MINOR, all fixed pre-merge). tsc 0, vitest 36 files passed, build 0, CI green, staging deployed 2481e2d pinned-env, FULL SMOKE 45/45. RC NOTE: staging moved past the 901e490 RC \u2014 next run re-stamps RELEASE-CANDIDATE.md on 2481e2d (spaced acceptance) before the promote card D-20261203-07 is answered. Promote still OWNER-ONLY.",
   "updated_at": "2026-12-09T23:05:00Z",
   "last_run_commits": [
-    "c0da6f6 docs(kanban): run 57 \u2014 started",
-    "(close-out commit: run 57 report + L11 launch-readiness report + LANE tick + KC-9 disposition + STATE + lock removal)"
+    "2481e2d"
   ],
   "failure_reason": null,
   "job_failed": false
