@@ -61,6 +61,14 @@ and strike the line by moving it to the resolved section below — never delete 
   D-20261203-07 is SAFE TO ANSWER for 901e490.** Post-promote steps unchanged (run 52 line
   below). Evidence: kanban/ACCEPTANCE.json (deployedCommit 901e490) · report
   kanban/RUNS/20261209T1730Z-run56.md.
+  **UPDATE run 59 (2026-12-10 22:52Z): RC RE-STAMPED — NOW FRESH FOR 2481e2d.** Staging
+  redeployed pinned-env (2481e2d content), full smoke 12/12; spaced acceptance green
+  22:34:58Z + 22:49:52Z (14m57s apart; both engines 8/8 each, cleanup ZERO, aiProof
+  workers-ai PASS 169/171 tok) + final 22:52:06Z run with fresh SMOKE_OK=1 →
+  RELEASE-CANDIDATE.md regenerated on **2481e2d** (certified HEAD 6694376 = kanban-only
+  commits on top; zero app-code difference). **The promote card D-20261203-07 is SAFE TO
+  ANSWER for 2481e2d.** Note for the fixer: run-acceptance.sh's SMOKE_OK flag is never
+  exported by the deploy script (runner gap, worked around by hand this run).
   **UPDATE run 52 (2026-12-07 18:1x): POST-HOLD BATCH DONE — RC RE-STAMPED ON da76224.
   Merged in order: #54 (5b7a0ce) → #55 (7d0fba3) → #57 (67858d9) → #58 D-106(3) retarget
   (7a7335a; release-verify + run-release-smoke default now Pages production; profile smoke

@@ -219,6 +219,11 @@ production outranks the lane.
       Pages secrets (CF_ACCOUNT_ID + CF_AI_TOKEN, staging + production). After the secrets land
       + one staging redeploy, ONE green acceptance run + one 10 min later = RC auto-writes and
       L4d ticks. The three binding paths in OWNER-QUEUE become optional.
+      UPDATE 2026-12-10 run 59: RC RE-STAMPED on 2481e2d content (certified HEAD 6694376) —
+      staged acceptance 22:34Z + 22:49Z green (engines 8/8 ×2, cleanup ZERO, aiProof workers-ai
+      PASS) + fresh full smoke 12/12 + SMOKE_OK=1 final run → RELEASE-CANDIDATE.md regenerated
+      22:52Z. Promote card D-20261203-07 answerable for 2481e2d; tick stays gated on the
+      owner-approved promote (same precedent as L0/L10).
 - [x] L5 · Access rules (plan item A7, owner approved the design direction, Life OS D-20261112-01):
       scoped policies on the custom-session model, rehearsed on a disposable copy, rollback script.
       Applying on production is owner-only after Claude reviews the SQL — and ONLY AFTER the

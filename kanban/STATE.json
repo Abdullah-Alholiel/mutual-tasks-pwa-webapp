@@ -28,10 +28,10 @@
     "green_streak": 1,
     "last_promote_outcome": "green"
   },
-  "notes": "Run 58 (2026-12-10): PR #62 merged (squash 2481e2d) \u2014 run-12 reviewer MINORs + tier-B review fixes: useDocumentLocale one-owner of document lang/dir/title (Legal/Premium/Profile/Landing restore the app baseline, no more en/ltr clobber), Auth legal links SPA LegalLink forwarding only ?lang= (no token leak into /terms URLs), checkIntegrity self-gates signed-out. Reviewer claude-opus-5-5 (first successful tier-2 rung; 3 IMPORTANT + 5 MINOR, all fixed pre-merge). tsc 0, vitest 36 files passed, build 0, CI green, staging deployed 2481e2d pinned-env, FULL SMOKE 45/45. RC NOTE: staging moved past the 901e490 RC \u2014 next run re-stamps RELEASE-CANDIDATE.md on 2481e2d (spaced acceptance) before the promote card D-20261203-07 is answered. Promote still OWNER-ONLY.",
-  "updated_at": "2026-12-09T23:05:00Z",
+  "notes": "Run 59 (2026-12-10): RC RE-STAMPED on 2481e2d content (certified HEAD 6694376) — staging redeployed pinned-env (full smoke 12/12), spaced acceptance green 22:34:58Z + 22:49:52Z (14m57s apart; engines 8/8 both, cleanup ZERO, aiProof workers-ai PASS 169/171 tok), fresh full smoke 12/12 + SMOKE_OK=1 final run 22:52:06Z -> RELEASE-CANDIDATE.md regenerated. Promote card D-20261203-07 SAFE TO ANSWER for 2481e2d (still OWNER-ONLY; staging now 177 ahead). FINDING: run-acceptance.sh gates RC on SMOKE_OK but deploy-pages-preview.sh never exports it (runner gap, hand-worked around) — fix = next code lane, Tier C (scripts/**, scoped reviewer). No code PR this run (only promote-gated/owner-gated work left). KC-13 re-dispositioned, KC-14 (run 58 spot-check) due 2026-12-11.",
+  "updated_at": "2026-12-10T23:06:00Z",
   "last_run_commits": [
-    "2481e2d"
+    "280e850"
   ],
   "failure_reason": null,
   "job_failed": false
