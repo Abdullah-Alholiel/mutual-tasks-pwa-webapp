@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card } from '@/components/ui/card';
 import { Sparkles, Mail, ArrowRight, AtSign, CheckCircle2, Copy, Check } from 'lucide-react';
 import { toast } from '@/components/ui/sonner';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { validateHandleFormat } from '@/lib/userUtils';
 import { requestLogin, requestSignup, verifyMagicLink } from '@/lib/auth/auth';
 import { setSessionToken } from '@/lib/auth/sessionStorage';
@@ -722,7 +722,20 @@ const Auth = () => {
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.4 }}
               >
-                By continuing, you agree to our <a href="/terms" className="underline underline-offset-2 hover:text-foreground transition-colors">Terms of Service</a> and <a href="/privacy" className="underline underline-offset-2 hover:text-foreground transition-colors">Privacy Policy</a>
+                By continuing, you agree to our{" "}
+                <Link
+                  to={`/terms${window.location.search}`}
+                  className="underline underline-offset-2 hover:text-foreground transition-colors"
+                >
+                  Terms of Service
+                </Link>{" "}
+                and{" "}
+                <Link
+                  to={`/privacy${window.location.search}`}
+                  className="underline underline-offset-2 hover:text-foreground transition-colors"
+                >
+                  Privacy Policy
+                </Link>
               </motion.p>
             </motion.div>
           </div>

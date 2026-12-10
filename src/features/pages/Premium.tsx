@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Sparkles, Check, Mail, Loader2 } from 'lucide-react';
 import { useAuth } from '@/features/auth/useAuth';
 import { getSharedSupabaseClient } from '@/lib/supabaseClient';
@@ -88,14 +88,33 @@ export default function Premium() {
   const { user } = useAuth();
   const [state, setState] = useState<PremiumState>({ s: 'loading' });
   const [isAr, setIsAr] = useState(false);
+  // Run-12 reviewer MINOR + this run's find: the cleanup hardcoded dir='ltr'
+  // (clobbering ar/rtl set elsewhere) and documentElement.lang was never set
+  // or restored. Snapshot the pre-mount state and restore it on unmount.
+  const preMount = useRef<{ lang: string; dir: string; title: string } | null>(null);
+  if (preMount.current === null && typeof document !== 'undefined') {
+    preMount.current = {
+      lang: document.documentElement.lang,
+      dir: document.documentElement.dir,
+      title: document.title,
+    };
+  }
 
   useEffect(() => {
     setIsAr((navigator.language || '').toLowerCase().startsWith('ar'));
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = isAr ? 'ar' : 'en';
     document.documentElement.dir = isAr ? 'rtl' : 'ltr';
     return () => {
-      document.documentElement.dir = 'ltr';
+      const s = preMount.current;
+      if (s) {
+        document.documentElement.lang = s.lang;
+        document.documentElement.dir = s.dir;
+        document.title = s.title;
+      }
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAr]);
 
   useEffect(() => {

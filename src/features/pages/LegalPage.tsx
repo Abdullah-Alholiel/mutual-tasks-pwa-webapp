@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { LEGAL_DOCS, SUPPORT_EMAIL, type Lang } from "./legalContent";
@@ -22,15 +22,34 @@ export default function LegalPage({ kind }: { kind: "privacy" | "terms" }) {
   const isMobile = useIsMobile();
   const t = LEGAL_DOCS[kind][lang];
   const isAr = lang === "ar";
+  // Run-12 reviewer MINOR: the unmount cleanup used to hardcode en/ltr,
+  // clobbering a page that had legitimately set ar/rtl (e.g. the landing or
+  // Premium screen rendered in Arabic). Snapshot the pre-mount state once and
+  // restore exactly that instead.
+  const preMount = useRef<{
+    lang: string;
+    dir: string;
+    title: string;
+  } | null>(null);
+  if (preMount.current === null && typeof document !== "undefined") {
+    preMount.current = {
+      lang: document.documentElement.lang,
+      dir: document.documentElement.dir,
+      title: document.title,
+    };
+  }
 
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = isAr ? "rtl" : "ltr";
     document.title = "Momentum — " + t.title;
     return () => {
-      document.documentElement.lang = "en";
-      document.documentElement.dir = "ltr";
-      document.title = "Momentum - Collaborative Task & Habit Tracker";
+      const s = preMount.current;
+      if (s) {
+        document.documentElement.lang = s.lang;
+        document.documentElement.dir = s.dir;
+        document.title = s.title;
+      }
     };
   }, [lang, isAr, t.title]);
 
