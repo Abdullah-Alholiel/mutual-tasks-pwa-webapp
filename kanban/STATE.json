@@ -4,9 +4,9 @@
   "board": "momentum-factory",
   "phase": "P1",
   "phase_name": "Cloudflare Pages migration + hardening",
-  "last_run": 58,
-  "last_run_at": "2026-12-10T18:20:00Z",
-  "last_run_report": "kanban/RUNS/20261210T1730Z-run58.md",
+  "last_run": 59,
+  "last_run_at": "2026-12-10T22:31:00Z",
+  "last_run_report": "kanban/RUNS/20261210T2231Z-run59.md",
   "consecutive_skip_count": 0,
   "open_blockers": [
     "PROMOTE 2026-12-07 (run 52 UPDATE): POST-HOLD BATCH DONE \u2014 #54 #55 #57 #58 all merged (5b7a0ce \u2192 7d0fba3 \u2192 67858d9 \u2192 7a7335a), D-106(3) release checks now target Pages production, staging redeployed pinned-env, FULL SMOKE 45/45, RC RE-STAMPED on da76224 (2026-12-07T18:13Z; spaced acceptance 17:58/18:10 + final SMOKE_OK=1, both engines 8/8, cleanup ZERO, aiProof workers-ai PASS). Promote card D-20261203-07 is SAFE TO ANSWER for **da76224**. Promote staging->main = OWNER-ONLY (PR staging->main, never push main). Until promoted: production cannot create a due-today task, lacks export-user-data + premium-interest functions, production AI stays dormant, 004 v3 + 005 CANNOT be applied (D-057 order: promote first), and the retargeted release-verify + uptime-probe schedule stay unexercised (they fire only from main).",
