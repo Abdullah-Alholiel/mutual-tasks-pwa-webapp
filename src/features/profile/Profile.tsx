@@ -13,6 +13,7 @@ import { useAuth } from '@/features/auth/useAuth';
 import { useCurrentUser, useCurrentUserStats } from '../auth/useCurrentUser';
 import { useUserProjectsWithStats } from '@/features/projects/hooks/useProjects';
 import { useMemo, useEffect, useState } from 'react';
+import { useDocumentLocale } from '@/hooks/useDocumentLocale';
 import { useQueryClient } from '@tanstack/react-query';
 import { calculateLevel } from '@/lib/users/userStatsUtils';
 import { getIconByName } from '@/lib/projects/projectIcons';
@@ -42,16 +43,14 @@ const Profile = ({ isInternalSlide: _isInternalSlide, isActive: _isActive = true
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
-  // Your-data card (D-082 PDPL export) — EN/AR like Premium.tsx, dir while mounted
+  // Your-data card (D-082 PDPL export) — EN/AR like Premium.tsx, dir while
+  // mounted. Run 58 (PR #62 reviewer finding 2): the cleanup used to
+  // hardcode dir='ltr'; it now goes through the one locale owner.
   const [isAr, setIsAr] = useState(false);
+  useDocumentLocale(isAr);
   useEffect(() => {
     setIsAr((navigator.language || '').toLowerCase().startsWith('ar'));
-    document.documentElement.dir = isAr ? 'rtl' : 'ltr';
-    return () => {
-      document.documentElement.dir = 'ltr';
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAr]);
+  }, []);
 
   const [exportState, setExportState] = useState<ExportUiState>({ s: 'idle' });
 

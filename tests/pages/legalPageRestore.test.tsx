@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import LegalPage from '@/features/pages/LegalPage';
 
-// Run 58: LegalPage must restore the PRE-MOUNT document state on unmount
-// (run-12 reviewer MINOR — the old cleanup hardcoded en/ltr and clobbered
-// ar/rtl pages). These tests pin the behavior, not the old constants.
+// Run 58 (PR #62): LegalPage owns the document locale through
+// useDocumentLocale — while mounted it sets lang/dir/title, on unmount it
+// restores the APP BASELINE (captured at module load), never a stale sibling
+// value and never a hardcoded en/ltr that clobbers a legitimate AR state.
 
 // jsdom has no matchMedia; LegalPage uses useIsMobile.
 vi.stubGlobal(
@@ -22,6 +23,8 @@ vi.stubGlobal(
   }))
 );
 
+const DEFAULT_TITLE = 'Momentum - Collaborative Task & Habit Tracker';
+
 const mountAt = (ui: React.ReactNode, initialPath = '/privacy') =>
   render(
     <MemoryRouter initialEntries={[initialPath]}>
@@ -33,44 +36,47 @@ const mountAt = (ui: React.ReactNode, initialPath = '/privacy') =>
     </MemoryRouter>
   );
 
-describe('LegalPage document-state restore (run-12 MINOR fix)', () => {
+describe('LegalPage document locale (run-12 MINOR fix, baseline contract)', () => {
   beforeEach(() => {
-    document.documentElement.lang = 'ar';
-    document.documentElement.dir = 'rtl';
-    document.title = 'Momentum — Home';
+    // The baseline is captured at hook-module load; put the document in the
+    // app default state BEFORE importing/rendering so the baseline is en/ltr.
+    document.documentElement.lang = 'en';
+    document.documentElement.dir = 'ltr';
+    document.title = DEFAULT_TITLE;
   });
 
   afterEach(() => {
     cleanup();
     document.documentElement.lang = 'en';
     document.documentElement.dir = 'ltr';
-    document.title = 'Momentum - Collaborative Task & Habit Tracker';
+    document.title = DEFAULT_TITLE;
   });
 
-  it('restores the pre-mount lang/dir/title after unmount (even when page rendered AR)', () => {
-    // Simulate the page opened with ?lang=ar: the component reads
-    // window.location.search directly (linkable ?lang= contract), jsdom
-    // starts with an empty search so we push the param on.
+  it('sets ar/rtl + page title while mounted with ?lang=ar, restores baseline on unmount', () => {
     window.history.replaceState(null, '', '/privacy?lang=ar');
-    // The document held a pre-mount AR state from elsewhere — the old code
-    // reset to en/ltr; the fix restores the pre-mount state instead.
     mountAt(<LegalPage kind="privacy" />);
-    expect(document.documentElement.dir).toBe('rtl'); // while mounted
-    cleanup();
-    expect(document.documentElement.lang).toBe('ar');
     expect(document.documentElement.dir).toBe('rtl');
-    expect(document.title).toBe('Momentum — Home');
-    window.history.replaceState(null, '', '/privacy');
-  });
-
-  it('restores pre-mount LTR state after an EN render', () => {
-    document.documentElement.lang = 'en';
-    document.documentElement.dir = 'ltr';
-    document.title = 'Before';
-    mountAt(<LegalPage kind="terms" />, '/terms');
+    expect(document.documentElement.lang).toBe('ar');
+    expect(document.title).toContain('Momentum —');
     cleanup();
     expect(document.documentElement.lang).toBe('en');
     expect(document.documentElement.dir).toBe('ltr');
-    expect(document.title).toBe('Before');
+    expect(document.title).toBe(DEFAULT_TITLE);
+    window.history.replaceState(null, '', '/privacy');
+  });
+
+  it('unmount restores baseline even when a sibling had left ar on the document', () => {
+    // Simulate finding 1's end state: the document holds ar/rtl from an
+    // outgoing page at the moment LegalPage mounts. Unmount must go back to
+    // the baseline (en/ltr), NOT preserve the stale ar.
+    document.documentElement.lang = 'ar';
+    document.documentElement.dir = 'rtl';
+    window.history.replaceState(null, '', '/terms');
+    mountAt(<LegalPage kind="terms" />);
+    cleanup();
+    expect(document.documentElement.lang).toBe('en');
+    expect(document.documentElement.dir).toBe('ltr');
+    expect(document.title).toBe(DEFAULT_TITLE);
+    window.history.replaceState(null, '', '/privacy');
   });
 });

@@ -65,6 +65,25 @@ const FloatingBlobs = () => (
   </div>
 );
 
+/**
+ * Legal links from the auth screen (run-12 MINOR + run-58 review finding 4):
+ * SPA navigation (no full page reload) and ONLY the lang param is forwarded —
+ * magic-link/handoff tokens in the query string must never leak into /terms or
+ * /privacy URLs and browser history.
+ */
+const LegalLink = ({ to, label }: { to: string; label: string }) => {
+  const langParam = new URLSearchParams(window.location.search).get('lang');
+  const suffix = langParam === 'ar' || langParam === 'en' ? `?lang=${langParam}` : '';
+  return (
+    <Link
+      to={`${to}${suffix}`}
+      className="underline underline-offset-2 hover:text-foreground transition-colors"
+    >
+      {label}
+    </Link>
+  );
+};
+
 const AuthHeader = () => (
   <motion.div
     className="mom-reveal text-center mb-6 relative z-10"
@@ -723,19 +742,9 @@ const Auth = () => {
                 transition={{ delay: 0.4 }}
               >
                 By continuing, you agree to our{" "}
-                <Link
-                  to={`/terms${window.location.search}`}
-                  className="underline underline-offset-2 hover:text-foreground transition-colors"
-                >
-                  Terms of Service
-                </Link>{" "}
+                <LegalLink to="/terms" label="Terms of Service" />{" "}
                 and{" "}
-                <Link
-                  to={`/privacy${window.location.search}`}
-                  className="underline underline-offset-2 hover:text-foreground transition-colors"
-                >
-                  Privacy Policy
-                </Link>
+                <LegalLink to="/privacy" label="Privacy Policy" />
               </motion.p>
             </motion.div>
           </div>
