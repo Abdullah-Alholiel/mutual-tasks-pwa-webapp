@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Sparkles, Check, Mail, Loader2 } from 'lucide-react';
 import { useAuth } from '@/features/auth/useAuth';
 import { getSharedSupabaseClient } from '@/lib/supabaseClient';
+import { useDocumentLocale } from '@/hooks/useDocumentLocale';
 import { getSessionToken } from '@/lib/auth/sessionStorage';
 import { PLAN_LIMITS } from '@/lib/planLimits';
 
@@ -87,16 +88,14 @@ const STR = {
 export default function Premium() {
   const { user } = useAuth();
   const [state, setState] = useState<PremiumState>({ s: 'loading' });
-  const [isAr, setIsAr] = useState(false);
-
-  useEffect(() => {
-    setIsAr((navigator.language || '').toLowerCase().startsWith('ar'));
-    document.documentElement.dir = isAr ? 'rtl' : 'ltr';
-    return () => {
-      document.documentElement.dir = 'ltr';
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAr]);
+  const [isAr] = useState(
+    () => (navigator.language || '').toLowerCase().startsWith('ar')
+  );
+  // Run 58: one owner of the document locale (PR #62 reviewer findings 1+2+6).
+  // useDocumentLocale syncs lang+dir while mounted and restores the app
+  // baseline on unmount; the lazy useState initializer removes the old
+  // en-then-flip first commit (reviewer MINOR 6).
+  useDocumentLocale(isAr);
 
   useEffect(() => {
     const check = async () => {

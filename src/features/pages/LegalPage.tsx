@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { LEGAL_DOCS, SUPPORT_EMAIL, type Lang } from "./legalContent";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useDocumentLocale } from "@/hooks/useDocumentLocale";
 
 /**
  * Legal pages (/privacy, /terms) — DRAFT, not lawyer-reviewed (D-025, run 12).
@@ -22,17 +23,12 @@ export default function LegalPage({ kind }: { kind: "privacy" | "terms" }) {
   const isMobile = useIsMobile();
   const t = LEGAL_DOCS[kind][lang];
   const isAr = lang === "ar";
-
-  useEffect(() => {
-    document.documentElement.lang = lang;
-    document.documentElement.dir = isAr ? "rtl" : "ltr";
-    document.title = "Momentum — " + t.title;
-    return () => {
-      document.documentElement.lang = "en";
-      document.documentElement.dir = "ltr";
-      document.title = "Momentum - Collaborative Task & Habit Tracker";
-    };
-  }, [lang, isAr, t.title]);
+  // Run 58: one owner of the document locale (PR #62 reviewer findings 1+2).
+  // The old per-page cleanup hardcoded en/ltr and clobbered AR set elsewhere;
+  // restoring a "pre-mount" snapshot instead could capture a sibling page's
+  // cleanup timing. useDocumentLocale snapshots the app baseline (module load)
+  // once and restores exactly that on unmount.
+  useDocumentLocale(isAr, "Momentum — " + t.title);
 
   return (
     <div className="min-h-dvh bg-background text-foreground">

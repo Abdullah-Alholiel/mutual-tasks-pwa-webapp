@@ -24,6 +24,7 @@ import { LANDING_COPY, type LandingLang } from './landingCopy';
 import { useAuth } from '@/features/auth/useAuth';
 import { getSessionToken } from '@/lib/auth/sessionStorage';
 import { PageLoader } from '@/components/ui/loader';
+import { getAppLocaleBaseline } from '@/hooks/useDocumentLocale';
 
 interface LandingProps {
   /** What a signed-in user sees instead (App passes the home shell). */
@@ -68,15 +69,19 @@ export default function Landing({ children }: LandingProps) {
 
   useEffect(() => {
     if (isAuthenticated) return; // signed-in / keeps the app's own title/dir
+    // Run 58 (PR #62 reviewer finding 2): Landing used to hardcode en/ltr on
+    // unmount — the same clobber class the other pages had. It now restores
+    // the app baseline (single source in useDocumentLocale) instead.
     document.documentElement.lang = lang;
     document.documentElement.dir = isAr ? 'rtl' : 'ltr';
     document.documentElement.classList.toggle('lang-ar', isAr);
     document.title = t.meta.title;
     return () => {
-      document.documentElement.lang = 'en';
-      document.documentElement.dir = 'ltr';
+      const b = getAppLocaleBaseline();
+      document.documentElement.lang = b.lang;
+      document.documentElement.dir = b.dir;
       document.documentElement.classList.remove('lang-ar');
-      document.title = 'Momentum - Collaborative Task & Habit Tracker';
+      document.title = b.title;
     };
   }, [lang, isAr, t.meta.title, isAuthenticated]);
 

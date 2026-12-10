@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card } from '@/components/ui/card';
 import { Sparkles, Mail, ArrowRight, AtSign, CheckCircle2, Copy, Check } from 'lucide-react';
 import { toast } from '@/components/ui/sonner';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { validateHandleFormat } from '@/lib/userUtils';
 import { requestLogin, requestSignup, verifyMagicLink } from '@/lib/auth/auth';
 import { setSessionToken } from '@/lib/auth/sessionStorage';
@@ -64,6 +64,25 @@ const FloatingBlobs = () => (
     />
   </div>
 );
+
+/**
+ * Legal links from the auth screen (run-12 MINOR + run-58 review finding 4):
+ * SPA navigation (no full page reload) and ONLY the lang param is forwarded —
+ * magic-link/handoff tokens in the query string must never leak into /terms or
+ * /privacy URLs and browser history.
+ */
+const LegalLink = ({ to, label }: { to: string; label: string }) => {
+  const langParam = new URLSearchParams(window.location.search).get('lang');
+  const suffix = langParam === 'ar' || langParam === 'en' ? `?lang=${langParam}` : '';
+  return (
+    <Link
+      to={`${to}${suffix}`}
+      className="underline underline-offset-2 hover:text-foreground transition-colors"
+    >
+      {label}
+    </Link>
+  );
+};
 
 const AuthHeader = () => (
   <motion.div
@@ -722,7 +741,10 @@ const Auth = () => {
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.4 }}
               >
-                By continuing, you agree to our <a href="/terms" className="underline underline-offset-2 hover:text-foreground transition-colors">Terms of Service</a> and <a href="/privacy" className="underline underline-offset-2 hover:text-foreground transition-colors">Privacy Policy</a>
+                By continuing, you agree to our{" "}
+                <LegalLink to="/terms" label="Terms of Service" />{" "}
+                and{" "}
+                <LegalLink to="/privacy" label="Privacy Policy" />
               </motion.p>
             </motion.div>
           </div>
