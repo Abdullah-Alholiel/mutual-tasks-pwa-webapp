@@ -1,35 +1,5 @@
 [
   {
-    "time": "2026-11-24T23:12:19.867Z",
-    "commit": "519e128",
-    "pass": false,
-    "url": "https://staging.social-momentum-8zq.pages.dev",
-    "engines": {
-      "chromium": true,
-      "webkit": true
-    }
-  },
-  {
-    "time": "2026-11-24T23:13:30.236Z",
-    "commit": "5414526",
-    "pass": true,
-    "url": "https://staging.social-momentum-8zq.pages.dev",
-    "engines": {
-      "chromium": true,
-      "webkit": true
-    }
-  },
-  {
-    "time": "2026-11-24T23:14:40.733Z",
-    "commit": "5414526",
-    "pass": true,
-    "url": "https://staging.social-momentum-8zq.pages.dev",
-    "engines": {
-      "chromium": true,
-      "webkit": true
-    }
-  },
-  {
     "time": "2026-11-25T18:01:12.585Z",
     "commit": "982bb63",
     "pass": false,
@@ -292,6 +262,36 @@
   {
     "time": "2026-12-09T18:03:36.353Z",
     "commit": "901e490",
+    "pass": true,
+    "url": "https://staging.social-momentum-8zq.pages.dev",
+    "engines": {
+      "chromium": true,
+      "webkit": true
+    }
+  },
+  {
+    "time": "2026-12-10T22:34:58.487Z",
+    "commit": "6694376",
+    "pass": true,
+    "url": "https://staging.social-momentum-8zq.pages.dev",
+    "engines": {
+      "chromium": true,
+      "webkit": true
+    }
+  },
+  {
+    "time": "2026-12-10T22:49:52.478Z",
+    "commit": "6694376",
+    "pass": true,
+    "url": "https://staging.social-momentum-8zq.pages.dev",
+    "engines": {
+      "chromium": true,
+      "webkit": true
+    }
+  },
+  {
+    "time": "2026-12-10T22:52:06.443Z",
+    "commit": "6694376",
     "pass": true,
     "url": "https://staging.social-momentum-8zq.pages.dev",
     "engines": {
