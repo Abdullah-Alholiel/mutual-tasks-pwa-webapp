@@ -190,6 +190,17 @@ export class NotificationsRepository {
     const deduplicatedNotifications: Omit<Notification, 'id' | 'createdAt'>[] = [];
 
     for (const notification of notificationsData) {
+      // In-memory guard first (works for cross-user sends under scoped RLS —
+      // the DB pre-check below can never match the recipient's rows for
+      // notifications written to OTHER users). Same mechanism as create().
+      if (NotificationsRepository.isRecentDuplicate(notification.userId, notification.type, notification.message ?? '', notification.projectId ?? null, notification.taskId ?? null)) {
+        console.debug('[NotificationsRepo] Skipping in-session duplicate notification (createMany):', {
+          userId: notification.userId,
+          type: notification.type,
+        });
+        continue;
+      }
+
       // Build a query to check for a recent duplicate
       let query = this.supabase
         .from('notifications')
