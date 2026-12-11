@@ -373,6 +373,10 @@ production outranks the lane.
       self-addressed notifications) — recorded in the run report. KC-12 opened for the
       004-self-leave-policy check. The brief's browser-proof leg (member leaves + gone
       after reload) rides the next acceptance run.
+      UPDATE 2026-12-11 run 61: **LATENT HOLE IN THE KEPT MECHANISM FOUND AND PR'd —
+      PR #64 OPEN**: create() had the in-memory guard but createMany() (bulk path) never
+      got it. Fixed + 3 tests; reviewer MERGE; held unmerged to protect the RC (merge +
+      re-stamp = next run's first step).
 
 ## Growth lane (owner 2026-11-16; build AFTER L5 access rules, except G1 which may ride any run)
 

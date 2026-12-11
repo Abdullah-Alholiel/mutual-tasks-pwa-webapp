@@ -18,7 +18,9 @@
     "INCIDENT 2026-11-10 (unchanged): kanban/ wipe root cause unknown; kanban/ git-tracked; mirror comments stay PAUSED."
   ],
   "pending_escalations": [],
-  "in_review_items": [],
+  "in_review_items": [
+    "PR #64 createMany dedup guard (open, merge next run -> re-stamp RC)"
+  ],
   "last_promote": {
     "date": "2026-11-22",
     "merge_sha": "a639872",
@@ -28,10 +30,10 @@
     "green_streak": 1,
     "last_promote_outcome": "green"
   },
-  "notes": "Run 60 (2026-12-11): PR #63 MERGED (squash 7753a7f) — SMOKE_OK stamp contract: deploy-pages-preview.sh now writes scripts/acceptance/.out/last-smoke.json per deploy and run-acceptance.sh resolves it commit-checked + source-audited (SMOKE_SOURCE -> ACCEPTANCE.json smoke.source + RC body). Fixed the run-59 runner gap AND a latent TDZ (smokeOK used before decl). Reviewer glm-5.3 MERGE-WITH-FIXES (2 IMPORTANTs) both applied. Proofs: A 7/7, B 6/6, C 3/3 sandboxed + LIVE end-to-end: pinned-env redeploy 3cddface (smoke 12/12) -> stamp 7753a7f smoke_ok=1 -> spaced acceptance 17:59Z+18:11Z green (engines 8/8 x2, cleanup ZERO, aiProof workers-ai PASS, smoke.source=stamp, NO hand export) -> RELEASE-CANDIDATE.md auto-written on 7753a7f. First fully mechanical RC stamp. Final full smoke 45/45. FINDING+FIX (D-116, owner-optional 48h veto): qa-bot free-tier 20/mo AI quota exhausted mid-month 429'd aiProof; suite now self-resets its OWN ai_usage rows in pre-clean; plan limits unchanged. KC-13 re-dispositioned, KC-14 ok. Promote card D-20261203-07 SAFE TO ANSWER for 7753a7f (staging 179 ahead; still OWNER-ONLY). Only owner-gated work remains (D-102 card, pr-agent key, forced-fallback drill, 005, Oracle read link, lawyer).",
-  "updated_at": "2026-12-11T18:20:00Z",
+  "notes": "Run 61 (2026-12-11): PR #64 OPEN (f5102c5+100e817) — createMany() now applies the same in-session 10s dedup guard as create() (run-55 KEEP mechanism; the DB pre-read is inert cross-user under scoped RLS). Reviewer glm-5.3 MERGE (0C/0I/3 MINOR, 2 addressed). Gates: tsc 0, vitest 342/342 x4 clean runs, build 0, CI gate+gitleaks+semgrep PASS. KEPT UNMERGED to protect the RC: RELEASE-CANDIDATE.md stays fresh on 7753a7f; promote card D-20261203-07 still SAFE TO ANSWER. Next run: merge #64 -> deploy -> re-stamp (spaced acceptance), then D-098 route-splitting. Hygiene: 5 stale worktrees + 4 merged local lane branches removed. KC-13 re-dispositioned (promote-pending legs stay promote-time). Full smoke 45/45 at start. One unreproducible vitest single-test failure on run 1 of the lane suite (log lost the FAIL block) — 4 subsequent full runs clean; noted as flake candidate. staging-ahead=188: OWNER WARNING — promote remains the bottleneck for everything (L0/L9/L10 prod halves, 004v3+005, release-verify first run).",
+  "updated_at": "2026-12-11T23:15:00Z",
   "last_run_commits": [
-    "7753a7f"
+    "11e3f14"
   ],
   "failure_reason": null,
   "job_failed": false

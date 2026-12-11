@@ -232,6 +232,17 @@ AI limits owner-only · Level A until P3 conditions met.
   901e490 pinned-env, smoke 12/12 after each (first-paint FAIL = warm-up flake, re-runs
   clean). Report: kanban/RUNS/20261209T1730Z-run56.md
 
+- Run 61 (2026-12-11): **PR #64 OPEN — createMany dedup guard (L12/D-20261202-09 remainder)**.
+  create() got the in-session 10s guard in run 55 but createMany() (bulk path) still relied on
+  the recipient-row DB pre-read, inert cross-user under scoped RLS. Same static guard mirrored;
+  3 unit tests (duplicate dropped pre-DB, distinct insert, two recipients one payload).
+  Reviewer glm-5.3 MERGE (0C/0I/3 MINOR, 2 addressed: bulk-recipients test + growth note).
+  Gates: tsc 0, vitest 342/342 ×4 clean, build 0, CI gate+gitleaks+semgrep PASS.
+  KEPT UNMERGED to protect the RC (7753a7f certified; promote card answerable) — next run
+  merges #64, deploys, re-stamps the RC. Hygiene: 5 stale worktrees + 4 merged lane branches
+  removed. KC-13 re-dispositioned (promote-pending). Full smoke 45/45.
+  Report: kanban/RUNS/20261211T2231Z-run61.md
+
 ## Factory candidates (small, pre-scored; next runs pick from LAUNCH-LANE first)
 
 - run 12 reviewer MINORs → **CLOSED run 58**: PR #62 merged (squash 2481e2d) — all three fixed
