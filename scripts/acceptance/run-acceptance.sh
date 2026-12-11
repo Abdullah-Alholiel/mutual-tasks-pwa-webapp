@@ -53,6 +53,13 @@ for PID in $LEGACY_IDS; do
   psql "DELETE FROM public.projects WHERE id=$PID AND owner_id=$QA_ID AND name LIKE 'QA %';" >/dev/null
 done
 psql "DELETE FROM public.notifications WHERE user_id=$QA_ID AND created_at > now() - interval '3 hours'" >/dev/null
+# qa-bot's OWN monthly AI quota rows (run 60: the free-tier 20/mo cap is
+# exhausted mid-month by the suite's aiProof calls, 429ing the D-075 proof and
+# blocking every month-end RC). The suite's blast radius is qa-bot's rows only
+# (D-045); ai_usage_logs rows for user 18 are suite-created test data — reset
+# them so the signed-in AI proof never quota-blocks again (D-116,
+# factory-built owner-optional). Real users are untouched.
+psql "DELETE FROM public.ai_usage_logs WHERE user_id=$QA_ID" >/dev/null
 
 snapshot() {
   echo "projects=$(psql "SELECT count(*) FROM public.projects WHERE owner_id=$QA_ID")"

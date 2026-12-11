@@ -224,6 +224,13 @@ production outranks the lane.
       PASS) + fresh full smoke 12/12 + SMOKE_OK=1 final run → RELEASE-CANDIDATE.md regenerated
       22:52Z. Promote card D-20261203-07 answerable for 2481e2d; tick stays gated on the
       owner-approved promote (same precedent as L0/L10).
+      UPDATE 2026-12-11 run 60: RC RE-STAMPED on 7753a7f (spaced 17:59Z + 18:11Z green, engines
+      8/8 both, cleanup ZERO, aiProof workers-ai PASS) — and the run-59 SMOKE_OK runner gap is
+      FIXED (PR #63): both runs resolved SMOKE_OK from the deploy script's stamp file
+      (smoke.source=stamp in ACCEPTANCE.json), no hand export. Month-end gotcha found+fixed:
+      qa-bot's 20/mo AI quota 429s the aiProof — the suite now self-resets its own usage rows
+      (DECISIONS.md D-116, owner-optional, 48h veto). Promote card is SAFE TO ANSWER for
+      **7753a7f**; tick stays gated on the owner-approved promote.
 - [x] L5 · Access rules (plan item A7, owner approved the design direction, Life OS D-20261112-01):
       scoped policies on the custom-session model, rehearsed on a disposable copy, rollback script.
       Applying on production is owner-only after Claude reviews the SQL — and ONLY AFTER the
