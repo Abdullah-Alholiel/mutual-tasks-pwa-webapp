@@ -100,6 +100,36 @@ if [ "$VERSION_DRIFT" != "none" ]; then
 fi
 echo "[acceptance] deploy freshness OK: version.json commit $DEPLOYED_COMMIT == staging HEAD"
 
+# ── SMOKE_OK resolution (D-045 part 3; runner gap found run 59) ──────────────
+# The RC gate needs "the full smoke passed this run". The deploy script owns
+# the smoke gate and records the result in a stamp file (env vars cannot cross
+# the process boundary — run 59 hand-worked around this). Resolution order:
+#   1. an explicitly exported SMOKE_OK=1 (run-59 hand convention, kept working)
+#   2. the stamp file, REFUSED unless its commit matches THIS deploy's commit
+#      (a stale stamp can never certify a newer build)
+#   3. otherwise 0
+SMOKE_OK_RESOLVED=0
+SMOKE_COMMIT="none"
+if [ "${SMOKE_OK:-}" = "1" ]; then
+  SMOKE_OK_RESOLVED=1
+  echo "[acceptance] SMOKE_OK: explicit env override (run-59 hand convention)"
+elif [ -f "$OUTDIR/last-smoke.json" ]; then
+  STAMP_OK=$(printf '%s' "$(cat "$OUTDIR/last-smoke.json")" | python3 -c 'import json,sys; print(1 if json.load(sys.stdin).get("smoke_ok") else 0)' 2>/dev/null || echo 0)
+  SMOKE_COMMIT=$(printf '%s' "$(cat "$OUTDIR/last-smoke.json")" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("commit","none"))' 2>/dev/null || echo none)
+  if [ "$STAMP_OK" = "1" ]; then
+    if [ "$SMOKE_COMMIT" = "$DEPLOYED_COMMIT" ]; then
+      SMOKE_OK_RESOLVED=1
+      echo "[acceptance] SMOKE_OK: stamp PASS at commit $SMOKE_COMMIT (matches deploy)"
+    else
+      echo "[acceptance] SMOKE_OK: stamp is for commit $SMOKE_COMMIT, deploy is $DEPLOYED_COMMIT — refusing (redeploy to refresh the stamp)"
+    fi
+  else
+    echo "[acceptance] SMOKE_OK: stamp says smoke_ok=0 (commit $SMOKE_COMMIT)"
+  fi
+else
+  echo "[acceptance] SMOKE_OK: no stamp and no explicit env — defaulting to 0"
+fi
+
 # ── D-075: signed-in AI generation proof (L4c open item, folded into L4d) ────
 # Real POST /api/ai-generated-description as qa-bot against the DEPLOYED
 # preview: 200 {description} + X-AI-Provider header. The forced-fallback drill
@@ -256,10 +286,13 @@ FINAL=FAIL
 if [ "$CH_RC" = "0" ] && [ "$WK_RC" = "0" ] && [ "$BROWSER_RC" = "0" ] && [ "$ZERO" = "ZERO" ] && [ "$AI_PROOF_PASS" = "1" ]; then
   FINAL=PASS
 fi
-export B="$BEFORE" A="$AFTER" Z="$ZERO" FINAL SESSION_CREATED="$CREATED_SESSION" SMOKE_OK="${SMOKE_OK:-0}" VERSION_DEPLOYED="$DEPLOYED_COMMIT"
+export B="$BEFORE" A="$AFTER" Z="$ZERO" FINAL SESSION_CREATED="$CREATED_SESSION" SMOKE_OK="$SMOKE_OK_RESOLVED" VERSION_DEPLOYED="$DEPLOYED_COMMIT" SMOKE_COMMIT="$SMOKE_COMMIT"
 node - <<'EOF'
 const { readFileSync, writeFileSync, unlinkSync } = require('fs');
 const { execSync } = require('child_process');
+// SMOKE_OK resolution happens in bash before this block; smokeOK records the
+// fact (the RC gate + the RC body both read it).
+const smokeOK = process.env.SMOKE_OK === '1';
 const merged = JSON.parse(readFileSync('kanban/ACCEPTANCE.browser.json','utf8'));
 merged.cleanup = { before: process.env.B, after: process.env.A, proof: process.env.Z, statsRestored: true };
 merged.sessionCreated = Number(process.env.SESSION_CREATED);
@@ -268,6 +301,7 @@ merged.commit = execSync('git rev-parse --short HEAD').toString().trim();
 // D-075 evidence: the deploy this suite certified + the signed-in AI proof.
 merged.deployedCommit = process.env.VERSION_DEPLOYED || null;
 merged.aiProof = { pass: process.env.AI_PROOF_PASS === '1', detail: process.env.AI_PROOF_LINE || '' };
+merged.smoke = { ok: smokeOK, commit: process.env.SMOKE_COMMIT || 'none' };
 writeFileSync('kanban/ACCEPTANCE.json', JSON.stringify(merged,null,2)+'\n');
 // Acceptance history (D-045 "last two acceptance runs green" rule): the last
 // 30 results, newest last. RELEASE-CANDIDATE.md is written ONLY when staging
@@ -284,7 +318,6 @@ writeFileSync('kanban/ACCEPTANCE.history.json', JSON.stringify(hist,null,2)+'\n'
 const last2 = hist.slice(-2);
 let ahead = false;
 try { ahead = parseInt(execSync('git rev-list --count origin/main..origin/staging').toString().trim(),10) > 0; } catch {}
-const smokeOK = process.env.SMOKE_OK === '1';
 if (ahead && last2.length === 2 && last2.every(h => h.pass) && smokeOK) {
   const range = execSync('git log --oneline origin/main..origin/staging | head -20').toString().trim();
   const body = [
@@ -297,6 +330,7 @@ if (ahead && last2.length === 2 && last2.every(h => h.pass) && smokeOK) {
     '- Time: ' + merged.time,
     '- Staging head: ' + merged.commit,
     '- Deployed build certified: version.json commit ' + (merged.deployedCommit || 'n/a') + ' (= staging HEAD, enforced by the runner)',
+    '- Full smoke: ' + (smokeOK ? 'PASS' : 'FAIL') + ' at commit ' + (merged.smoke ? merged.smoke.commit : 'n/a') + (smokeOK ? '' : '  <-- RC NOT stamped: smoke gate did not pass this run'),
     '- Signed-in AI proof: ' + (merged.aiProof && merged.aiProof.pass ? 'PASS — ' + (merged.aiProof.detail||'') : 'FAIL'),
     '- Acceptance: last two runs green (both engines, EN+AR, zero-leftover cleanup, AI proof)',
     '- Smoke: green (the deploy script runs the full smoke before this runner)',
