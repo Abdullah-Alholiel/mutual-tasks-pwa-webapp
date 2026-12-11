@@ -159,7 +159,18 @@ npx wrangler@4 pages deploy dist --project-name "$PROJECT_NAME" --branch staging
 REPO_ROOT=$(git rev-parse --show-toplevel)
 SMOKE_STAMP="$REPO_ROOT/scripts/acceptance/.out/last-smoke.json"
 mkdir -p "$(dirname "$SMOKE_STAMP")"
-STAMP_COMMIT=$(git rev-parse --short HEAD)
+# Stamp commit = the commit BAKED INTO the deployed build (dist/version.json,
+# written by vite.config.ts at build time), not a fresh git rev-parse: a
+# mid-run commit/rebase between build and stamp would otherwise produce a
+# stamp that can never match the deploy it actually certified (reviewer
+# IMPORTANT, run 60).
+STAMP_COMMIT=$(python3 -c 'import json; print(json.load(open("dist/version.json")).get("commit",""))' 2>/dev/null || true)
+if [ -z "$STAMP_COMMIT" ] || [ "$STAMP_COMMIT" = "unknown" ]; then
+  # Fallback (build without the stamp plugin should not happen on this path —
+  # the deploy script always builds via npm run pages:build); keep honest.
+  STAMP_COMMIT=$(git rev-parse --short HEAD)
+  log "warning: dist/version.json missing/commitless — stamping HEAD $STAMP_COMMIT as fallback"
+fi
 write_stamp() { # $1 = 0|1, $2 = note
   printf '{"smoke_ok":%s,"commit":"%s","url":"%s","at":"%s","note":"%s"}\n' \
     "$1" "$STAMP_COMMIT" "$PREVIEW_URL" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$2" > "$SMOKE_STAMP"

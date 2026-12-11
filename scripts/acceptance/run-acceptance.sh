@@ -110,23 +110,29 @@ echo "[acceptance] deploy freshness OK: version.json commit $DEPLOYED_COMMIT == 
 #   3. otherwise 0
 SMOKE_OK_RESOLVED=0
 SMOKE_COMMIT="none"
+SMOKE_SOURCE="default-0"
 if [ "${SMOKE_OK:-}" = "1" ]; then
   SMOKE_OK_RESOLVED=1
-  echo "[acceptance] SMOKE_OK: explicit env override (run-59 hand convention)"
+  SMOKE_SOURCE="env-override"
+  echo "[acceptance] SMOKE_OK: explicit env override (run-59 hand convention; AUDIT: this run's smoke leg was NOT verified by the stamp — recorded as smoke.source=env-override)"
 elif [ -f "$OUTDIR/last-smoke.json" ]; then
   STAMP_OK=$(printf '%s' "$(cat "$OUTDIR/last-smoke.json")" | python3 -c 'import json,sys; print(1 if json.load(sys.stdin).get("smoke_ok") else 0)' 2>/dev/null || echo 0)
   SMOKE_COMMIT=$(printf '%s' "$(cat "$OUTDIR/last-smoke.json")" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("commit","none"))' 2>/dev/null || echo none)
   if [ "$STAMP_OK" = "1" ]; then
     if [ "$SMOKE_COMMIT" = "$DEPLOYED_COMMIT" ]; then
       SMOKE_OK_RESOLVED=1
+      SMOKE_SOURCE="stamp"
       echo "[acceptance] SMOKE_OK: stamp PASS at commit $SMOKE_COMMIT (matches deploy)"
     else
+      SMOKE_SOURCE="stamp-stale-refused"
       echo "[acceptance] SMOKE_OK: stamp is for commit $SMOKE_COMMIT, deploy is $DEPLOYED_COMMIT — refusing (redeploy to refresh the stamp)"
     fi
   else
+    SMOKE_SOURCE="stamp-fail"
     echo "[acceptance] SMOKE_OK: stamp says smoke_ok=0 (commit $SMOKE_COMMIT)"
   fi
 else
+  SMOKE_SOURCE="no-stamp"
   echo "[acceptance] SMOKE_OK: no stamp and no explicit env — defaulting to 0"
 fi
 
@@ -286,7 +292,7 @@ FINAL=FAIL
 if [ "$CH_RC" = "0" ] && [ "$WK_RC" = "0" ] && [ "$BROWSER_RC" = "0" ] && [ "$ZERO" = "ZERO" ] && [ "$AI_PROOF_PASS" = "1" ]; then
   FINAL=PASS
 fi
-export B="$BEFORE" A="$AFTER" Z="$ZERO" FINAL SESSION_CREATED="$CREATED_SESSION" SMOKE_OK="$SMOKE_OK_RESOLVED" VERSION_DEPLOYED="$DEPLOYED_COMMIT" SMOKE_COMMIT="$SMOKE_COMMIT"
+export B="$BEFORE" A="$AFTER" Z="$ZERO" FINAL SESSION_CREATED="$CREATED_SESSION" SMOKE_OK="$SMOKE_OK_RESOLVED" VERSION_DEPLOYED="$DEPLOYED_COMMIT" SMOKE_COMMIT="$SMOKE_COMMIT" SMOKE_SOURCE="$SMOKE_SOURCE"
 node - <<'EOF'
 const { readFileSync, writeFileSync, unlinkSync } = require('fs');
 const { execSync } = require('child_process');
@@ -301,7 +307,7 @@ merged.commit = execSync('git rev-parse --short HEAD').toString().trim();
 // D-075 evidence: the deploy this suite certified + the signed-in AI proof.
 merged.deployedCommit = process.env.VERSION_DEPLOYED || null;
 merged.aiProof = { pass: process.env.AI_PROOF_PASS === '1', detail: process.env.AI_PROOF_LINE || '' };
-merged.smoke = { ok: smokeOK, commit: process.env.SMOKE_COMMIT || 'none' };
+merged.smoke = { ok: smokeOK, commit: process.env.SMOKE_COMMIT || 'none', source: process.env.SMOKE_SOURCE || 'unknown' };
 writeFileSync('kanban/ACCEPTANCE.json', JSON.stringify(merged,null,2)+'\n');
 // Acceptance history (D-045 "last two acceptance runs green" rule): the last
 // 30 results, newest last. RELEASE-CANDIDATE.md is written ONLY when staging
@@ -333,7 +339,7 @@ if (ahead && last2.length === 2 && last2.every(h => h.pass) && smokeOK) {
     '- Full smoke: ' + (smokeOK ? 'PASS' : 'FAIL') + ' at commit ' + (merged.smoke ? merged.smoke.commit : 'n/a') + (smokeOK ? '' : '  <-- RC NOT stamped: smoke gate did not pass this run'),
     '- Signed-in AI proof: ' + (merged.aiProof && merged.aiProof.pass ? 'PASS — ' + (merged.aiProof.detail||'') : 'FAIL'),
     '- Acceptance: last two runs green (both engines, EN+AR, zero-leftover cleanup, AI proof)',
-    '- Smoke: green (the deploy script runs the full smoke before this runner)',
+    '- Smoke source: ' + (merged.smoke ? (merged.smoke.source || 'unknown') + (merged.smoke.source === 'env-override' ? '  <-- NOT stamp-verified; prefer a pinned-env redeploy so the stamp carries the proof' : '') : 'unknown'),
     '',
     '## Commit range (main..staging)',
     '',
