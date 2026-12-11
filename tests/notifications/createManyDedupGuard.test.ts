@@ -74,5 +74,32 @@ describe('NotificationsRepository.createMany in-memory dedup guard', () => {
       .reduce((n, chain) => n + chain.insert.mock.calls.length, 0);
     expect(insertCalls).toBe(2);
   });
+
+  it('keeps two DIFFERENT recipients in one bulk call (guard keys on userId)', async () => {
+    const supabase = makeSupabase({ data: [], error: null });
+    const repo = new NotificationsRepository(supabase);
+
+    // Reviewer (run 61) MINOR: pin the bulk scenario directly — one createMany
+    // carrying two recipients must insert BOTH rows (same message, different
+    // userId => different guard keys).
+    const result = await repo.createMany([
+      notif(7, 'Same message body'),
+      notif(8, 'Same message body'),
+    ]);
+    expect(result).toEqual([]);
+
+    const insertCalls = (supabase.from as ReturnType<typeof vi.fn>).mock.results
+      .map(r => r.value as { insert: ReturnType<typeof vi.fn> })
+      .reduce((n, chain) => n + chain.insert.mock.calls.length, 0);
+    expect(insertCalls).toBe(1);
+
+    const insertedRows = (supabase.from as ReturnType<typeof vi.fn>).mock.results
+      .map(r => r.value as { insert: ReturnType<typeof vi.fn> })
+      .flatMap(chain => chain.insert.mock.calls)
+      .map(call => call[0])
+      .flat(2) as { user_id: string }[];
+    expect(insertedRows).toHaveLength(2);
+    expect(new Set(insertedRows.map(r => r.user_id))).toEqual(new Set(['7', '8']));
+  });
 });
 
