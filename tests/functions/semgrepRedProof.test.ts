@@ -7,8 +7,15 @@
  * /netlify/functions/**) and asserts the live rules FIRE on every one — a
  * rules-file regression goes red HERE, not silently in CI. Fixtures live in a
  * temp dir (never in the repo), so nothing scannable ships in the repo itself.
+ *
+ * Flake note (run 62): this file used to spawn one `semgrep scan` subprocess
+ * PER TEST (6 cold starts, ~16 s wall under local load). Under CI parallelism
+ * the per-spawn 120 s timeout could expire on load spikes and fail the file
+ * WITHOUT any rules regression. All fixture trees are now scanned ONCE in
+ * beforeAll (2 subprocesses total: vulnerable set + clean set) and each test
+ * asserts its rule against the shared findings.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeAll } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -44,42 +51,46 @@ function scan(fixtures: Record<string, string>): Finding[] {
 const fired = (findings: Finding[], rule: string) =>
   findings.some((f) => f.check_id.endsWith(rule));
 
+// One fixture tree with ALL vulnerable samples, scanned once.
+const VULNERABLE_FIXTURES = {
+  'src/leak.ts': 'const k = import.meta.env.VITE_SUPABASE_SERVICE_ROLE_KEY;\n',
+  'functions/api/leak.ts': 'const k = "sb_secret_aaaaaaaaaaaaaaaa";\n',
+  'functions/api/hook.ts': 'const r = await fetch(process.env.N8N_WEBHOOK_URL);\n',
+  'src/client.ts': "const h = { 'x-momentum-secret': 'hunter2hunter2' };\n",
+};
+
+// One clean tree, scanned once (false-positive guard).
+const CLEAN_FIXTURES = {
+  'src/clean.ts': 'const x = 1;\n',
+  'functions/api/clean.ts':
+    "const r = await fetch(url, { headers: { 'x-momentum-secret': secret } });\n",
+};
+
 describe('D-113: semgrep rules FIRE on planted fixtures (enforcing-gate red proof)', () => {
+  let findings: Finding[] = [];
+
+  beforeAll(() => {
+    findings = scan(VULNERABLE_FIXTURES);
+  });
+
   it('F2: VITE_-prefixed service-role read under src/ is caught', () => {
-    const r = scan({
-      'src/leak.ts': 'const k = import.meta.env.VITE_SUPABASE_SERVICE_ROLE_KEY;\n',
-    });
-    expect(fired(r, 'no-vite-prefixed-secrets')).toBe(true);
+    expect(fired(findings, 'no-vite-prefixed-secrets')).toBe(true);
   });
 
   it('F2: service-key literal under functions/ is caught', () => {
-    const r = scan({
-      'functions/api/leak.ts': 'const k = "sb_secret_aaaaaaaaaaaaaaaa";\n',
-    });
-    expect(fired(r, 'no-service-key-in-src')).toBe(true);
+    expect(fired(findings, 'no-service-key-in-src')).toBe(true);
   });
 
   it('F22: n8n fetch without the secret header is caught (env-URL form)', () => {
-    const r = scan({
-      'functions/api/hook.ts': 'const r = await fetch(process.env.N8N_WEBHOOK_URL);\n',
-    });
-    expect(fired(r, 'n8n-webhook-needs-secret-env')).toBe(true);
+    expect(fired(findings, 'n8n-webhook-needs-secret-env')).toBe(true);
   });
 
   it('F22: hardcoded x-momentum-secret value under src/ is caught', () => {
-    const r = scan({
-      'src/client.ts': "const h = { 'x-momentum-secret': 'hunter2hunter2' };\n",
-    });
-    expect(fired(r, 'no-hardcoded-n8n-secret-in-client')).toBe(true);
+    expect(fired(findings, 'no-hardcoded-n8n-secret-in-client')).toBe(true);
   });
 
   it('clean code fires NOTHING (no false positives in the fixture matrix)', () => {
-    const r = scan({
-      'src/clean.ts': 'const x = 1;\n',
-      'functions/api/clean.ts':
-        "const r = await fetch(url, { headers: { 'x-momentum-secret': secret } });\n",
-    });
-    expect(r).toEqual([]);
+    expect(scan(CLEAN_FIXTURES)).toEqual([]);
   });
 
   it('the workflow enforces: --error present, continue-on-error absent', async () => {
