@@ -5,7 +5,7 @@
   "phase": "P1",
   "phase_name": "Cloudflare Pages migration + hardening",
   "last_run": 63,
-  "last_run_at": "2026-12-12T22:31:00Z",
+  "last_run_at": "2026-12-12T23:31:00Z",
   "last_run_report": "kanban/RUNS/20261212T2231Z-run63.md",
   "consecutive_skip_count": 0,
   "open_blockers": [
@@ -28,10 +28,10 @@
     "green_streak": 1,
     "last_promote_outcome": "green"
   },
-  "notes": "Run 62 (2026-12-12): PR #64 MERGED (squash 927eef3) \u2014 createMany dedup guard shipped; L12/D-20261202-09 remainder CLOSED. Staging deployed pinned-env; deploy-time smoke 11/12 = documented cold-paint warm-up flake, re-run 12/12 + full smoke 45/45 twice. Spaced acceptance x2 green on the deployed build (17:41:54Z + 17:44:26Z, engines 8/8 x2, cleanup ZERO, aiProof workers-ai PASS) -> RC RE-STAMPED on 927eef3 (smoke.source=stamp). Promote card D-20261203-07 SAFE TO ANSWER for 927eef3. KC-15 closed ok; KC-13 re-dispositioned (promote-pending legs). Found: semgrepRedProof F2 vitest flake identified (semgrep subprocess timeout under parallel load; test-only fix queued). staging-ahead=199: OWNER WARNING \u2014 promote remains the bottleneck (L0/L9/L10 prod halves, 004v3+005, release-verify first run). Next run: D-098 route-splitting (needs merge+re-stamp+Lighthouse) or semgrep test flake fix.",
-  "updated_at": "2026-12-12T18:05:00Z",
+  "notes": "Run 63 (2026-12-12): PR #65 MERGED (squash 7b31d65, review-fix d126155) - semgrepRedProof CI flake fixed (6 semgrep subprocesses -> 2 via beforeAll batching; 16.3s -> 4.9s; explicit 180s timeouts per reviewer glm-5.3 MERGE-WITH-FIXES). TEST-ONLY merge: zero app-code commits after certified RC head 927eef3 -> RC stays valid, no re-stamp, no redeploy. Gates tsc 0 / vitest 343/343 / build 0; CI green on merged head; full smoke 45/45. KC-13 re-dispositioned (promote-pending legs only). staging-ahead=206: OWNER WARNING - promote D-20261203-07 (SAFE for 927eef3, stable through the test-only merge) remains the bottleneck; app-code merges now cost a full acceptance re-stamp each. Next run: prefer housekeeping/docs/test lanes or idle; app-code candidates (PII-exposure MINORs) weigh re-stamp cost.",
+  "updated_at": "2026-12-12T23:31:00Z",
   "last_run_commits": [
-    "9a90fd7"
+    "7b31d65"
   ],
   "failure_reason": null,
   "job_failed": false

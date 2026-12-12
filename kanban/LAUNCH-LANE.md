@@ -379,6 +379,12 @@ production outranks the lane.
       pinned-env, full smoke 45/45, spaced acceptance ×2 green (engines 8/8 ×2, cleanup ZERO,
       aiProof PASS), RC RE-STAMPED on 927eef3 (smoke.source=stamp). KC-15 closed ok. Promote
       card D-20261203-07 answerable for 927eef3.
+      UPDATE 2026-12-12 run 63: **SEMGREP TEST FLAKE FIXED** (PR #65, squash 7b31d65,
+      review-fix commit d126155) — semgrepRedProof now scans the fixture tree ONCE in
+      beforeAll (6 subprocesses → 2; 16.3s → 4.9s) with explicit 180s timeouts on the hook
+      and the clean-scan test (reviewer glm-5.3 IMPORTANTs). TEST-ONLY: zero app-code
+      commits after the certified RC head 927eef3 → RC stays valid, no re-stamp, no
+      redeploy. Full smoke 45/45.
 
 ## Growth lane (owner 2026-11-16; build AFTER L5 access rules, except G1 which may ride any run)
 
