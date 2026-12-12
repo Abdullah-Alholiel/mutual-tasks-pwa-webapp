@@ -71,7 +71,9 @@ describe('D-113: semgrep rules FIRE on planted fixtures (enforcing-gate red proo
 
   beforeAll(() => {
     findings = scan(VULNERABLE_FIXTURES);
-  });
+    // 180s hook timeout (default 10s would flake under CI load; matches the
+    // 120s child-process timeout in scan() with headroom).
+  }, 180_000);
 
   it('F2: VITE_-prefixed service-role read under src/ is caught', () => {
     expect(fired(findings, 'no-vite-prefixed-secrets')).toBe(true);
@@ -91,7 +93,7 @@ describe('D-113: semgrep rules FIRE on planted fixtures (enforcing-gate red proo
 
   it('clean code fires NOTHING (no false positives in the fixture matrix)', () => {
     expect(scan(CLEAN_FIXTURES)).toEqual([]);
-  });
+  }, 180_000); // own timeout: this test runs a live semgrep scan
 
   it('the workflow enforces: --error present, continue-on-error absent', async () => {
     const fs = await import('node:fs');
