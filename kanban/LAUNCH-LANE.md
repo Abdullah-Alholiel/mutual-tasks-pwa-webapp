@@ -373,10 +373,12 @@ production outranks the lane.
       self-addressed notifications) — recorded in the run report. KC-12 opened for the
       004-self-leave-policy check. The brief's browser-proof leg (member leaves + gone
       after reload) rides the next acceptance run.
-      UPDATE 2026-12-11 run 61: **LATENT HOLE IN THE KEPT MECHANISM FOUND AND PR'd —
-      PR #64 OPEN**: create() had the in-memory guard but createMany() (bulk path) never
-      got it. Fixed + 3 tests; reviewer MERGE; held unmerged to protect the RC (merge +
-      re-stamp = next run's first step).
+      UPDATE 2026-12-12 run 62: **PR #64 MERGED** (squash 927eef3) — createMany() carries the
+      same in-session 10s dedup guard as create() (run-55 KEEP mechanism completed on the bulk
+      path). Gates re-verified (tsc 0, vitest 343/343, build 0), CI green, staging deployed
+      pinned-env, full smoke 45/45, spaced acceptance ×2 green (engines 8/8 ×2, cleanup ZERO,
+      aiProof PASS), RC RE-STAMPED on 927eef3 (smoke.source=stamp). KC-15 closed ok. Promote
+      card D-20261203-07 answerable for 927eef3.
 
 ## Growth lane (owner 2026-11-16; build AFTER L5 access rules, except G1 which may ride any run)
 

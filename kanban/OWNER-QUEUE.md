@@ -61,6 +61,14 @@ and strike the line by moving it to the resolved section below — never delete 
   D-20261203-07 is SAFE TO ANSWER for 901e490.** Post-promote steps unchanged (run 52 line
   below). Evidence: kanban/ACCEPTANCE.json (deployedCommit 901e490) · report
   kanban/RUNS/20261209T1730Z-run56.md.
+  **UPDATE run 62 (2026-12-12 17:44Z): RC RE-STAMPED — NOW FRESH FOR 927eef3 (CURRENT HEAD).**
+  PR #64 merged (squash 927eef3; createMany dedup guard — the last queued code item), staging
+  deployed pinned-env, full smoke 45/45; spaced acceptance green 17:41:54Z + 17:44:26Z (both
+  engines 8/8 each run, cleanup ZERO, aiProof workers-ai PASS) → RELEASE-CANDIDATE.md
+  regenerated on **927eef3** (smoke.source=stamp, commit-checked). **The promote card
+  D-20261203-07 is SAFE TO ANSWER for 927eef3.** Post-promote steps unchanged (run 52 line
+  below). Evidence: kanban/ACCEPTANCE.json (deployedCommit 927eef3) · report
+  kanban/RUNS/20261212T1732Z-run62.md.
   **UPDATE run 59 (2026-12-10 22:52Z): RC RE-STAMPED — NOW FRESH FOR 2481e2d.** Staging
   redeployed pinned-env (2481e2d content), full smoke 12/12; spaced acceptance green
   22:34:58Z + 22:49:52Z (14m57s apart; both engines 8/8 each, cleanup ZERO, aiProof

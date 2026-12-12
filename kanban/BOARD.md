@@ -232,6 +232,17 @@ AI limits owner-only · Level A until P3 conditions met.
   901e490 pinned-env, smoke 12/12 after each (first-paint FAIL = warm-up flake, re-runs
   clean). Report: kanban/RUNS/20261209T1730Z-run56.md
 
+- Run 62 (2026-12-12): **PR #64 MERGED + RC RE-STAMPED on 927eef3**. Squash 927eef3 → staging
+  (createMany dedup guard; L12/D-20261202-09 remainder CLOSED). Gates re-verified pre-merge
+  (tsc 0, vitest 343/343, build 0); CI green. Staging deployed pinned-env (d7c984b0);
+  deploy-time smoke 11/12 = documented cold-paint warm-up flake, re-run 12/12 + full 45/45.
+  Spaced acceptance ×2 green (17:41:54Z + 17:44:26Z, engines 8/8 ×2, cleanup ZERO, aiProof
+  workers-ai PASS) → RELEASE-CANDIDATE.md regenerated on 927eef3, smoke.source=stamp.
+  Promote card D-20261203-07 SAFE TO ANSWER for **927eef3**. KC-15 closed ok; KC-13
+  re-dispositioned (promote-pending legs). Found: semgrepRedProof F2 vitest flake identified
+  (semgrep subprocess timeout under load; test-only fix queued). staging-ahead=199.
+  Report: kanban/RUNS/20261212T1732Z-run62.md
+
 - Run 61 (2026-12-11): **PR #64 OPEN — createMany dedup guard (L12/D-20261202-09 remainder)**.
   create() got the in-session 10s guard in run 55 but createMany() (bulk path) still relied on
   the recipient-row DB pre-read, inert cross-user under scoped RLS. Same static guard mirrored;
