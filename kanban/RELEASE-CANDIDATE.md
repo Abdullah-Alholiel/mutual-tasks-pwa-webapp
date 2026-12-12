@@ -4,37 +4,37 @@ Generated automatically by scripts/acceptance (D-045 part 3).
 Promotion itself stays OWNER-APPROVED — this file is only the ready-to-promote signal
 that turns into the owner's "Promote Momentum to production?" card.
 
-- Time: 2026-12-11T18:11:47.225Z
-- Staging head: 7753a7f
-- Deployed build certified: version.json commit 7753a7f (= staging HEAD, enforced by the runner)
-- Full smoke: PASS at commit 7753a7f
-- Signed-in AI proof: PASS — aiProof: PASS provider=workers-ai usage={"prompt_tokens":139,"completion_tokens":29,"total_tokens":168} desc=Conduct AI proofreading for QA by December 11, 2026, at 6:10 PM.
+- Time: 2026-12-12T17:44:26.102Z
+- Staging head: 927eef3
+- Deployed build certified: version.json commit 927eef3 (= staging HEAD, enforced by the runner)
+- Full smoke: PASS at commit 927eef3
+- Signed-in AI proof: PASS — aiProof: PASS provider=workers-ai usage={"prompt_tokens":139,"completion_tokens":29,"total_tokens":168} desc=Review AI-generated content for accuracy and coherence by December 12, 2026, at 
 - Acceptance: last two runs green (both engines, EN+AR, zero-leftover cleanup, AI proof)
 - Smoke source: stamp
 
 ## Commit range (main..staging)
 
 ```
+927eef3 fix(notifications): apply the in-session dedup guard to createMany (#64)
+9a90fd7 docs(kanban): run 62 — started
+4d21743 chore(monitoring): heartbeat beat 2026-12-12T16:51:38Z
+9bc3758 chore(monitoring): heartbeat beat 2026-12-12T14:20:26Z
+d0a17fe chore(monitoring): heartbeat beat 2026-12-12T11:49:24Z
+e90605e chore(monitoring): heartbeat beat 2026-12-12T09:18:12Z
+c0b3c7d chore(monitoring): heartbeat beat 2026-12-12T06:47:10Z
+d9e4757 chore(monitoring): heartbeat beat 2026-12-12T04:15:55Z
+4aa13b6 chore(monitoring): heartbeat beat 2026-12-12T01:44:53Z
+d0379f8 chore(monitoring): heartbeat beat 2026-12-11T23:13:39Z
+6f27a6e docs(kanban): run 61 — PR #64 open (createMany dedup guard), RC protected on 7753a7f, KC-13 re-dispositioned, KC-15 opened
+11e3f14 docs(kanban): run 61 — started
+49059b5 chore(monitoring): heartbeat beat 2026-12-11T20:42:36Z
+5a8c0e0 docs(kanban): run 60 — SMOKE_OK stamp contract merged (PR #63, 7753a7f), RC re-stamped mechanically, qa-bot quota self-reset (D-116)
 7753a7f fix(acceptance): SMOKE_OK stamp contract between deploy script and acceptance runner (#63)
 4f3cfd3 chore(monitoring): heartbeat beat 2026-12-11T15:40:22Z
 c2f1b24 chore(monitoring): heartbeat beat 2026-12-11T13:09:11Z
 478b799 chore(monitoring): heartbeat beat 2026-12-11T10:38:08Z
 3f42dad chore(monitoring): heartbeat beat 2026-12-11T08:06:56Z
 9b79b5e chore(monitoring): heartbeat beat 2026-12-11T05:34:53Z
-c51a433 chore(monitoring): heartbeat beat 2026-12-11T03:03:42Z
-970c445 chore(monitoring): heartbeat beat 2026-12-11T00:32:40Z
-0d04c59 docs(kanban): run 59 — RC re-stamped on 2481e2d content (6694376), promote card answerable, SMOKE_OK runner gap found
-280e850 chore(acceptance): run 59 RC re-stamped on 2481e2d content (6694376) — spaced acceptance green x2 + smoke
-6694376 docs(kanban): run 59 — started
-d225ee9 chore(monitoring): heartbeat beat 2026-12-10T22:01:28Z
-4ebc2dc chore(monitoring): heartbeat beat 2026-12-10T19:30:26Z
-4e7eecc docs(kanban): run 58 — PR #62 run-12 MINORs merged via tier-B claude review, smoke 45/45
-2481e2d fix(pages): run-12 reviewer MINORs — document-state restore, SPA legal links, integrity-guard self-gate (#62)
-20b2140 docs(kanban): run 58 — started
-fc3e929 chore(monitoring): heartbeat beat 2026-12-10T16:59:13Z
-52512dd chore(monitoring): heartbeat beat 2026-12-10T14:28:10Z
-936eaf0 chore(monitoring): heartbeat beat 2026-12-10T11:57:00Z
-4fb79ec chore(monitoring): heartbeat beat 2026-12-10T09:25:57Z
 ```
 
 ## Plain-language change list
