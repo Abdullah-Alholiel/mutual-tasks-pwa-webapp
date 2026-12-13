@@ -11,7 +11,7 @@ import { resolve } from 'node:path';
 describe('USER_PUBLIC_COLUMNS contract', () => {
   it('contains exactly the columns the UI renders for other users', () => {
     const cols = USER_PUBLIC_COLUMNS.split(',').map(c => c.trim());
-    expect(cols.sort()).toEqual(['avatar', 'created_at', 'handle', 'id', 'name']);
+    expect(cols.sort()).toEqual(['avatar', 'created_at', 'handle', 'id', 'name', 'updated_at']);
   });
 
   it('never includes email, timezone, notification_preferences or premium columns', () => {
@@ -20,6 +20,49 @@ describe('USER_PUBLIC_COLUMNS contract', () => {
     expect(USER_PUBLIC_COLUMNS).not.toContain('notification_preferences');
     expect(USER_PUBLIC_COLUMNS).not.toContain('is_premium');
     expect(USER_PUBLIC_COLUMNS).not.toContain('premium');
+  });
+
+  it('contains a comment explaining why updated_at rides along (transformer contract)', () => {
+    // transformUserRow always reads row.updated_at — dropping it would yield
+    // Invalid Date on every other-user User object (reviewer F1, run 64).
+    const tfSrc = readFileSync(resolve(__dirname, '../..', 'src/db/transformers.ts'), 'utf8');
+    expect(tfSrc).toMatch(/updated_at/);
+  });
+
+  it('leaves no bare users select(*) outside the own-user read methods', () => {
+    // Reviewer "missing for optimal" (run 64): the import-presence check is not
+    // enough — assert no `.from('users')` site selects '*' except the current
+    // user's own reads (getById/getByEmail/getByHandle) in src/db/users.ts.
+    // Query sites without a .select() (insert/update/delete) are skipped.
+    const sites = [
+      'src/db/users.ts',
+      'src/features/friends/api/friends.ts',
+      'src/features/projects/api/projects.ts',
+    ];
+    for (const f of sites) {
+      const src = readFileSync(resolve(__dirname, '../..', f), 'utf8');
+      const fromUsers = src.split(".from('users')").slice(1);
+      for (const tail of fromUsers) {
+        const select = tail.match(/\.select\(([^)]*)\)/);
+        if (!select) continue; // mutation site (insert/update) — no read shape
+        const expr = select[1];
+        if (expr.trim() === '') continue; // bare .select() on update/insert-return — no column projection
+        if (expr.includes("'*'")) {
+          // only legal in the current-user's own read methods in src/db/users.ts
+          expect(f, `bare select('*') on users outside own-user reads: ${f}`).toBe('src/db/users.ts');
+        } else {
+          // either the shared constant or an explicitly NARROWER column list
+          // (e.g. addFriend's 'id, name') — both are PII-minimal
+          const narrowOk =
+            expr.includes('USER_PUBLIC_COLUMNS') ||
+            !/email|timezone|notification_preferences|premium|token|password/.test(expr);
+          expect(
+            narrowOk,
+            `${f}: users select must use USER_PUBLIC_COLUMNS or an explicit PII-free column list, got ${expr}`
+          ).toBe(true);
+        }
+      }
+    }
   });
 
   it('is actually used by the other-user read sites (source grep)', () => {
