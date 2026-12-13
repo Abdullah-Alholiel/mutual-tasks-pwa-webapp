@@ -1,7 +1,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Friend, User, Project, UserStats } from '@/types';
-import { transformUserRow, transformUserStatsRow, toStringId, type UserRow, type UserStatsRow, transformProjectRow, type ProjectRow } from '@/db/transformers';
+import { transformUserRow, transformUserStatsRow, toStringId, type UserRow, type UserStatsRow, transformProjectRow, type ProjectRow, USER_PUBLIC_COLUMNS } from '@/db/transformers';
 import { notificationService } from '@/lib/notifications/notificationService';
 
 export class FriendsRepository {
@@ -11,13 +11,15 @@ export class FriendsRepository {
     /**
      * Get all friends for a user
      * Returns a list of Friend objects with the 'friend' property populated with User details
+     * PII minimization (run 64): friend rows select only the columns the UI renders
+     * (id/name/handle/avatar/created_at) — never email, timezone or notification prefs.
      */
     async getFriends(userId: number): Promise<Friend[]> {
         const { data, error } = await this.supabase
             .from('friends')
             .select(`
         *,
-        friend:users!friend_id(*)
+        friend:users!friend_id(${USER_PUBLIC_COLUMNS})
       `)
             .eq('user_id', toStringId(userId))
             .eq('status', 'accepted');
@@ -32,7 +34,7 @@ export class FriendsRepository {
             .from('friends')
             .select(`
         *,
-        friend:users!user_id(*)
+        friend:users!user_id(${USER_PUBLIC_COLUMNS})
       `)
             .eq('friend_id', toStringId(userId))
             .eq('status', 'accepted');
@@ -204,8 +206,8 @@ export class FriendsRepository {
             .from('friends')
             .select(`
                 *,
-                sender:users!user_id(*),
-                receiver:users!friend_id(*)
+                sender:users!user_id(${USER_PUBLIC_COLUMNS}),
+                receiver:users!friend_id(${USER_PUBLIC_COLUMNS})
             `)
             .or(`friend_id.eq.${toStringId(userId)},user_id.eq.${toStringId(userId)}`)
             .eq('status', 'pending');
@@ -377,7 +379,7 @@ export class FriendsRepository {
         // Limit to 10 results
         const { data, error } = await this.supabase
             .from('users')
-            .select('*')
+            .select(USER_PUBLIC_COLUMNS)
             .or(`handle.ilike.%${cleanQuery}%,name.ilike.%${cleanQuery}%`)
             .limit(10);
 

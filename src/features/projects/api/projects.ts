@@ -11,6 +11,7 @@ import {
   toProjectRow,
   toNumberId,
   toStringId,
+  USER_PUBLIC_COLUMNS,
   type ProjectRow,
   type ProjectParticipantRow,
   type UserRow,
@@ -248,7 +249,7 @@ export class ProjectsRepository {
     if (userIds.length > 0) {
       const { data: userData, error: userError } = await this.supabase
         .from('users')
-        .select('*')
+        .select(USER_PUBLIC_COLUMNS)
         .in('id', userIds.map(toStringId));
 
       if (!userError && userData) {
@@ -283,7 +284,7 @@ export class ProjectsRepository {
     if (userIds.length > 0) {
       const { data: userData, error: userError } = await this.supabase
         .from('users')
-        .select('*')
+        .select(USER_PUBLIC_COLUMNS)
         .in('id', userIds.map(toStringId));
 
       if (!userError && userData) {
