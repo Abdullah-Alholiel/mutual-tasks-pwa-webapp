@@ -385,6 +385,18 @@ production outranks the lane.
       and the clean-scan test (reviewer glm-5.3 IMPORTANTs). TEST-ONLY: zero app-code
       commits after the certified RC head 927eef3 → RC stays valid, no re-stamp, no
       redeploy. Full smoke 45/45.
+      UPDATE 2026-12-14 run 65: **D-20261202-06 CORE DONE** (PR #67, squash 89948dc) —
+      D-098 route-level code splitting (entry 568→304 kB, 7 lazy route chunks behind one
+      Suspense boundary with a quiet blank-height fallback, /test/toasts DEV-only) + the
+      ENFORCING pr-gate JS size budget (scripts/check-bundle-size.mjs; entry 320k/shell
+      120k/detail 90k budgets + 1600k total ceiling; 5 red-proof tests). Reviewer glm-5.3
+      MERGE (0C/0I/2 MINOR follow-ups). Gates tsc 0 / vitest 353/353 / build 0, CI green,
+      staging deployed pinned-env (2f16fdde, deploy smoke 12/12), Lighthouse mobile perf
+      67→69 on the deployed preview (90 target D-20261116-14 still open — remaining weight
+      is the vendor chain + LCP image; not part of D-098's split mandate). Row housekeeping
+      verified: kanban/GATE.md exists, run 40/41 report files exist. REMAINS here: the
+      run41-evidence untracked scripts (add explicit-path or delete — never git add -A on
+      the shared checkout); the RC needs a re-stamp on 89948dc (deploy already done).
 
 ## Growth lane (owner 2026-11-16; build AFTER L5 access rules, except G1 which may ride any run)
 

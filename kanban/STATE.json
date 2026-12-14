@@ -28,10 +28,10 @@
     "green_streak": 1,
     "last_promote_outcome": "green"
   },
-  "notes": "Run 64 (2026-12-13): RC RE-STAMPED on 5030258 — owner-merged PR #66 (a59299b, app-code PII minimization) had staled the 927eef3 RC; staging redeployed pinned-env (Pages deploy 3335ca15, deploy smoke 12/12, stamp smoke_ok=1 @ 5030258), spaced acceptance 22:35Z + 22:52Z green (engines 8/8 x2, cleanup ZERO, aiProof workers-ai PASS, smoke.source=stamp), full smoke 45/45. Promote card D-20261203-07 SAFE TO ANSWER for 5030258 — now includes the owner's security fix. staging-ahead=218: OWNER WARNING recurring — promote remains the bottleneck; next run: idle/housekeeping preferred, any app-code merge costs a full re-stamp.",
-  "updated_at": "2026-12-13T22:58:00Z",
+  "notes": "Run 65 (2026-12-14): PR #67 MERGED (squash 89948dc) — D-098 route-level code splitting + ENFORCING JS size budget. Entry chunk 568->304 kB (-46%), 7 lazy route chunks, /test/toasts now DEV-only; new pr-gate step check-bundle-size.mjs (entry 320k/shell 120k/detail 90k budgets + 1600k ceiling, 5 red-proof tests). Reviewer glm-5.3 MERGE (0C/0I/2 MINOR follow-ups). Gates tsc 0 / vitest 353/353 / build 0; CI green; staging deployed pinned-env 2f16fdde, deploy smoke 12/12; Lighthouse mobile perf 67->69 (90 target still open — vendor chain + LCP image are the remaining weight). KC-13 dispositioned: RC valid on 5030258 pre-merge, promote still pending (228 ahead). NEXT RUN FIRST: RC re-stamp on 89948dc (deploy already done; needs spaced acceptance x2 + RC regen) so the promote card covers the newest head. staging-ahead=228: OWNER WARNING recurring — promote remains the bottleneck; every app-code merge costs a full re-stamp.",
+  "updated_at": "2026-12-14T18:05:00Z",
   "last_run_commits": [
-    "5210826"
+    "620733a"
   ],
   "failure_reason": null,
   "job_failed": false
