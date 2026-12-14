@@ -394,9 +394,10 @@ production outranks the lane.
       staging deployed pinned-env (2f16fdde, deploy smoke 12/12), Lighthouse mobile perf
       67→69 on the deployed preview (90 target D-20261116-14 still open — remaining weight
       is the vendor chain + LCP image; not part of D-098's split mandate). Row housekeeping
-      verified: kanban/GATE.md exists, run 40/41 report files exist. REMAINS here: the
-      run41-evidence untracked scripts (add explicit-path or delete — never git add -A on
-      the shared checkout); the RC needs a re-stamp on 89948dc (deploy already done).
+      verified: kanban/GATE.md exists, run 40/41 report files exist. run41-evidence residue
+      CLOSED run 66: the files were already git-tracked (9 files in
+      kanban/RUNS/20261201T2231Z-run41-evidence/, git ls-files confirms) — nothing untracked.
+      RC re-stamp on 89948dc DONE run 66 (redeploy + spaced acceptance ×2 + RC on 917a3c6).
 
 ## Growth lane (owner 2026-11-16; build AFTER L5 access rules, except G1 which may ride any run)
 
