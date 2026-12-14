@@ -5,19 +5,13 @@ import { QueryClient, onlineManager } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persister';
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import ProjectDetail from "../features/projects/ProjectDetail";
-import Auth from "../features/auth/Auth";
-import FriendProfile from "../features/friends/pages/FriendProfile";
-import NotFound from "../features/pages/NotFound";
-import LegalPage from "../features/pages/LegalPage";
+import { lazy, Suspense } from "react";
 import Landing from "../features/landing/Landing";
-import Premium from "../features/pages/Premium";
+import { ToastTest } from "../../tests/toasts/ToastTest";
 import { ProtectedRoute } from "@/features/auth/ProtectedRoute";
 import { AuthProvider } from "@/features/auth/AuthContext";
 import { ThemeProvider } from "@/lib/ThemeContext";
-import { ToastTest } from "../../tests/toasts/ToastTest";
 import { usePWAUpdate } from "@/hooks/usePWAUpdate";
-import { MainTabsShell } from "../layout/MainTabsShell";
 import { AppLayout } from "../layout/AppLayout";
 import { DataIntegrityGuard } from "@/components/DataIntegrityGuard";
 import { GlobalErrorBoundary } from "@/components/ui/GlobalErrorBoundary";
@@ -27,6 +21,23 @@ import { scheduleOneSignalInit } from "@/lib/onesignal/oneSignalService";
 import { PERFORMANCE_CONFIG } from "@/config/appConfig";
 import { initializeSentry } from "@/lib/sentry";
 import { PageErrorBoundary } from "@/components/ui/error-boundary";
+
+/**
+ * Route-level code splitting (D-098): each page is its own chunk, loaded on
+ * demand. The signed-out landing (/) no longer pays for the signed-in app
+ * tree. Providers, the auth/session layer, the tab shell wrapper and the
+ * task modal stay eager (they are needed on every route or on first paint).
+ */
+const Auth = lazy(() => import("../features/auth/Auth"));
+const LegalPage = lazy(() => import("../features/pages/LegalPage"));
+const ProjectDetail = lazy(() => import("../features/projects/ProjectDetail"));
+const FriendProfile = lazy(() => import("../features/friends/pages/FriendProfile"));
+const Premium = lazy(() => import("../features/pages/Premium"));
+const NotFound = lazy(() => import("../features/pages/NotFound"));
+// MainTabsShell is a named export; adapt it for React.lazy.
+const MainTabsShell = lazy(() =>
+  import("../layout/MainTabsShell").then((m) => ({ default: m.MainTabsShell }))
+);
 /**
  * OneSignal Initializer - runs once on app load
  * Placed inside AuthProvider to ensure user context is available
@@ -137,6 +148,10 @@ const App = () => {
                 >
                   <TaskViewModalProvider>
                     <GlobalTaskViewModal />
+                    {/* Chunk loading fallback: routes are lazy (D-098). Blank-height
+                        keeps the settled layout stable; route boundaries already own
+                        their error states. */}
+                    <Suspense fallback={<div style={{ minHeight: "60vh" }} />}>
                     <Routes>
                       {/* Public routes - no authentication required */}
                       <Route path="/" element={<Landing><AppLayout><PageErrorBoundary><MainTabsShell /></PageErrorBoundary></AppLayout></Landing>} />
@@ -145,8 +160,11 @@ const App = () => {
                       <Route path="/privacy" element={<LegalPage kind="privacy" />} />
                       <Route path="/terms" element={<LegalPage kind="terms" />} />
 
-                      {/* Test routes - accessible in development */}
-                      <Route path="/test/toasts" element={<ToastTest />} />
+                      {/* Test routes - accessible in development only (prod builds
+                          tree-shake the tests/ import; the route answers 404 in prod). */}
+                      {import.meta.env.DEV && (
+                        <Route path="/test/toasts" element={<Suspense fallback={null}><ToastTest /></Suspense>} />
+                      )}
 
                       <Route
                         element={
@@ -166,6 +184,7 @@ const App = () => {
                       {/* Catch-all route - not protected (404 page) */}
                       <Route path="*" element={<NotFound />} />
                     </Routes>
+                    </Suspense>
                   </TaskViewModalProvider>
                 </BrowserRouter>
               </TooltipProvider>

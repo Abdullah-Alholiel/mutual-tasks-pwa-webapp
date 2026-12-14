@@ -63,6 +63,12 @@ jobs:
         # key role, cloud/VPS class mismatch) is still enforced.
         run: node scripts/check-bundle-config.mjs dist --ci
 
+      # D-098 part 2 (run 65): route-level code splitting cut the entry chunk
+      # 568 kB -> 304 kB. This gate keeps it split: a PR that statically
+      # re-imports a route page (or bloats the entry) fails on the budget.
+      - name: Bundle size gate (route split stays split)
+        run: node scripts/check-bundle-size.mjs dist
+
       - name: Bundle secret gate (service-role key must never ship)
         run: |
           # F2: secret VALUES in shipped JS. Sourcemaps excluded: supabase-js's own

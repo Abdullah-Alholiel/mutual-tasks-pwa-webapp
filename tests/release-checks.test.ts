@@ -26,6 +26,11 @@ const ROOT = resolve(__dirname, '..');
 const SMOKE = join(ROOT, 'scripts/run-release-smoke.py');
 const PROFILE_SMOKE = '/home/ubuntu/.hermes/profiles/momentum/scripts/momentum-smoke.py';
 const GATE = join(ROOT, 'scripts/check-bundle-config.mjs');
+const SIZE_GATE = join(ROOT, 'scripts/check-bundle-size.mjs');
+
+function runSizeGate(dir: string) {
+    return spawnSync('node', [SIZE_GATE, join(dir, 'dist')], { encoding: 'utf8' });
+}
 
 // scripts/run-release-smoke.py must at least be executable Python — a syntax
 // error would zero the release check in CI while every parity assertion
@@ -324,5 +329,84 @@ describe.runIf(profileAvailable)('run-release-smoke parity with the profile smok
         // (VPS trust + VPS filesystem). The wrapper must SAY so in its docstring.
         expect(repo).toMatch(/browser leg/);
         expect(repo).toMatch(/mail-keys|mail keys/i);
+    });
+});
+
+// ============================================================================
+// D-098 part 2: the JS size budget gate (route split stays split).
+// ============================================================================
+describe('bundle size gate — passing bundles', () => {
+    it('PASSES on a split bundle within the budgets', () => {
+        // 6 kB entry, 5 kB shell, 4 kB detail, plus unrelated chunks = 15 kB total,
+        // far under every ceiling in the gate.
+        const dir = makeDist({
+            'index-aaa.js': 'x'.repeat(6 * 1024),
+            'MainTabsShell-bbb.js': 'y'.repeat(5 * 1024),
+            'ProjectDetail-ccc.js': 'z'.repeat(4 * 1024),
+            'react-vendor-ddd.js': 'q'.repeat(1024),
+        });
+        try {
+            const r = runSizeGate(dir);
+            expect(r.status).toBe(0);
+            expect(r.stdout).toContain('bundle size gate: clean');
+        } finally {
+            rmSync(dir, { recursive: true, force: true });
+        }
+    });
+});
+
+describe('bundle size gate — regression classes must FAIL', () => {
+    it('FAILS when a route chunk collapses back into the entry (over budget)', () => {
+        // Entry 400 kB > 320 kB budget = the static-import regression class.
+        const dir = makeDist({
+            'index-aaa.js': 'x'.repeat(400 * 1024),
+            'MainTabsShell-bbb.js': 'y'.repeat(5 * 1024),
+            'ProjectDetail-ccc.js': 'z'.repeat(4 * 1024),
+        });
+        try {
+            const r = runSizeGate(dir);
+            expect(r.status).toBe(1);
+            expect(r.stderr).toContain('entry chunk');
+        } finally {
+            rmSync(dir, { recursive: true, force: true });
+        }
+    });
+
+    it('FAILS when a watched route chunk is missing entirely (route inlined away)', () => {
+        const dir = makeDist({ 'index-aaa.js': 'x'.repeat(10 * 1024) });
+        try {
+            const r = runSizeGate(dir);
+            expect(r.status).toBe(1);
+            expect(r.stderr).toContain('MainTabsShell-');
+        } finally {
+            rmSync(dir, { recursive: true, force: true });
+        }
+    });
+
+    it('FAILS when a watched route chunk appears twice (build-shape drift)', () => {
+        const dir = makeDist({
+            'index-aaa.js': 'x'.repeat(6 * 1024),
+            'MainTabsShell-bbb.js': 'y'.repeat(5 * 1024),
+            'MainTabsShell-ccc.js': 'w'.repeat(5 * 1024),
+            'ProjectDetail-ddd.js': 'z'.repeat(4 * 1024),
+        });
+        try {
+            const r = runSizeGate(dir);
+            expect(r.status).toBe(1);
+            expect(r.stderr).toContain('exactly one chunk');
+        } finally {
+            rmSync(dir, { recursive: true, force: true });
+        }
+    });
+
+    it('FAILS when dist/ is missing (gate ran before the build)', () => {
+        const dir = mkdtempSync(join(tmpdir(), 'l3-size-'));
+        try {
+            const r = runSizeGate(dir);
+            expect(r.status).toBe(1);
+            expect(r.stderr).toContain('not found');
+        } finally {
+            rmSync(dir, { recursive: true, force: true });
+        }
     });
 });
