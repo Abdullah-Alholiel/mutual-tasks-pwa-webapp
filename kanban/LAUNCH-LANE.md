@@ -398,6 +398,18 @@ production outranks the lane.
       CLOSED run 66: the files were already git-tracked (9 files in
       kanban/RUNS/20261201T2231Z-run41-evidence/, git ls-files confirms) — nothing untracked.
       RC re-stamp on 89948dc DONE run 66 (redeploy + spaced acceptance ×2 + RC on 917a3c6).
+      UPDATE 2026-12-15 run 67: **D-105 steps 1+3 DONE** (PR #68, squash b3a01d8, reviewer
+      glm-5.3 MERGE + 1 IMPORTANT fixed pre-merge) — send-email locked to the service key
+      (fail-closed, generic 403, checked before body read) + per-address magic-link cooldown
+      (3 live links, ≥10 min floor, neutral on login paths, 429+Retry-After on signup,
+      post-insert TOCTOU self-heal; hard DB guarantee = owner-gated follow-up). Companion:
+      profile momentum-smoke.py send-email leg accepts 400/401/403 (CI runner already did).
+      Gates tsc 0 / vitest 367/367 / build 0, CI green, full smoke 45/45 post-merge. NO
+      deploy (D-105 rule): the changes go live only with the functions-container deploy =
+      owner card D-20261203-08 (which already carries D-102 + the smoke flip). The row's
+      factory work is COMPLETE; the remaining leg is the owner deploy card only.
+      D-20261202-18/D-20261202-09 remainders are closed per earlier updates; D-20261202-06
+      follow-ups (Lighthouse-90) noted above.
 
 ## Growth lane (owner 2026-11-16; build AFTER L5 access rules, except G1 which may ride any run)
 

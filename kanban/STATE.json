@@ -28,10 +28,10 @@
     "green_streak": 1,
     "last_promote_outcome": "green"
   },
-  "notes": "Run 66 (2026-12-14 22:31Z): RC RE-STAMPED on 917a3c6 — PR #67 (89948dc, route splitting) had left the RC stale-by-commit; staging redeployed pinned-env (deploy bd219927, deploy smoke 12/12), full smoke 45/45 at run start, spaced acceptance 22:36:39Z + 22:45:05Z (both engines 8/8 x2, cleanup ZERO x2, aiProof workers-ai PASS x2, smoke.source=stamp). KC-13 re-dispositioned (promote pending, staging ~233 ahead of main); KC-16a satisfied (lazy-chunk flows 8/8 both engines both runs). run41-evidence residue: files were ALREADY git-tracked — lane note void, closed. No code lane item: the pick was the owed re-certification. Next: owner promote card D-20261203-07 answerable for 917a3c6; only owner-gated work remains otherwise (L7 pr-agent key, L8 read link, 004/005, D-20261203-08).",
-  "updated_at": "2026-12-15T17:33:00Z",
+  "notes": "Run 67 (2026-12-15 17:32Z): D-105 email lock-down factory half DONE — PR #68 merged (squash b3a01d8, +TOCTOU fix ada2604, reviewer glm-5.3 MERGE). send-email now service-key-only (fail-closed 403 before body read) + per-address magic-link cooldown (3 live links, >=10 min floor, neutral on login paths, 429 on signup, post-insert self-heal; hard DB guarantee = owner-gated follow-up). Companion: profile smoke send-email leg accepts 400/401/403 (MUST ride the same window as the functions deploy or smokes go red). Gates tsc 0 / vitest 367/367 / build 0, CI green, FULL SMOKE 45/45 post-merge. RC stays VALID on 917a3c6 — PR #68 touches only supabase/ edge functions (0 Pages-bundle commits; run-63 precedent extended). The changes are NOT live: functions container deploy = owner card D-20261203-08 (carries D-102 + D-105 + smoke flip). KC-13 re-dispositioned (promote pending, staging 244 ahead); KC-17 opened for the post-deploy checks. Worktree removed+pruned, local lane branch deleted. Next: owner promote card D-20261203-07 answerable for 917a3c6; then D-20261203-08 deploy; then 004 v3 + 005.",
+  "updated_at": "2026-12-15T18:20:00Z",
   "last_run_commits": [
-    "917a3c6"
+    "b3a01d8"
   ],
   "failure_reason": null,
   "job_failed": false
