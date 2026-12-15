@@ -1,5 +1,5 @@
 # VPS watchdog heartbeat
 
-last beat: 2026-12-15T17:55:38Z
+last beat: 2026-12-15T20:26:50Z
 source: momentum-scheduler health timer (heartbeat.sh), lane L9
 checked by: external uptime probe (GitHub Actions) + factory watchdog
