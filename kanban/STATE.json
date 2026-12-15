@@ -28,10 +28,10 @@
     "green_streak": 1,
     "last_promote_outcome": "green"
   },
-  "notes": "Run 67 (2026-12-15 17:32Z): D-105 email lock-down factory half DONE — PR #68 merged (squash b3a01d8, +TOCTOU fix ada2604, reviewer glm-5.3 MERGE). send-email now service-key-only (fail-closed 403 before body read) + per-address magic-link cooldown (3 live links, >=10 min floor, neutral on login paths, 429 on signup, post-insert self-heal; hard DB guarantee = owner-gated follow-up). Companion: profile smoke send-email leg accepts 400/401/403 (MUST ride the same window as the functions deploy or smokes go red). Gates tsc 0 / vitest 367/367 / build 0, CI green, FULL SMOKE 45/45 post-merge. RC stays VALID on 917a3c6 — PR #68 touches only supabase/ edge functions (0 Pages-bundle commits; run-63 precedent extended). The changes are NOT live: functions container deploy = owner card D-20261203-08 (carries D-102 + D-105 + smoke flip). KC-13 re-dispositioned (promote pending, staging 244 ahead); KC-17 opened for the post-deploy checks. Worktree removed+pruned, local lane branch deleted. Next: owner promote card D-20261203-07 answerable for 917a3c6; then D-20261203-08 deploy; then 004 v3 + 005.",
-  "updated_at": "2026-12-15T20:35:00Z",
+  "notes": "Run 68 (2026-12-15 20:35Z): maintenance + verification run, NO repo code change (deliberate — RC on 917a3c6 preserved for the pending promote). (1) KC-13 dispositioned: RC STILL VALID on 917a3c6 — zero Pages-bundle commits since certification (PR #68 touched only supabase/ functions; run-63 precedent extended); quick smoke 29/29, all four deployments healthy. Promote card D-20261203-07 SAFE TO ANSWER for 917a3c6. (2) t_f4ee1721 script half FIXED: sweep port-baseline diff deduped (comm contract restored; baseline 81→56, backup kept) + host-bound check rewritten onto docker ps (unprivileged-verifiable; old ss-based check was dead code); sweep re-run live, clean diff, 3 known findings, no new class. (3) t_b133b484 (zod) closed STALE — removed since PR #12. (4) Lane exhaustion made explicit: every remaining unchecked lane item (L0/L7/L8/L9/L10) is owner/promote-gated; staging 249 commits/23 days ahead of main. Lighthouse-90 tier-B work deliberately parked until after the promote (would stale the RC). Next: owner promote → momentum-release-promotion flow → KC-9/KC-13 promote legs → 004+005 owner sessions → D-20261203-08 deploy → KC-17 probes.",
+  "updated_at": "2026-12-15T21:10:00Z",
   "last_run_commits": [
-    "b3a01d8"
+    "828c304"
   ],
   "failure_reason": null,
   "job_failed": false
