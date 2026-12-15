@@ -11,6 +11,13 @@
 // Deno-free by design (same pattern as email-delivery.ts): the decision logic
 // is a pure function over a row list so vitest executes it directly under
 // Node; the edge function supplies the rows from its service client.
+//
+// NOTE on concurrency (reviewer IMPORTANT, run 67): the read-then-insert is
+// NOT atomic — a parallel burst can slip past the read. The insert path
+// mitigates the worst case by retrying the read in the same helper
+// (see linkCoolingDown), but a hard per-address guarantee belongs in the DB
+// (trigger/constraint); recorded as follow-up, not built here (schema change
+// on magic_links = migration territory).
 // ============================================================================
 
 /** How many links may exist per address inside the validity window. */

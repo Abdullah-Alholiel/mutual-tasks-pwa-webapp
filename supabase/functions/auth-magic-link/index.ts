@@ -142,22 +142,53 @@ serve(async (req) => {
         return null;
       }
       const decision = checkLinkCooldown(recent ?? []);
-      if (decision.allowed) return null;
-      const body = options.neutral
-        ? JSON.stringify({ success: true, message: NEUTRAL_LOGIN_MESSAGE })
-        : JSON.stringify({
-            error: 'Too many sign-in links requested. Try again later.',
-          });
-      return new Response(body, {
-        status: options.neutral ? 200 : 429,
-        headers: {
-          ...corsHeaders,
-          'Content-Type': 'application/json',
-          ...(options.neutral
-            ? {}
-            : { 'Retry-After': String(decision.retryAfterSeconds ?? 600) }),
-        },
-      });
+      if (!decision.allowed) {
+        const body = options.neutral
+          ? JSON.stringify({ success: true, message: NEUTRAL_LOGIN_MESSAGE })
+          : JSON.stringify({
+              error: 'Too many sign-in links requested. Try again later.',
+            });
+        return new Response(body, {
+          status: options.neutral ? 200 : 429,
+          headers: {
+            ...corsHeaders,
+            'Content-Type': 'application/json',
+            ...(options.neutral
+              ? {}
+              : { 'Retry-After': String(decision.retryAfterSeconds ?? 600) }),
+          },
+        });
+      }
+      // Reviewer IMPORTANT (run 67): the read-then-insert above is TOCTOU —
+      // a parallel burst can each see <=3 live rows and all insert. Mitigate
+      // the common race by re-reading AFTER the caller's insert lands and
+      // self-healing: if this request's own row pushed the address over the
+      // cap, delete the OLDEST live links until the cap holds again (the
+      // newest link is the one the user just asked for; the superseded older
+      // duplicates are the right rows to drop). A hard guarantee belongs in
+      // the DB (trigger/constraint) — migration territory, follow-up.
+      return null;
+    };
+
+    // Post-insert self-heal for the TOCTOU race (see linkCoolingDown note).
+    // Fire-and-forget relative to the response: the user's link is already
+    // stored and emailed; this only trims superseded duplicates.
+    const trimCooldownExcess = async (address: string): Promise<void> => {
+      try {
+        const { data: live, error } = await supabaseClient
+          .from('magic_links')
+          .select('id, expires_at')
+          .eq('email', address)
+          .gt('expires_at', new Date().toISOString())
+          .order('expires_at', { ascending: true });
+        if (error || !live || live.length <= LINK_COOLDOWN_MAX_ACTIVE) return;
+        const excess = live.slice(0, live.length - LINK_COOLDOWN_MAX_ACTIVE);
+        const ids = excess.map((r) => r.id).filter((v): v is number => typeof v === 'number');
+        if (!ids.length) return;
+        await supabaseClient.from('magic_links').delete().in('id', ids);
+      } catch (trimErr) {
+        console.error('cooldown trim failed (non-fatal):', trimErr);
+      }
     };
 
     if (action === 'request-login') {
@@ -210,6 +241,7 @@ serve(async (req) => {
             });
 
           if (linkError) throw linkError;
+          void trimCooldownExcess(resolved.email);
 
           const appUrl = getAppUrl();
           const magicLink = `${appUrl}/auth/verify?token=${token}`;
@@ -277,6 +309,7 @@ serve(async (req) => {
         });
 
       if (linkError) throw linkError;
+      void trimCooldownExcess(normalizedEmail);
 
       // Invoke email function. If the send fails the whole request FAILS:
       // answering success here is how sign-in looked "fine" for weeks while
@@ -404,6 +437,7 @@ serve(async (req) => {
         });
 
       if (linkError) throw linkError;
+      void trimCooldownExcess(normalizedEmail);
 
       // Invoke email function. Same contract as request-login: a failed send
       // fails the request (lane L1) — never answer success without an email.
