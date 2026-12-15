@@ -4,9 +4,9 @@
   "board": "momentum-factory",
   "phase": "P1",
   "phase_name": "Cloudflare Pages migration + hardening",
-  "last_run": 67,
-  "last_run_at": "2026-12-15T17:32:06Z",
-  "last_run_report": "kanban/RUNS/20261215T1732Z-run67.md",
+  "last_run": 68,
+  "last_run_at": "2026-12-15T20:35:00Z",
+  "last_run_report": "kanban/RUNS/20261215T2035Z-run68.md",
   "consecutive_skip_count": 0,
   "open_blockers": [
     "PROMOTE 2026-12-07 (run 52 UPDATE): POST-HOLD BATCH DONE — #54 #55 #57 #58 all merged (5b7a0ce → 7d0fba3 → 67858d9 → 7a7335a), D-106(3) release checks now target Pages production, staging redeployed pinned-env, FULL SMOKE 45/45, RC RE-STAMPED on 917a3c6 (2026-12-14T22:45Z; run 66 spaced acceptance 22:36Z+22:45Z, engines 8/8 x2, cleanup ZERO, aiProof workers-ai PASS; superseded the run-52 da76224 stamp; spaced acceptance 17:58/18:10 + final SMOKE_OK=1, both engines 8/8, cleanup ZERO, aiProof workers-ai PASS). Promote card D-20261203-07 is SAFE TO ANSWER for **917a3c6** (run 66 re-cert). Promote staging->main = OWNER-ONLY (PR staging->main, never push main). Until promoted: production cannot create a due-today task, lacks export-user-data + premium-interest functions, production AI stays dormant, 004 v3 + 005 CANNOT be applied (D-057 order: promote first), and the retargeted release-verify + uptime-probe schedule stay unexercised (they fire only from main).",
@@ -29,7 +29,7 @@
     "last_promote_outcome": "green"
   },
   "notes": "Run 67 (2026-12-15 17:32Z): D-105 email lock-down factory half DONE — PR #68 merged (squash b3a01d8, +TOCTOU fix ada2604, reviewer glm-5.3 MERGE). send-email now service-key-only (fail-closed 403 before body read) + per-address magic-link cooldown (3 live links, >=10 min floor, neutral on login paths, 429 on signup, post-insert self-heal; hard DB guarantee = owner-gated follow-up). Companion: profile smoke send-email leg accepts 400/401/403 (MUST ride the same window as the functions deploy or smokes go red). Gates tsc 0 / vitest 367/367 / build 0, CI green, FULL SMOKE 45/45 post-merge. RC stays VALID on 917a3c6 — PR #68 touches only supabase/ edge functions (0 Pages-bundle commits; run-63 precedent extended). The changes are NOT live: functions container deploy = owner card D-20261203-08 (carries D-102 + D-105 + smoke flip). KC-13 re-dispositioned (promote pending, staging 244 ahead); KC-17 opened for the post-deploy checks. Worktree removed+pruned, local lane branch deleted. Next: owner promote card D-20261203-07 answerable for 917a3c6; then D-20261203-08 deploy; then 004 v3 + 005.",
-  "updated_at": "2026-12-15T18:20:00Z",
+  "updated_at": "2026-12-15T20:35:00Z",
   "last_run_commits": [
     "b3a01d8"
   ],
