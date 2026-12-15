@@ -17,6 +17,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { mapEmailDelivery } from '../_shared/email-delivery.ts';
 import { isValidLoginHandle, resolveHandleToEmail, NEUTRAL_LOGIN_MESSAGE } from '../_shared/handle-login.ts';
 import { deliverMagicLink } from '../_shared/magic-link-delivery.ts';
+import { checkLinkCooldown, LINK_COOLDOWN_PENALTY_MS } from '../_shared/link-cooldown.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -118,6 +119,78 @@ serve(async (req) => {
       return Array.from(array, (byte) => byte.toString(16).padStart(2, '0')).join('');
     };
 
+    // D-105 step 3: per-address cooldown on link requests. Runs BEFORE any
+    // magic_links insert (email path, handle path, and request-signup).
+    // Counts only still-live links so expired rows never accumulate into a
+    // permanent block; refusal is neutral on the login paths (no existence
+    // oracle) and explicit on signup.
+    const linkCoolingDown = async (
+      address: string,
+      options: { neutral: boolean },
+    ): Promise<Response | null> => {
+      const windowStart = new Date(Date.now() - LINK_COOLDOWN_PENALTY_MS).toISOString();
+      const { data: recent, error } = await supabaseClient
+        .from('magic_links')
+        .select('expires_at')
+        .eq('email', address)
+        .gt('expires_at', windowStart);
+      if (error) {
+        // Fail OPEN on the cooldown READ only: the insert itself is still
+        // guarded by the DB, and sign-in availability outranks rate-limit
+        // strictness when our own query is broken.
+        console.error('cooldown read failed (fail-open):', error.message);
+        return null;
+      }
+      const decision = checkLinkCooldown(recent ?? []);
+      if (!decision.allowed) {
+        const body = options.neutral
+          ? JSON.stringify({ success: true, message: NEUTRAL_LOGIN_MESSAGE })
+          : JSON.stringify({
+              error: 'Too many sign-in links requested. Try again later.',
+            });
+        return new Response(body, {
+          status: options.neutral ? 200 : 429,
+          headers: {
+            ...corsHeaders,
+            'Content-Type': 'application/json',
+            ...(options.neutral
+              ? {}
+              : { 'Retry-After': String(decision.retryAfterSeconds ?? 600) }),
+          },
+        });
+      }
+      // Reviewer IMPORTANT (run 67): the read-then-insert above is TOCTOU —
+      // a parallel burst can each see <=3 live rows and all insert. Mitigate
+      // the common race by re-reading AFTER the caller's insert lands and
+      // self-healing: if this request's own row pushed the address over the
+      // cap, delete the OLDEST live links until the cap holds again (the
+      // newest link is the one the user just asked for; the superseded older
+      // duplicates are the right rows to drop). A hard guarantee belongs in
+      // the DB (trigger/constraint) — migration territory, follow-up.
+      return null;
+    };
+
+    // Post-insert self-heal for the TOCTOU race (see linkCoolingDown note).
+    // Fire-and-forget relative to the response: the user's link is already
+    // stored and emailed; this only trims superseded duplicates.
+    const trimCooldownExcess = async (address: string): Promise<void> => {
+      try {
+        const { data: live, error } = await supabaseClient
+          .from('magic_links')
+          .select('id, expires_at')
+          .eq('email', address)
+          .gt('expires_at', new Date().toISOString())
+          .order('expires_at', { ascending: true });
+        if (error || !live || live.length <= LINK_COOLDOWN_MAX_ACTIVE) return;
+        const excess = live.slice(0, live.length - LINK_COOLDOWN_MAX_ACTIVE);
+        const ids = excess.map((r) => r.id).filter((v): v is number => typeof v === 'number');
+        if (!ids.length) return;
+        await supabaseClient.from('magic_links').delete().in('id', ids);
+      } catch (trimErr) {
+        console.error('cooldown trim failed (non-fatal):', trimErr);
+      }
+    };
+
     if (action === 'request-login') {
       const { email, handle } = data;
 
@@ -145,7 +218,12 @@ serve(async (req) => {
 
         const resolved = await resolveHandleToEmail(supabaseClient, handle);
 
+        // D-105 step 3: cooldown BEFORE token/insert. Neutral body on refusal
+        // (same as the miss path — no existence oracle, no cooldown oracle).
         if (resolved) {
+          const cooling = await linkCoolingDown(resolved.email, { neutral: true });
+          if (cooling) return cooling;
+
           // Mirror the email path EXACTLY: token → magic_links row → link →
           // send-email. The stored row keeps the link reusable within its
           // 15-minute window, so a retry creates no duplicate accounts.
@@ -163,6 +241,7 @@ serve(async (req) => {
             });
 
           if (linkError) throw linkError;
+          void trimCooldownExcess(resolved.email);
 
           const appUrl = getAppUrl();
           const magicLink = `${appUrl}/auth/verify?token=${token}`;
@@ -214,6 +293,10 @@ serve(async (req) => {
       const token = generateToken();
       const expiresAt = new Date(Date.now() + MAGIC_LINK_EXPIRY_MS);
 
+      // D-105 step 3: cooldown BEFORE the insert (email login path).
+      const coolingLogin = await linkCoolingDown(normalizedEmail, { neutral: true });
+      if (coolingLogin) return coolingLogin;
+
       // Store magic link (use normalized email)
       const { error: linkError } = await supabaseClient
         .from('magic_links')
@@ -226,6 +309,7 @@ serve(async (req) => {
         });
 
       if (linkError) throw linkError;
+      void trimCooldownExcess(normalizedEmail);
 
       // Invoke email function. If the send fails the whole request FAILS:
       // answering success here is how sign-in looked "fine" for weeks while
@@ -335,6 +419,11 @@ serve(async (req) => {
       const token = generateToken();
       const expiresAt = new Date(Date.now() + MAGIC_LINK_EXPIRY_MS);
 
+      // D-105 step 3: cooldown BEFORE the insert (signup path — explicit 429;
+      // signup has no neutral-body contract to preserve).
+      const coolingSignup = await linkCoolingDown(normalizedEmail, { neutral: false });
+      if (coolingSignup) return coolingSignup;
+
       // Store magic link with signup data (use normalized email)
       const { error: linkError } = await supabaseClient
         .from('magic_links')
@@ -348,6 +437,7 @@ serve(async (req) => {
         });
 
       if (linkError) throw linkError;
+      void trimCooldownExcess(normalizedEmail);
 
       // Invoke email function. Same contract as request-login: a failed send
       // fails the request (lane L1) — never answer success without an email.

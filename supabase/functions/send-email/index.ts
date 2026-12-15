@@ -12,6 +12,10 @@ declare const Deno: {
 declare function serve(fn: (req: Request) => Promise<Response>): void;
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
+import {
+  isAuthorizedEmailCaller,
+  EMAIL_CALLER_FORBIDDEN,
+} from '../_shared/email-caller-auth.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -85,6 +89,22 @@ serve(async (req) => {
       status: 204,
       headers: corsHeaders
     });
+  }
+
+  // D-105 step 1: caller authorization. Only the application server
+  // (auth-magic-link, calling with the service role key) may send email.
+  // The browser's anon key — or any unauthenticated caller — gets 403
+  // BEFORE the body is read or MailJet is touched (F1 bug class).
+  const emailCallerAuth = isAuthorizedEmailCaller({
+    serviceRoleKey: Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+    authorizationHeader: req.headers.get('authorization'),
+  });
+  if (!emailCallerAuth) {
+    console.error('send-email: rejected unauthorized caller (missing/mismatched service key)');
+    return new Response(
+      JSON.stringify({ success: false, error: EMAIL_CALLER_FORBIDDEN }),
+      { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
   }
 
   try {
