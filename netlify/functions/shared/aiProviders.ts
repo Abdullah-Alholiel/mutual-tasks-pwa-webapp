@@ -92,7 +92,57 @@ export function workersAiRestConfig(env: Record<string, string | undefined> | un
 // Env switches (README step 7: plain env vars, safe defaults in code)
 // ---------------------------------------------------------------------------
 
-export const DEFAULT_OPENROUTER_MODEL = 'meta-llama/llama-3.3-70b-instruct:free';
+// D-119 (2026-12-16): the single default `meta-llama/llama-3.3-70b-instruct:free`
+// went DEAD on OpenRouter (0 live endpoints, probed 2026-12-02 and re-probed
+// 2026-12-16) — when Workers AI failed, users got no answer at all. Replaced by
+// an ORDERED LIST read from `AI_FALLBACK_MODELS` (comma-separated; the old
+// `AI_FALLBACK_MODEL` single model is still honored first for compatibility).
+// Default list = models verified live on 2026-12-16 via
+// GET https://openrouter.ai/api/v1/models/<id>/endpoints (1 endpoint each):
+//   1. google/gemma-4-31b-it:free      — instruct-tuned, 262k context, Google-supported
+//   2. z-ai/glm-5.3:free               — strong instruct model, 1M context
+//   3. nvidia/nemotron-3-ultra-550b-a55b:free — large instruct model, 1M context
+// scripts/check-ai-fallback-models.mjs (weekly security workflow) re-verifies
+// liveness and fails when the whole list is dead.
+export const DEFAULT_OPENROUTER_MODELS = [
+    'google/gemma-4-31b-it:free',
+    'z-ai/glm-5.3:free',
+    'nvidia/nemotron-3-ultra-550b-a55b:free',
+] as const;
+
+/** Back-compat: the FIRST default model (tests + older callers). */
+export const DEFAULT_OPENROUTER_MODEL = DEFAULT_OPENROUTER_MODELS[0];
+
+/** D-119: ordered fallback models — AI_FALLBACK_MODEL (legacy single) first,
+ *  then AI_FALLBACK_MODELS (comma-separated). An env-provided list REPLACES the
+ *  defaults entirely (same override semantics the old single AI_FALLBACK_MODEL
+ *  had — an operator pinning models must get exactly those); no env → defaults. */
+export function openRouterModels(env: Record<string, string | undefined> | undefined): string[] {
+    const legacy = env?.AI_FALLBACK_MODEL?.trim();
+    const list = env?.AI_FALLBACK_MODELS
+        ?.split(',')
+        .map((m) => m.trim())
+        .filter((m) => m.length > 0) ?? [];
+    const models = [...(legacy ? [legacy] : []), ...list];
+    return models.length > 0 ? models : [...DEFAULT_OPENROUTER_MODELS];
+}
+
+/**
+ * D-119 drill switch: AI_FORCE_FALLBACK=true skips Workers AI entirely and goes
+ * straight to the OpenRouter backup — so the fallback can be DRILLED on the
+ * staging preview without touching Cloudflare settings. Production MUST ignore
+ * the flag: it is honored only when CF_PAGES_BRANCH is present AND is not
+ * 'main' (reviewer fix, run 70 — a missing branch marker is treated as
+ * production, fail-closed: the drill flag can never fire where the branch is
+ * unknown, e.g. a misconfigured production env).
+ */
+export function forceFallbackRequested(env: Record<string, string | undefined> | undefined): boolean {
+    const flag = envFlag(env, 'AI_FORCE_FALLBACK', false);
+    if (!flag) return false;
+    const branch = env?.CF_PAGES_BRANCH?.trim();
+    // Fail-closed: only a KNOWN non-main branch (a real Pages preview) drills.
+    return branch !== undefined && branch !== '' && branch !== 'main';
+}
 
 function envFlag(env: Record<string, string | undefined> | undefined, name: string, def: boolean): boolean {
     const v = env?.[name];
@@ -416,11 +466,6 @@ export function validateProject(data: unknown): ValidatedProject | undefined {
     return project;
 }
 
-function openRouterModel(env: ProviderDeps['env']): string {
-    const v = env?.AI_FALLBACK_MODEL?.trim();
-    return v && v.length > 0 ? v : DEFAULT_OPENROUTER_MODEL;
-}
-
 function fallbackEnabled(env: ProviderDeps['env']): boolean {
     return envFlag(env, 'AI_FALLBACK_ENABLED', true);
 }
@@ -453,27 +498,39 @@ async function runChain(
     const chainDeadline = Date.now() + Math.min(CHAIN_BUDGET_MS, timeoutMs * 2);
     const remainingBudget = () => Math.max(0, chainDeadline - Date.now());
 
-    if (useN8n(deps)) {
+    // D-119 drill switch computed FIRST: AI_FORCE_FALLBACK=true on a
+    // NON-PRODUCTION deployment bypasses even the n8n auto-routing — the drill
+    // explicitly targets the OpenRouter backup path (staging preview has REST
+    // secrets so useN8n is false in practice; the bypass covers drill setups
+    // without any Workers AI transport).
+    const forced = forceFallbackRequested(env);
+    if (!forced && useN8n(deps)) {
         return { ok: false, error: 'N8N_MODE', exhausted: false, attempts: ['mode=n8n'] };
     }
-    // D-080: Workers AI now has TWO transports — the Pages `AI` binding (workerd)
-    // and the REST API (CF_ACCOUNT_ID + CF_AI_TOKEN, used when the binding is
-    // absent, e.g. Direct Upload deployments). With neither, auto mode already
-    // routed to n8n above; this catches workers-forced mode with no provider
-    // (reviewer MINOR run 34: a distinct error code — N8N_MODE would be wrong
-    // here since the operator explicitly left n8n behind).
-    const rest = workersAiRestConfig(env);
-    if (!hasAiBinding(deps) && !rest) {
+    // D-119 drill switch: AI_FORCE_FALLBACK=true on a NON-PRODUCTION deployment
+    // skips Workers AI entirely so the OpenRouter backup can be exercised live
+    // (production ignores the flag — forceFallbackRequested pins the branch).
+    const restCfg = workersAiRestConfig(env);
+    if (!forced && !hasAiBinding(deps) && !restCfg) {
+        // D-080: Workers AI has TWO transports — the Pages `AI` binding (workerd)
+        // and the REST API (CF_ACCOUNT_ID + CF_AI_TOKEN). With neither, auto mode
+        // already routed to n8n above; this catches workers-forced mode with no
+        // provider (reviewer MINOR run 34: a distinct error code — N8N_MODE would
+        // be wrong here since the operator explicitly left n8n behind). D-119: the
+        // force-fallback drill path deliberately CONTINUES to the fallback instead.
         return { ok: false, error: 'NO_AI_TRANSPORT', exhausted: false, attempts: [`mode=${providerMode(deps.env)}-no-transport`] };
     }
 
     let exhausted = false;
-    for (const a of cfAttempts) {
+    if (forced) {
+        attempts.push('workers-ai:forced-skip');
+    } else {
+        for (const a of cfAttempts) {
         const budget = remainingBudget();
         if (budget <= 0) { attempts.push(`${a.label}:skipped-chain-budget`); continue; }
         const r = hasAiBinding(deps)
             ? await callWorkersAi(deps.aiBinding as AiBinding, a.model, messages, a.maxTokens, Math.min(timeoutMs, budget))
-            : await callWorkersAiRest(rest!, a.model, messages, a.maxTokens, Math.min(timeoutMs, budget), deps.fetchImpl ?? fetch);
+            : await callWorkersAiRest(restCfg!, a.model, messages, a.maxTokens, Math.min(timeoutMs, budget), deps.fetchImpl ?? fetch);
         if (r.ok) {
             attempts.push(`${a.label}:ok`);
             texts.push({ ok: true, text: r.text });
@@ -488,29 +545,34 @@ async function runChain(
             if (r.reason === 'exhausted') exhausted = true;
             if (r.reason === 'exhausted') break; // skip remaining CF attempts, go to fallback
         }
+        }
     }
 
-    // OpenRouter fallback (README step 7) — only when enabled + key present + budget left.
+    // OpenRouter fallback (README step 7, D-119 ordered list) — only when enabled
+    // + key present + budget left. Models are tried in order within the SAME
+    // chain budget; the first that returns text wins.
     if (fallbackEnabled(env) && typeof env?.OPENROUTER_API_KEY === 'string' && env.OPENROUTER_API_KEY.length > 0) {
-        const budget = remainingBudget();
-        if (budget <= 0) {
-            attempts.push('openrouter:skipped-chain-budget');
-        } else {
-        const model = openRouterModel(env);
-        const r = await callOpenRouter(deps.fetchImpl ?? fetch, env.OPENROUTER_API_KEY, model, messages, fallbackMaxTokens, Math.min(timeoutMs, budget));
-        if (r.ok) {
-            attempts.push(`openrouter:${model}:ok`);
-            texts.push({ ok: true, text: r.text });
-            if (validate) {
-                const v = validate(texts);
-                if (v) return { ok: true, text: JSON.stringify(v), provider: 'openrouter', model, usage: r.usage, attempts };
-            } else {
-                return { ok: true, text: r.text, provider: 'openrouter', model, usage: r.usage, attempts };
+        const models = openRouterModels(env);
+        for (const model of models) {
+            const budget = remainingBudget();
+            if (budget <= 0) {
+                attempts.push('openrouter:skipped-chain-budget');
+                break;
             }
-        } else {
-            attempts.push(`openrouter:${model}:${r.reason}`);
-            if (r.reason === 'exhausted') exhausted = true;
-        }
+            const r = await callOpenRouter(deps.fetchImpl ?? fetch, env.OPENROUTER_API_KEY, model, messages, fallbackMaxTokens, Math.min(timeoutMs, budget));
+            if (r.ok) {
+                attempts.push(`openrouter:${model}:ok`);
+                texts.push({ ok: true, text: r.text });
+                if (validate) {
+                    const v = validate(texts);
+                    if (v) return { ok: true, text: JSON.stringify(v), provider: 'openrouter', model, usage: r.usage, attempts };
+                } else {
+                    return { ok: true, text: r.text, provider: 'openrouter', model, usage: r.usage, attempts };
+                }
+            } else {
+                attempts.push(`openrouter:${model}:${r.reason}`);
+                if (r.reason === 'exhausted') exhausted = true;
+            }
         }
     } else {
         attempts.push('openrouter:skipped-disabled-or-no-key');
