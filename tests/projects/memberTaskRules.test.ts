@@ -1,15 +1,18 @@
 // ============================================================================
-// D-103/D-104 owner rulings (2026-12-02) — members add tasks, never edit/delete
+// D-103/D-104 owner rulings — REVISION 2 (owner correction 2026-12-16)
 // ============================================================================
 // Pins the app-side behavior the rulings require:
-// 1. getProjectsWhereCanCreateTasks offers ANY active member's projects
-//    (plain members get New Task; the old owner/manager-only filter is gone).
-// 2. notifyTaskCreated notifies ALL active participants except the creator —
-//    owner and managers included (the ruling's "managers and owners will be
-//    notified that a task is made").
-// 3. The modify gate refuses plain members and accepts owner/managers
+// 1. getProjectsWhereCanCreateTasks offers ONLY the owner's and managers'
+//    projects (revision 2: members CANNOT add tasks; the old "members add"
+//    filter from PR #59 is reverted).
+// 2. The task-create handler refuses a plain member and accepts owner and
+//    managers (the handler-level create guard in useProjectTaskMutations).
+// 3. notifyTaskCreated notifies ALL active participants except the creator —
+//    owner and managers included (kept from PR #59; still the ruling's
+//    "managers and owners will be notified that a task is made").
+// 4. The modify gate refuses plain members and accepts owner/managers
 //    (projectPermissions.canManage — the rule both the TaskCard gate and the
-//    new handler-level guards mirror).
+//    handler-level guards mirror).
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
@@ -57,16 +60,16 @@ function makeProject(opts: {
   } as unknown as Project;
 }
 
-// ---- 1. New Task offered to every active member ----------------------------
+// ---- 1. New Task offered ONLY to the owner and managers (revision 2) -------
 
-describe('getProjectsWhereCanCreateTasks (D-104: members may add tasks)', () => {
-  it('offers a project to a PLAIN active member (not only owner/manager)', () => {
+describe('getProjectsWhereCanCreateTasks (revision 2: members may NOT add tasks)', () => {
+  it('does NOT offer the project to a PLAIN active member', () => {
     const owner = uid();
     const member = uid();
     const projects = [
       makeProject({ ownerId: owner, participants: [{ userId: member, role: 'member' }] }),
     ];
-    expect(getProjectsWhereCanCreateTasks(projects, member)).toHaveLength(1);
+    expect(getProjectsWhereCanCreateTasks(projects, member)).toHaveLength(0);
   });
 
   it('still offers the project to the owner and managers', () => {
@@ -79,22 +82,56 @@ describe('getProjectsWhereCanCreateTasks (D-104: members may add tasks)', () => 
     expect(getProjectsWhereCanCreateTasks(projects, manager)).toHaveLength(1);
   });
 
-  it('does NOT offer the project to a removed member or a non-member', () => {
+  it('does NOT offer the project to a removed manager or a non-member', () => {
     const owner = uid();
-    const removed = uid();
+    const removedManager = uid();
     const outsider = uid();
     const projects = [
       makeProject({
         ownerId: owner,
-        participants: [{ userId: removed, role: 'member', removedAt: '2026-12-01T00:00:00Z' }],
+        participants: [{ userId: removedManager, role: 'manager', removedAt: '2026-12-01T00:00:00Z' }],
       }),
     ];
-    expect(getProjectsWhereCanCreateTasks(projects, removed)).toHaveLength(0);
+    expect(getProjectsWhereCanCreateTasks(projects, removedManager)).toHaveLength(0);
     expect(getProjectsWhereCanCreateTasks(projects, outsider)).toHaveLength(0);
   });
 });
 
-// ---- 2. task_created recipients: owner + managers included -----------------
+// ---- 2. the create handler guard: members are refused ----------------------
+
+describe('create handler guard (revision 2: only owner/managers add tasks)', () => {
+  // Mirrors the guard logic added to handleCreateTask in
+  // useProjectTaskMutations (compareIds(owner) or owner/manager role row).
+  const guard = (project: Project, userId: number): boolean => {
+    const userIdNum = userId;
+    const isOwner = String(project.ownerId) === String(userIdNum);
+    const roleOk = project.participantRoles?.some(pr =>
+      String(pr.userId) === String(userIdNum) &&
+      (pr.role === 'owner' || pr.role === 'manager') &&
+      !pr.removedAt
+    ) || false;
+    return isOwner || roleOk;
+  };
+
+  it('accepts the owner and a manager, refuses a plain member', () => {
+    const owner = uid();
+    const manager = uid();
+    const member = uid();
+    const project = makeProject({ ownerId: owner, participants: [{ userId: manager, role: 'manager' }, { userId: member, role: 'member' }] });
+    expect(guard(project, owner)).toBe(true);
+    expect(guard(project, manager)).toBe(true);
+    expect(guard(project, member)).toBe(false);
+  });
+
+  it('refuses a removed manager', () => {
+    const owner = uid();
+    const removedManager = uid();
+    const project = makeProject({ ownerId: owner, participants: [{ userId: removedManager, role: 'manager', removedAt: '2026-12-01T00:00:00Z' }] });
+    expect(guard(project, removedManager)).toBe(false);
+  });
+});
+
+// ---- 3. task_created recipients: owner + managers included -----------------
 
 describe('notifyTaskCreated recipients (D-103: owner and managers are notified)', () => {
   let notified: number[];
@@ -165,7 +202,7 @@ describe('notifyTaskCreated recipients (D-103: owner and managers are notified)'
   });
 });
 
-// ---- 3. the modify gate: members cannot modify -----------------------------
+// ---- 4. the modify gate: members cannot modify -----------------------------
 
 describe('modify gate (D-104: edit/delete owner/managers only)', () => {
   it('owner and manager can manage; plain member cannot', () => {

@@ -526,10 +526,10 @@ const ProjectDetail = () => {
                 projectTasks.length === 0 ? (
                   <EmptyState
                     title="No tasks yet"
-                    description={isParticipant
+                    description={canManage
                       ? "Get started by creating your first task for this project."
                       : "There are no tasks in this project yet."}
-                    action={isParticipant ? {
+                    action={canManage ? {
                       label: "Create Task",
                       onClick: () => setShowTaskForm(true),
                       icon: <Plus className="w-4 h-4" />

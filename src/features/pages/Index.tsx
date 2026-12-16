@@ -483,6 +483,21 @@ const Index = ({ isInternalSlide: _isInternalSlide }: IndexProps) => {
         return;
       }
 
+      // Handler-level create guard (owner ruling 2026-12-16, revision 2 of
+      // D-103/D-104): only the project owner and managers may add tasks.
+      // Mirrors the edit/delete guards above; RLS (004y rev 2) backstops it.
+      const userIdNum = normalizeId(user.id);
+      const canCreateHere = compareIds(project.ownerId, userIdNum) ||
+        project.participantRoles?.some(pr =>
+          compareIds(pr.userId, userIdNum) && (pr.role === 'owner' || pr.role === 'manager') && !pr.removedAt
+        ) || false;
+      if (!canCreateHere) {
+        toast.error("You can't add tasks to this project.", {
+          description: 'Only the project owner and managers can add tasks.'
+        });
+        return;
+      }
+
       // Get all participant user IDs (creator + all active project members)
       const participantUserIds = getParticipatingUserIds(project, userId);
 

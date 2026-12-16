@@ -9,6 +9,7 @@ DROP POLICY IF EXISTS participants_delete_self_or_owner ON public.project_partic
 DROP POLICY IF EXISTS participants_delete_self_or_manager ON public.project_participants;
 CREATE POLICY participants_delete_self_or_manager ON public.project_participants FOR DELETE TO anon
   USING (user_id = (SELECT public.app_current_user_id()) OR project_id IN (SELECT public.managed_project_ids()));
+DROP POLICY IF EXISTS tasks_insert_manager ON public.tasks;
 DROP POLICY IF EXISTS tasks_insert_member ON public.tasks;
 CREATE POLICY tasks_insert_member ON public.tasks FOR INSERT TO anon
   WITH CHECK (project_id IN (SELECT public.member_project_ids()));
@@ -34,14 +35,6 @@ CREATE POLICY recurrence_update_member ON public.task_recurrence FOR UPDATE TO a
   WITH CHECK (EXISTS (SELECT 1 FROM public.tasks t WHERE t.id = task_id AND t.project_id IN (SELECT public.member_project_ids())));
 CREATE POLICY recurrence_delete_member ON public.task_recurrence FOR DELETE TO anon
   USING (EXISTS (SELECT 1 FROM public.tasks t WHERE t.id = task_id AND t.project_id IN (SELECT public.member_project_ids())));
-DROP POLICY IF EXISTS statuses_insert_own_manager_or_member ON public.task_statuses;
-DROP POLICY IF EXISTS statuses_insert_own_or_manager ON public.task_statuses;
-CREATE POLICY statuses_insert_own_or_manager ON public.task_statuses FOR INSERT TO anon
-  WITH CHECK (
-    (user_id = (SELECT public.app_current_user_id())
-     AND EXISTS (SELECT 1 FROM public.tasks t WHERE t.id = task_id AND t.project_id IN (SELECT public.visible_project_ids())))
-    OR EXISTS (SELECT 1 FROM public.tasks t WHERE t.id = task_id AND t.project_id IN (SELECT public.managed_project_ids()))
-  );
 DROP POLICY IF EXISTS friends_insert_own_edge ON public.friends;
 CREATE POLICY friends_insert_own_edge ON public.friends FOR INSERT TO anon
   WITH CHECK (user_id = (SELECT public.app_current_user_id()));
