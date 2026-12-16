@@ -4,9 +4,9 @@
   "board": "momentum-factory",
   "phase": "P1",
   "phase_name": "Cloudflare Pages migration + hardening",
-  "last_run": 69,
-  "last_run_at": "2026-12-16T17:31:30Z",
-  "last_run_report": "kanban/RUNS/20261216T1731Z-run69.md",
+  "last_run": 70,
+  "last_run_at": "2026-12-16T23:07:00Z",
+  "last_run_report": "kanban/RUNS/20261216T2231Z-run70.md",
   "consecutive_skip_count": 0,
   "open_blockers": 7,
   "pending_escalations": [],
@@ -20,12 +20,12 @@
     "green_streak": 1,
     "last_promote_outcome": "green"
   },
-  "notes": "Run 68 (2026-12-15 20:35Z): maintenance + verification run, NO repo code change (deliberate \u2014 RC on 917a3c6 preserved for the pending promote). (1) KC-13 dispositioned: RC STILL VALID on 917a3c6 \u2014 zero Pages-bundle commits since certification (PR #68 touched only supabase/ functions; run-63 precedent extended); quick smoke 29/29, all four deployments healthy. Promote card D-20261203-07 SAFE TO ANSWER for 917a3c6. (2) t_f4ee1721 script half FIXED: sweep port-baseline diff deduped (comm contract restored; baseline 81\u219256, backup kept) + host-bound check rewritten onto docker ps (unprivileged-verifiable; old ss-based check was dead code); sweep re-run live, clean diff, 3 known findings, no new class. (3) t_b133b484 (zod) closed STALE \u2014 removed since PR #12. (4) Lane exhaustion made explicit: every remaining unchecked lane item (L0/L7/L8/L9/L10) is owner/promote-gated; staging 249 commits/23 days ahead of main. Lighthouse-90 tier-B work deliberately parked until after the promote (would stale the RC). Next: owner promote \u2192 momentum-release-promotion flow \u2192 KC-9/KC-13 promote legs \u2192 004+005 owner sessions \u2192 D-20261203-08 deploy \u2192 KC-17 probes. | run 69 (2026-12-16): D-117 landed (PR #69, 793679e) \u2014 members CANNOT add tasks (rev 2); 004y rev2 rule files in repo (nothing applied); RC re-stamped fd5aa1b (spaced acc x2 green, smoke 45/45); promote card D-20261203-07 SAFE TO ANSWER for fd5aa1b (D-117 blocker cleared). Deferred: D-119 (next pick), D-120 (after promote). Browser proof member-side PASS, owner-side 3/4 (manager leg harness-blocked, KC-18c).",
-  "updated_at": "2026-12-15T21:10:00Z",
+  "notes": "Run 70 (2026-12-16 22:31-23:07Z): D-119 AI backup repair LANDED (PR #70, squash 177a90f) — ordered OpenRouter fallback list (3 live models verified 2026-12-16: gemma-4-31b/glm-5.3/nemotron-ultra), AI_FALLBACK_MODELS env override, AI_FORCE_FALLBACK preview-only drill switch (fail-closed on unknown branch), X-AI-Provider/X-AI-Model already carried, weekly report-only liveness check job, reviewer glm-5.3-flash MERGE-WITH-FIXES (2 IMPORTANTs + minors fixed pre-push). Toast copy (brief item 5) already fixed by D-081 — nothing to change. Gates tsc 0 / vitest 376/376 / build 0; CI gate+gitleaks+semgrep+ai-fallback-models PASS. Staging deployed pinned-env (9b52076c), deploy smoke 12/12, FULL SMOKE 45/45, spaced acceptance x2 green on 177a90f (22:59:05Z + 23:04:11Z, engines 8/8 both, cleanup ZERO, aiProof workers-ai PASS both), RC RE-STAMPED on 177a90f. Live probes: unauth AI endpoint 400 clean JSON, CORS allowlist correct. ALSO FIXED: prestate script crash (open_blockers int vs list, both call sites; verified exit 0 + full output). Promote card D-20261203-07 SAFE TO ANSWER for 177a90f. Live drill (AI_FORCE_FALLBACK on preview env) stays owner-side per brief. Deferred: D-120 (promote-gated). Next: owner promote -> release-verify first run -> 004 v3 + 005 applies -> D-20261203-08 functions deploy -> KC-17/KC-18 checks.",
+  "updated_at": "2026-12-16T23:07:00Z",
   "last_run_commits": [
-    "793679e",
-    "fd5aa1b"
+    "177a90f",
+    "2ecbf27"
   ],
-  "failure_reason": "run 70 died mid-run: report had SECTIONS_IN_PROGRESS, repo signals LOCK_STALE_DEAD(pid=0, age=33m), STATE_BEHIND_COMMITS(state=69, commits_mention=[70]) (automated close-out 2026-12-16T23:04Z)",
-  "job_failed": true
+  "failure_reason": null,
+  "job_failed": false
 }

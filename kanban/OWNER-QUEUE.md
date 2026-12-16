@@ -7,15 +7,17 @@ and strike the line by moving it to the resolved section below — never delete 
 ## Open
 
 - 2026-12-02 · **Promote Momentum to production?** (OWNER-ONLY: promote = PR staging→main,
-  never push main). **UPDATE run 69 (2026-12-16): the D-117 blocker is CLEARED and the RC is
-  REGENERATED on staging head fd5aa1b** — PR #69 (squash 793679e, D-117 revision 2: members
-  CANNOT add tasks) merged, staging deployed pinned-env, full smoke 45/45, spaced acceptance
-  17:49:23Z + 17:56:57Z green (engines 8/8 ×2, cleanup ZERO ×2, aiProof workers-ai PASS ×2,
-  smoke.source=stamp), RELEASE-CANDIDATE.md regenerated on fd5aa1b, real-browser proof on
-  staging: plain member sees NO New Task; owner adds a task via the UI. **The promote card D-20261203-07 is SAFE TO ANSWER for fd5aa1b.** Post-promote steps: release-verify first
- run (KC-13), PROBE_FULL_PROD=1, then 004 v3 + 005 applies (owner sessions; 004y is now
- revision 2 in the repo — members cannot add tasks). Earlier certification history:
- RELEASE-CANDIDATE.md was regenerated on **staging head dd5f935** (run 43):
+  never push main). **UPDATE run 70 (2026-12-16 23:0x): the RC is REGENERATED on staging head
+  177a90f** — PR #70 (squash 177a90f, D-119: ordered OpenRouter fallback list of 3 live
+  models + preview-only AI_FORCE_FALLBACK drill) merged on top of the D-117 fix, staging
+  deployed pinned-env (9b52076c), full smoke 45/45, spaced acceptance 22:59:05Z + 23:04:11Z
+  green (engines 8/8 ×2, cleanup ZERO ×2, aiProof workers-ai PASS ×2, smoke.source=stamp),
+  RELEASE-CANDIDATE.md regenerated on **177a90f**. **The promote card D-20261203-07 is SAFE
+  TO ANSWER for 177a90f.** Post-promote steps: release-verify first run (KC-13),
+  PROBE_FULL_PROD=1, then 004 v3 + 005 applies (owner sessions; 004y is revision 2 in the
+  repo — members cannot add tasks), then the D-20261203-08 functions deploy (KC-17).
+  Earlier certification history:
+  RELEASE-CANDIDATE.md was regenerated on **staging head dd5f935** (run 43):
   the due-today crash fix (PR #51) is live on staging and certified — acceptance green ×3 on
   dd5f935 (18:26:59, 18:28:33, final spaced 22:47 UTC; 8/8 both engines each, cleanup ZERO,
   aiProof workers-ai PASS), full smoke PASS, browser proof NO-error (run-42 evidence folder).
