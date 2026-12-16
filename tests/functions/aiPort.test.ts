@@ -45,6 +45,9 @@ import {
     hasAiBinding,
     workersAiRestConfig,
     DEFAULT_OPENROUTER_MODEL,
+    DEFAULT_OPENROUTER_MODELS,
+    openRouterModels,
+    forceFallbackRequested,
     PROJECT_USER_TEMPLATE,
     DESCRIPTION_PROMPT,
 } from '../../netlify/functions/shared/aiProviders';
@@ -180,7 +183,13 @@ describe('L4c provider chain — project generation', () => {
         expect(out.error).toBe('AI_EXHAUSTED');
         // Only ONE CF call: exhaustion skips the backup model.
         expect(binding.run).toHaveBeenCalledTimes(1);
-        expect(out.attempts).toEqual(['primary:exhausted', `openrouter:${DEFAULT_OPENROUTER_MODEL}:invalid-content`]);
+        // D-119: the ordered list tries EVERY default model before giving up.
+        expect(out.attempts).toEqual([
+            'primary:exhausted',
+            `openrouter:${DEFAULT_OPENROUTER_MODEL}:invalid-content`,
+            'openrouter:z-ai/glm-5.3:free:invalid-content',
+            'openrouter:nvidia/nemotron-3-ultra-550b-a55b:free:invalid-content',
+        ]);
     });
 
     it('mode=n8n short-circuits the chain even WITH a binding', async () => {
@@ -343,6 +352,110 @@ describe('L4c helpers', () => {
         expect(process.env.SOMETHING).toBe('str');
         delete (process.env as Record<string, unknown>).AI;
         delete process.env.SOMETHING;
+    });
+});
+
+// ============================================================================
+// D-119 (run 70): ordered OpenRouter backup list + preview-only force-fallback
+// drill switch. The single dead default model must never silently strand users
+// again: the chain tries AI_FALLBACK_MODEL (legacy) then AI_FALLBACK_MODELS
+// (comma list) then the defaults, in order, within the same chain budget;
+// AI_FORCE_FALLBACK=true skips Workers AI on non-production only.
+// ============================================================================
+describe('D-119 ordered fallback models', () => {
+    const okFetch = (content: string) =>
+        vi.fn(async (_u: string | URL | Request, _i?: RequestInit) =>
+            new Response(JSON.stringify({ choices: [{ message: { content } }], usage: { total_tokens: 7 } }),
+                { status: 200, headers: { 'Content-Type': 'application/json' } }));
+
+    it('openRouterModels: default list when no env; env list REPLACES defaults (operator pin = exact list)', () => {
+        expect(openRouterModels(undefined)).toEqual([...DEFAULT_OPENROUTER_MODELS]);
+        expect(openRouterModels({})).toEqual([...DEFAULT_OPENROUTER_MODELS]);
+        expect(openRouterModels({ AI_FALLBACK_MODEL: 'legacy/model:free' }))
+            .toEqual(['legacy/model:free']);
+        expect(openRouterModels({ AI_FALLBACK_MODELS: 'a/m:free, b/m:free ,,c/m:free' }))
+            .toEqual(['a/m:free', 'b/m:free', 'c/m:free']);
+        expect(openRouterModels({ AI_FALLBACK_MODEL: 'legacy/m:free', AI_FALLBACK_MODELS: 'x/m:free' }))
+            .toEqual(['legacy/m:free', 'x/m:free']);
+        // Blank/whitespace env values fall through to defaults.
+        expect(openRouterModels({ AI_FALLBACK_MODELS: '  , ,, ' })).toEqual([...DEFAULT_OPENROUTER_MODELS]);
+    });
+
+    it('list order: first model fails → second model answers (same chain budget)', async () => {
+        const binding = cfBinding([], { throwOn: [new Error('workers-ai down')] });
+        const urls: string[] = [];
+        const fetchMock = vi.fn(async (_u: string | URL | Request, _i?: RequestInit) => {
+            urls.push(String(_u));
+            const body = urls.length === 1
+                ? JSON.stringify({ choices: [{ message: { content: '' } }] }) // invalid content
+                : JSON.stringify({ choices: [{ message: { content: GOOD_PROJECT_TEXT } }], usage: { total_tokens: 9 } });
+            return new Response(body, { status: 200 });
+        });
+        const out = await generateProjectWithAI(
+            fastDeps(binding, { OPENROUTER_API_KEY: 'k', AI_FALLBACK_MODELS: 'first/model:free,second/model:free' }, fetchMock as unknown as typeof fetch),
+            'Learn guitar',
+        );
+        expect(out.ok).toBe(true);
+        if (!out.ok) return;
+        expect(out.provider).toBe('openrouter');
+        expect(out.model).toBe('second/model:free');
+        expect(out.usage?.total_tokens).toBe(9);
+        expect(out.attempts).toContain('openrouter:first/model:free:invalid-content');
+        expect(out.attempts).toContain('openrouter:second/model:free:ok');
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('force fallback honoured on PREVIEW (branch != main): Workers AI skipped, openrouter answers', async () => {
+        const binding = cfBinding([okProject]); // would succeed if consulted — must NOT be called
+        const fetchMock = okFetch(GOOD_PROJECT_TEXT);
+        const out = await generateProjectWithAI(
+            fastDeps(binding, { AI_FORCE_FALLBACK: 'true', CF_PAGES_BRANCH: 'staging', OPENROUTER_API_KEY: 'k' }, fetchMock as unknown as typeof fetch),
+            'Learn guitar',
+        );
+        expect(out.ok).toBe(true);
+        if (!out.ok) return;
+        expect(out.provider).toBe('openrouter');
+        expect(out.model).toBe(DEFAULT_OPENROUTER_MODEL);
+        expect(binding.run).not.toHaveBeenCalled();
+        expect(out.attempts).toContain('workers-ai:forced-skip');
+        expect(out.attempts).toContain(`openrouter:${DEFAULT_OPENROUTER_MODEL}:ok`);
+    });
+
+    it('force fallback IGNORED on PRODUCTION (CF_PAGES_BRANCH=main): Workers AI consulted first', async () => {
+        const binding = cfBinding([{ ...okProject, ...usage }]);
+        const fetchMock = okFetch(GOOD_PROJECT_TEXT);
+        const out = await generateProjectWithAI(
+            fastDeps(binding, { AI_FORCE_FALLBACK: 'true', CF_PAGES_BRANCH: 'main', OPENROUTER_API_KEY: 'k' }, fetchMock as unknown as typeof fetch),
+            'Learn guitar',
+        );
+        expect(out.ok).toBe(true);
+        if (!out.ok) return;
+        expect(out.provider).toBe('workers-ai');
+        expect(binding.run).toHaveBeenCalledTimes(1);
+        expect(fetchMock).not.toHaveBeenCalled();
+        expect(out.attempts).not.toContain('workers-ai:forced-skip');
+    });
+
+    it('forceFallbackRequested matrix: flag off → false; preview branch → true; main → false; no branch (local/test) → true', () => {
+        expect(forceFallbackRequested({})).toBe(false);
+        expect(forceFallbackRequested({ AI_FORCE_FALLBACK: 'false' })).toBe(false);
+        expect(forceFallbackRequested({ AI_FORCE_FALLBACK: 'true', CF_PAGES_BRANCH: 'staging' })).toBe(true);
+        expect(forceFallbackRequested({ AI_FORCE_FALLBACK: 'true', CF_PAGES_BRANCH: 'main' })).toBe(false);
+        expect(forceFallbackRequested({ AI_FORCE_FALLBACK: 'true' })).toBe(true); // drillable outside Pages
+        expect(forceFallbackRequested({ AI_FORCE_FALLBACK: 'true', CF_PAGES_BRANCH: '   ' })).toBe(true);
+        expect(forceFallbackRequested(undefined)).toBe(false);
+    });
+
+    it('forced drill with NO transport and NO key still refuses honestly (no silent success)', async () => {
+        const out = await generateProjectWithAI(
+            fastDeps(undefined, { AI_FORCE_FALLBACK: 'true', CF_PAGES_BRANCH: 'staging' }),
+            'x',
+        );
+        expect(out.ok).toBe(false);
+        if (out.ok) return;
+        expect(out.error).toBe('AI_NO_VALID_RESPONSE');
+        expect(out.attempts).toContain('workers-ai:forced-skip');
+        expect(out.attempts).toContain('openrouter:skipped-disabled-or-no-key');
     });
 });
 
