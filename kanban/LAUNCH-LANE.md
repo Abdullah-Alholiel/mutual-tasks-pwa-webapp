@@ -445,3 +445,9 @@ then L6 onward. Reason: access rules (L5) must be in place before the product is
 - old cloud data: copy or start
   fresh (Life OS D-20261113-34) · staging database project (A6) · Oracle bucket link (L8) ·
   lawyer review of privacy and terms (C6).
+
+## BACKLOG (later features, do not build without an owner go)
+
+- [ ] Member requests a task, a manager approves (owner ruling 2026-12-16: the replacement for
+      "members add tasks" — a request flow, NOT plain add; D-117 brief explicitly out of scope
+      for the 2026-12-16 release; recorded run 69, PR #69).

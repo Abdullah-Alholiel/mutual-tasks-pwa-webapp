@@ -1,57 +1,57 @@
 {
-  "time": "2026-12-14T22:45:05.569Z",
+  "time": "2026-12-16T17:56:57.186Z",
   "url": "https://staging.social-momentum-8zq.pages.dev",
   "engines": {
     "chromium": {
       "phase": "browser",
       "engine": "chromium",
       "url": "https://staging.social-momentum-8zq.pages.dev",
-      "time": "2026-12-14T22:44:14.624Z",
-      "projectName": "QA 2026-12-14T22:44 project",
+      "time": "2026-12-16T17:56:01.051Z",
+      "projectName": "QA 2026-12-16T17:56 project",
       "taskTitles": [
-        "QA 2026-12-14T22:44 task one",
-        "QA 2026-12-14T22:44 task rt"
+        "QA 2026-12-16T17:56 task one",
+        "QA 2026-12-16T17:56 task rt"
       ],
       "steps": [
         {
           "name": "app loads signed-out",
           "pass": true,
-          "ms": 622
+          "ms": 746
         },
         {
           "name": "sign in as @qa-bot (session token from DB)",
           "pass": true,
-          "ms": 582
+          "ms": 782
         },
         {
           "name": "create a project",
           "pass": true,
-          "ms": 1411
+          "ms": 2272
         },
         {
           "name": "add a task to the project",
           "pass": true,
-          "ms": 1095
+          "ms": 1472
         },
         {
           "name": "complete the task",
           "pass": true,
-          "ms": 3918
+          "ms": 2961
         },
         {
           "name": "second tab shows the new task after refocus/refetch",
           "pass": true,
-          "ms": 3259
+          "ms": 3273
         },
         {
           "name": "delete the project via UI",
           "pass": true,
-          "ms": 4790
+          "ms": 4875
         },
         {
           "name": "AR: legal page renders Arabic with dir=rtl",
           "pass": true,
-          "ms": 281
+          "ms": 255
         }
       ],
       "crossTab": "refocus",
@@ -61,52 +61,52 @@
       "phase": "browser",
       "engine": "webkit",
       "url": "https://staging.social-momentum-8zq.pages.dev",
-      "time": "2026-12-14T22:44:31.996Z",
-      "projectName": "QA 2026-12-14T22:44 project",
+      "time": "2026-12-16T17:56:19.986Z",
+      "projectName": "QA 2026-12-16T17:56 project",
       "taskTitles": [
-        "QA 2026-12-14T22:44 task one",
-        "QA 2026-12-14T22:44 task rt"
+        "QA 2026-12-16T17:56 task one",
+        "QA 2026-12-16T17:56 task rt"
       ],
       "steps": [
         {
           "name": "app loads signed-out",
           "pass": true,
-          "ms": 811
+          "ms": 937
         },
         {
           "name": "sign in as @qa-bot (session token from DB)",
           "pass": true,
-          "ms": 748
+          "ms": 828
         },
         {
           "name": "create a project",
           "pass": true,
-          "ms": 9270
+          "ms": 10594
         },
         {
           "name": "add a task to the project",
           "pass": true,
-          "ms": 3318
+          "ms": 3130
         },
         {
           "name": "complete the task",
           "pass": true,
-          "ms": 6313
+          "ms": 6898
         },
         {
           "name": "second tab shows the new task after refocus/refetch",
           "pass": true,
-          "ms": 4353
+          "ms": 4662
         },
         {
           "name": "delete the project via UI",
           "pass": true,
-          "ms": 6209
+          "ms": 6789
         },
         {
           "name": "AR: legal page renders Arabic with dir=rtl",
           "pass": true,
-          "ms": 418
+          "ms": 561
         }
       ],
       "crossTab": "refocus",
@@ -121,15 +121,15 @@
   },
   "sessionCreated": 0,
   "pass": true,
-  "commit": "917a3c6",
-  "deployedCommit": "917a3c6",
+  "commit": "fd5aa1b",
+  "deployedCommit": "fd5aa1b",
   "aiProof": {
     "pass": true,
-    "detail": "aiProof: PASS provider=workers-ai usage={\"prompt_tokens\":139,\"completion_tokens\":32,\"total_tokens\":171} desc=Review and validate AI-generated content for accuracy and coherence by December "
+    "detail": "aiProof: PASS provider=workers-ai usage={\"prompt_tokens\":139,\"completion_tokens\":29,\"total_tokens\":168} desc=Conduct AI proofreading for QA by December 16, 2026, at 5:55 PM."
   },
   "smoke": {
     "ok": true,
-    "commit": "917a3c6",
+    "commit": "fd5aa1b",
     "source": "stamp"
   }
 }
