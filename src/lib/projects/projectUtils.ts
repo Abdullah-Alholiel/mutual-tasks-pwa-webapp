@@ -139,13 +139,13 @@ export const getPublicProjects = (projects: Project[], userId: string | number):
 };
 
 /**
- * Get projects where the user can create tasks (any active member:
- * owner rulings 2026-12-02 — members may add tasks; edit/delete stays
- * owner/manager-only, so this list must NOT be reused for modify gates).
+ * Get projects where user can create tasks (only owner/manager roles)
+ * Revision 2 (owner ruling 2026-12-16): plain members may NOT add tasks —
+ * the request-a-task flow is a later feature and is NOT built here.
  *
  * @param projects - Array of projects
  * @param userId - The user ID to filter by
- * @returns Projects where the user is the owner or an active participant
+ * @returns Projects where user has owner or manager role
  */
 export const getProjectsWhereCanCreateTasks = (
   projects: Project[],
@@ -159,7 +159,9 @@ export const getProjectsWhereCanCreateTasks = (
     
     return p.participantRoles?.some(pr => {
       const prUserId = normalizeId(pr.userId);
-      return prUserId === userIdNum && !pr.removedAt;
+      return prUserId === userIdNum && 
+             (pr.role === 'owner' || pr.role === 'manager') && 
+             !pr.removedAt;
     }) || false;
   });
 };

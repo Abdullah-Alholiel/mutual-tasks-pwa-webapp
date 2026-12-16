@@ -440,6 +440,21 @@ export const useProjectTaskMutations = ({
     if (!projectWithParticipants || !user) return;
 
     const userId = normalizeId(user.id);
+    // Handler-level create guard (owner ruling 2026-12-16, revision 2 of
+    // D-103/D-104): only the project owner and managers may add tasks. The
+    // UI already hides New Task for plain members — this guard makes the
+    // handler refuse too, so a stale UI can never submit a member create.
+    const canCreate = compareIds(projectWithParticipants.ownerId, userId) ||
+      projectWithParticipants.participantRoles?.some(pr =>
+        compareIds(pr.userId, userId) && (pr.role === 'owner' || pr.role === 'manager') && !pr.removedAt
+      ) || false;
+    if (!canCreate) {
+      toast.error("You can't add tasks to this project.", {
+        description: 'Only the project owner and managers can add tasks.'
+      });
+      return;
+    }
+
     // Keep the user's chosen TIME-OF-DAY. Zeroing the due date to 00:00
     // (normalizeToStartOfDay) made every default-due task instantly "past":
     // useCreateTask/useCreateTaskWithStatuses reject dueDate < now-60s, so

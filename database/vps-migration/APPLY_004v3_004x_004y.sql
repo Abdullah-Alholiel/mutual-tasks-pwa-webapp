@@ -1,4 +1,4 @@
--- APPLY 004 v3 + 004x + 004y in ONE transaction (generated 2026-12-02; BEGIN/COMMIT lines of the three files removed).
+-- APPLY 004 v3 + 004x + 004y (revision 2) in ONE transaction (generated 2026-12-16; BEGIN/COMMIT lines of the three files removed).
 -- Run as postgres: psql -U postgres -v ON_ERROR_STOP=1 -f APPLY_004v3_004x_004y.sql
 -- lock_timeout: if a table lock cannot be had within 5 s the whole apply aborts and nothing changes.
 BEGIN;
@@ -806,6 +806,8 @@ NOTIFY pgrst, 'reload schema';
 -- ===================== 004y =====================
 -- 004y — owner rulings of 2026-12-02 on top of 004 v3 + 004x (Life OS D-20261202-12..17, D-20261123-01).
 -- Apply AFTER 004x, as postgres. DRAFT: psql-rehearsed on a scratch copy; NOT yet browser-gated.
+-- Revision 2 (2026-12-16): the owner corrected the task ruling in chat: members CANNOT add tasks; only the
+-- owner and managers add, edit and delete. ("Members request a task, a manager approves" is a later feature.)
 -- U = (SELECT public.app_current_user_id())
 
 -- (1) Only the project OWNER deletes a project (D-20261202-14). v3 allowed managers.
@@ -829,13 +831,15 @@ CREATE POLICY participants_delete_self_or_owner ON public.project_participants
     )
   );
 
--- (2) Tasks (D-20261202-16/17): any member may ADD a task (as themselves); only owner and managers
---     may change or delete a task, member-created ones included.
+-- (2) Tasks (owner, 2026-12-16; replaces D-20261202-16/17): only the owner and managers ADD, change or
+--     delete a task, and a task is always created as the caller. Plain members read tasks and write
+--     their own task_statuses / completion_logs.
 DROP POLICY IF EXISTS tasks_insert_member ON public.tasks;
-CREATE POLICY tasks_insert_member ON public.tasks
+DROP POLICY IF EXISTS tasks_insert_manager ON public.tasks;
+CREATE POLICY tasks_insert_manager ON public.tasks
   FOR INSERT TO anon
   WITH CHECK (
-    project_id IN (SELECT public.member_project_ids())
+    project_id IN (SELECT public.managed_project_ids())
     AND creator_id = (SELECT public.app_current_user_id())
   );
 DROP POLICY IF EXISTS tasks_update_member ON public.tasks;
@@ -872,35 +876,7 @@ CREATE POLICY recurrence_delete_manager ON public.task_recurrence
   USING (EXISTS (SELECT 1 FROM public.tasks t WHERE t.id = task_id
                  AND t.project_id IN (SELECT public.managed_project_ids())));
 
---     A member who adds a task also writes one status row per project member (createTaskAtomic).
---     Third branch: caller is a member of the task's project AND the target user is that project's
---     owner or an active participant.
-DROP POLICY IF EXISTS statuses_insert_own_or_manager ON public.task_statuses;
-DROP POLICY IF EXISTS statuses_insert_own_manager_or_member ON public.task_statuses;
-CREATE POLICY statuses_insert_own_manager_or_member ON public.task_statuses
-  FOR INSERT TO anon
-  WITH CHECK (
-    (
-      user_id = (SELECT public.app_current_user_id())
-      AND EXISTS (SELECT 1 FROM public.tasks t WHERE t.id = task_id
-                  AND t.project_id IN (SELECT public.visible_project_ids()))
-    )
-    OR EXISTS (SELECT 1 FROM public.tasks t WHERE t.id = task_id
-               AND t.project_id IN (SELECT public.managed_project_ids()))
-    OR EXISTS (
-      SELECT 1 FROM public.tasks t
-      JOIN public.projects p ON p.id = t.project_id
-      WHERE t.id = task_id
-        AND t.project_id IN (SELECT public.member_project_ids())
-        AND (
-          p.owner_id = task_statuses.user_id
-          OR EXISTS (SELECT 1 FROM public.project_participants pp
-                     WHERE pp.project_id = t.project_id
-                       AND pp.user_id = task_statuses.user_id
-                       AND pp.removed_at IS NULL)
-        )
-    )
-  );
+--     task_statuses INSERT stays as 004x left it (own row on a visible task, or owner/manager).
 
 -- (3) Friend requests cannot be forged (D-20261202-15): a request is always user_id = sender with
 --     status 'pending' (the column default is 'accepted'); only the RECIPIENT can change it, and only
