@@ -130,18 +130,18 @@ export function openRouterModels(env: Record<string, string | undefined> | undef
 /**
  * D-119 drill switch: AI_FORCE_FALLBACK=true skips Workers AI entirely and goes
  * straight to the OpenRouter backup — so the fallback can be DRILLED on the
- * staging preview without touching Cloudflare settings. Preview-only by
- * contract: production (CF_PAGES_BRANCH === 'main', or the Pages production
- * env marker CF_PAGES=1 with no branch) MUST ignore the flag.
+ * staging preview without touching Cloudflare settings. Production MUST ignore
+ * the flag: it is honored only when CF_PAGES_BRANCH is present AND is not
+ * 'main' (reviewer fix, run 70 — a missing branch marker is treated as
+ * production, fail-closed: the drill flag can never fire where the branch is
+ * unknown, e.g. a misconfigured production env).
  */
 export function forceFallbackRequested(env: Record<string, string | undefined> | undefined): boolean {
     const flag = envFlag(env, 'AI_FORCE_FALLBACK', false);
     if (!flag) return false;
     const branch = env?.CF_PAGES_BRANCH?.trim();
-    if (branch !== undefined && branch !== '') return branch !== 'main';
-    // No branch marker (e.g. local vitest): treat as non-production (drillable),
-    // matching the preview contract; unit tests pin the production cases.
-    return true;
+    // Fail-closed: only a KNOWN non-main branch (a real Pages preview) drills.
+    return branch !== undefined && branch !== '' && branch !== 'main';
 }
 
 function envFlag(env: Record<string, string | undefined> | undefined, name: string, def: boolean): boolean {
@@ -524,7 +524,8 @@ async function runChain(
     let exhausted = false;
     if (forced) {
         attempts.push('workers-ai:forced-skip');
-    } else for (const a of cfAttempts) {
+    } else {
+        for (const a of cfAttempts) {
         const budget = remainingBudget();
         if (budget <= 0) { attempts.push(`${a.label}:skipped-chain-budget`); continue; }
         const r = hasAiBinding(deps)
@@ -543,6 +544,7 @@ async function runChain(
             attempts.push(`${a.label}:${r.reason}`);
             if (r.reason === 'exhausted') exhausted = true;
             if (r.reason === 'exhausted') break; // skip remaining CF attempts, go to fallback
+        }
         }
     }
 

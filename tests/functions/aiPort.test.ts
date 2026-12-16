@@ -436,13 +436,15 @@ describe('D-119 ordered fallback models', () => {
         expect(out.attempts).not.toContain('workers-ai:forced-skip');
     });
 
-    it('forceFallbackRequested matrix: flag off → false; preview branch → true; main → false; no branch (local/test) → true', () => {
+    it('forceFallbackRequested matrix: flag off → false; preview branch → true; main → false; missing/blank branch → FALSE (fail-closed, reviewer run 70)', () => {
         expect(forceFallbackRequested({})).toBe(false);
         expect(forceFallbackRequested({ AI_FORCE_FALLBACK: 'false' })).toBe(false);
         expect(forceFallbackRequested({ AI_FORCE_FALLBACK: 'true', CF_PAGES_BRANCH: 'staging' })).toBe(true);
         expect(forceFallbackRequested({ AI_FORCE_FALLBACK: 'true', CF_PAGES_BRANCH: 'main' })).toBe(false);
-        expect(forceFallbackRequested({ AI_FORCE_FALLBACK: 'true' })).toBe(true); // drillable outside Pages
-        expect(forceFallbackRequested({ AI_FORCE_FALLBACK: 'true', CF_PAGES_BRANCH: '   ' })).toBe(true);
+        // Fail-closed: an unknown/misconfigured environment (no branch marker) is
+        // treated as production — the drill flag can never fire there.
+        expect(forceFallbackRequested({ AI_FORCE_FALLBACK: 'true' })).toBe(false);
+        expect(forceFallbackRequested({ AI_FORCE_FALLBACK: 'true', CF_PAGES_BRANCH: '   ' })).toBe(false);
         expect(forceFallbackRequested(undefined)).toBe(false);
     });
 
@@ -456,6 +458,16 @@ describe('D-119 ordered fallback models', () => {
         expect(out.error).toBe('AI_NO_VALID_RESPONSE');
         expect(out.attempts).toContain('workers-ai:forced-skip');
         expect(out.attempts).toContain('openrouter:skipped-disabled-or-no-key');
+    });
+
+    it('forced flag on an environment with NO branch marker is IGNORED (fail-closed, reviewer run 70)', async () => {
+        const binding = cfBinding([{ ...okProject, ...usage }]);
+        const out = await generateProjectWithAI(fastDeps(binding, { AI_FORCE_FALLBACK: 'true' }), 'Learn guitar');
+        expect(out.ok).toBe(true);
+        if (!out.ok) return;
+        expect(out.provider).toBe('workers-ai'); // flag ignored → normal chain
+        expect(binding.run).toHaveBeenCalledTimes(1);
+        expect(out.attempts).not.toContain('workers-ai:forced-skip');
     });
 });
 

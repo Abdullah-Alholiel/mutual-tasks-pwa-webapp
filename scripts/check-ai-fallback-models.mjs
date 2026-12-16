@@ -6,28 +6,43 @@
 // meta-llama/llama-3.3-70b-instruct:free went to 0 endpoints and users got no
 // AI answer when Workers AI failed) must not repeat silently.
 //
-// Runs in the weekly security workflow (report-only there) and standalone:
-//   node scripts/check-ai-fallback-models.mjs
+// The default list is read from netlify/functions/shared/aiProviders.ts
+// (DEFAULT_OPENROUTER_MODELS) — SINGLE SOURCE OF TRUTH (reviewer MINOR, run 70):
+// CI validates exactly the list production uses. Explicit model ids on argv
+// replace the list (used for red-proofing):
 //   node scripts/check-ai-fallback-models.mjs meta-llama/llama-3.3-70b-instruct:free
-//     (explicit model ids on argv replace the default list; used for red-proofing)
 //
 // No secrets needed (public OpenRouter model catalog). Network failure = exit 2
 // (distinct from "models dead" exit 1) so CI flakiness never reads as an outage.
+// Per-model isolation (reviewer MINOR, run 70): one model's catalog error (e.g.
+// a renamed id answering 404) counts that model as dead-with-warning but never
+// masks the liveness signal of the others; only a TOTAL network failure exits 2.
 
-const DEFAULT_MODELS = [
-    'google/gemma-4-31b-it:free',
-    'z-ai/glm-5.3:free',
-    'nvidia/nemotron-3-ultra-550b-a55b:free',
-];
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const TS_PATH = fileURLToPath(new URL('../netlify/functions/shared/aiProviders.ts', import.meta.url));
+
+function defaultModelsFromSource() {
+    const src = readFileSync(TS_PATH, 'utf8');
+    const m = src.match(/DEFAULT_OPENROUTER_MODELS\s*=\s*\[([\s\S]*?)\]/);
+    if (!m) throw new Error('DEFAULT_OPENROUTER_MODELS not found in aiProviders.ts');
+    return [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]);
+}
 
 const argvModels = process.argv.slice(2).filter((m) => m.trim().length > 0);
-const models = argvModels.length > 0 ? argvModels : DEFAULT_MODELS;
+const models = argvModels.length > 0 ? argvModels : defaultModelsFromSource();
+if (models.length === 0) {
+    console.error('check-ai-fallback-models: no models to check (empty default list)');
+    process.exit(1);
+}
 
 async function liveEndpoints(model) {
     const resp = await fetch(`https://openrouter.ai/api/v1/models/${model}/endpoints`, {
         signal: AbortSignal.timeout(15_000),
     });
-    if (!resp.ok) return -1; // catalog error (e.g. unknown model id)
+    if (resp.status === 404) return 0; // unknown/removed model id = dead, not a network error
+    if (!resp.ok) return -1; // catalog error (rate limit, 5xx, ...)
     const data = await resp.json();
     const eps = data?.data?.endpoints;
     return Array.isArray(eps) ? eps.length : -1;
@@ -43,11 +58,14 @@ for (const model of models) {
         err = String(e?.message || e);
     }
     results.push({ model, count, err });
-    const label = count > 0 ? `LIVE (${count} endpoint${count === 1 ? '' : 's'})` : count === 0 ? 'DEAD (0 endpoints)' : `ERROR${err ? `: ${err}` : ''}`;
+    const label = count > 0 ? `LIVE (${count} endpoint${count === 1 ? '' : 's'})`
+        : count === 0 ? 'DEAD (0 endpoints or unknown id)'
+        : `ERROR${err ? `: ${err}` : ''}`;
     console.log(`${model}: ${label}`);
 }
 
-if (results.some((r) => r.count < 0)) {
+const networkBroken = results.every((r) => r.count < 0);
+if (networkBroken) {
     console.error('check-ai-fallback-models: catalog/network error — inconclusive (exit 2)');
     process.exit(2);
 }
