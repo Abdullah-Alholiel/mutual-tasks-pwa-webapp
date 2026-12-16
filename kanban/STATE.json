@@ -26,6 +26,6 @@
     "793679e",
     "fd5aa1b"
   ],
-  "failure_reason": null,
-  "job_failed": false
+  "failure_reason": "run 70 died mid-run: report had SECTIONS_IN_PROGRESS, repo signals LOCK_STALE_DEAD(pid=0, age=33m), STATE_BEHIND_COMMITS(state=69, commits_mention=[70]) (automated close-out 2026-12-16T23:04Z)",
+  "job_failed": true
 }
