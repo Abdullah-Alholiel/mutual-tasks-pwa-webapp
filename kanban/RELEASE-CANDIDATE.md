@@ -4,17 +4,23 @@ Generated automatically by scripts/acceptance (D-045 part 3).
 Promotion itself stays OWNER-APPROVED — this file is only the ready-to-promote signal
 that turns into the owner's "Promote Momentum to production?" card.
 
-- Time: 2026-12-16T17:56:57.186Z
-- Staging head: fd5aa1b
-- Deployed build certified: version.json commit fd5aa1b (= staging HEAD, enforced by the runner)
-- Full smoke: PASS at commit fd5aa1b
-- Signed-in AI proof: PASS — aiProof: PASS provider=workers-ai usage={"prompt_tokens":139,"completion_tokens":29,"total_tokens":168} desc=Conduct AI proofreading for QA by December 16, 2026, at 5:55 PM.
+- Time: 2026-12-16T23:04:11.914Z
+- Staging head: 177a90f
+- Deployed build certified: version.json commit 177a90f (= staging HEAD, enforced by the runner)
+- Full smoke: PASS at commit 177a90f
+- Signed-in AI proof: PASS — aiProof: PASS provider=workers-ai usage={"prompt_tokens":139,"completion_tokens":21,"total_tokens":160} desc=Review AI-generated content for accuracy and coherence by December 16, 2026.
 - Acceptance: last two runs green (both engines, EN+AR, zero-leftover cleanup, AI proof)
 - Smoke source: stamp
 
 ## Commit range (main..staging)
 
 ```
+177a90f feat(ai): D-119 ordered OpenRouter fallback list + preview-only force-fallback drill (#70)
+c48ccda docs(kanban): run 70 — started (D-119 picked; prestate script crash noted)
+f412480 chore(monitoring): heartbeat beat 2026-12-16T21:38:07Z
+b9e9ae4 chore(monitoring): heartbeat beat 2026-12-16T19:06:54Z
+0baee14 docs(kanban): run 69 — findings + close-out finalized
+1b489ed docs(kanban): run 69 — D-117 landed (PR #69, 793679e): members cannot add tasks; RC re-stamped fd5aa1b; promote card answerable
 fd5aa1b docs(kanban): run 69 — PR #69 merged (793679e), staging deploy next
 793679e fix(projects): members cannot add tasks — owner/manager only (D-117 revision 2) (#69)
 d767134 docs(kanban): run 69 — started
@@ -29,12 +35,6 @@ b6f1d45 chore(monitoring): heartbeat beat 2026-12-16T04:00:07Z
 ea0fd80 chore(monitoring): heartbeat beat 2026-12-16T01:29:05Z
 82285ea chore(monitoring): heartbeat beat 2026-12-15T22:57:53Z
 fe5e8da docs(kanban): run 68 — RC re-verified valid on 917a3c6, sweep script fixed (t_f4ee1721), zod card closed stale
-828c304 docs(kanban): run 68 — started
-a545bfb chore(monitoring): heartbeat beat 2026-12-15T20:26:50Z
-ec69a1b chore(monitoring): heartbeat beat 2026-12-15T17:55:38Z
-bfde62f docs(kanban): run 67 — PR #68 merged (D-105 email lock-down), KC-17 opened, promote card answerable for 917a3c6
-b3a01d8 feat(security): lock send-email to the service key + magic-link cooldown (D-105) (#68)
-f218d0e docs(kanban): run 67 — started
 ```
 
 ## Plain-language change list
