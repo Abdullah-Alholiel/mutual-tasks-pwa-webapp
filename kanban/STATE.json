@@ -4,9 +4,9 @@
   "board": "momentum-factory",
   "phase": "P1",
   "phase_name": "Cloudflare Pages migration + hardening",
-  "last_run": 70,
-  "last_run_at": "2026-12-16T23:07:00Z",
-  "last_run_report": "kanban/RUNS/20261216T2231Z-run70.md",
+  "last_run": 71,
+  "last_run_at": "2026-12-17T16:05:00Z",
+  "last_run_report": "kanban/RUNS/20261217T1605Z-run71.md",
   "consecutive_skip_count": 0,
   "open_blockers": 7,
   "pending_escalations": [],
@@ -20,8 +20,8 @@
     "green_streak": 1,
     "last_promote_outcome": "green"
   },
-  "notes": "Run 70 (2026-12-16 22:31-23:07Z): D-119 AI backup repair LANDED (PR #70, squash 177a90f) — ordered OpenRouter fallback list (3 live models verified 2026-12-16: gemma-4-31b/glm-5.3/nemotron-ultra), AI_FALLBACK_MODELS env override, AI_FORCE_FALLBACK preview-only drill switch (fail-closed on unknown branch), X-AI-Provider/X-AI-Model already carried, weekly report-only liveness check job, reviewer glm-5.3-flash MERGE-WITH-FIXES (2 IMPORTANTs + minors fixed pre-push). Toast copy (brief item 5) already fixed by D-081 — nothing to change. Gates tsc 0 / vitest 376/376 / build 0; CI gate+gitleaks+semgrep+ai-fallback-models PASS. Staging deployed pinned-env (9b52076c), deploy smoke 12/12, FULL SMOKE 45/45, spaced acceptance x2 green on 177a90f (22:59:05Z + 23:04:11Z, engines 8/8 both, cleanup ZERO, aiProof workers-ai PASS both), RC RE-STAMPED on 177a90f. Live probes: unauth AI endpoint 400 clean JSON, CORS allowlist correct. ALSO FIXED: prestate script crash (open_blockers int vs list, both call sites; verified exit 0 + full output). Promote card D-20261203-07 SAFE TO ANSWER for 177a90f. Live drill (AI_FORCE_FALLBACK on preview env) stays owner-side per brief. Deferred: D-120 (promote-gated). Next: owner promote -> release-verify first run -> 004 v3 + 005 applies -> D-20261203-08 functions deploy -> KC-17/KC-18 checks.",
-  "updated_at": "2026-12-16T23:07:00Z",
+  "notes": "Run 70 (2026-12-16 22:31-23:07Z): D-119 AI backup repair LANDED (PR #70, squash 177a90f) \u2014 ordered OpenRouter fallback list (3 live models verified 2026-12-16: gemma-4-31b/glm-5.3/nemotron-ultra), AI_FALLBACK_MODELS env override, AI_FORCE_FALLBACK preview-only drill switch (fail-closed on unknown branch), X-AI-Provider/X-AI-Model already carried, weekly report-only liveness check job, reviewer glm-5.3-flash MERGE-WITH-FIXES (2 IMPORTANTs + minors fixed pre-push). Toast copy (brief item 5) already fixed by D-081 \u2014 nothing to change. Gates tsc 0 / vitest 376/376 / build 0; CI gate+gitleaks+semgrep+ai-fallback-models PASS. Staging deployed pinned-env (9b52076c), deploy smoke 12/12, FULL SMOKE 45/45, spaced acceptance x2 green on 177a90f (22:59:05Z + 23:04:11Z, engines 8/8 both, cleanup ZERO, aiProof workers-ai PASS both), RC RE-STAMPED on 177a90f. Live probes: unauth AI endpoint 400 clean JSON, CORS allowlist correct. ALSO FIXED: prestate script crash (open_blockers int vs list, both call sites; verified exit 0 + full output). Promote card D-20261203-07 SAFE TO ANSWER for 177a90f. Live drill (AI_FORCE_FALLBACK on preview env) stays owner-side per brief. Deferred: D-120 (promote-gated). Next: owner promote -> release-verify first run -> 004 v3 + 005 applies -> D-20261203-08 functions deploy -> KC-17/KC-18 checks.",
+  "updated_at": "2026-12-17T16:05:00Z",
   "last_run_commits": [
     "177a90f",
     "2ecbf27"
