@@ -5,26 +5,26 @@
   "phase": "P1",
   "phase_name": "Cloudflare Pages migration + hardening",
   "last_run": 71,
-  "last_run_at": "2026-12-17T16:05:00Z",
+  "last_run_at": "2026-12-17T17:55:00Z",
   "last_run_report": "kanban/RUNS/20261217T1605Z-run71.md",
   "consecutive_skip_count": 0,
-  "open_blockers": 7,
+  "open_blockers": 6,
   "pending_escalations": [],
   "in_review_items": [],
   "last_promote": {
-    "date": "2026-11-22",
-    "merge_sha": "a639872",
-    "pr": 30,
-    "decision": "D-064 owner-approved 'do it' (2026-11-22) + D-066 order: new app version first, then 004 right after",
-    "verified": "Pages PRODUCTION deploy 8dc06f40: full smoke 12/12 on social-momentum-8zq.pages.dev; release-verify + security PASS on main",
+    "date": "2026-12-17",
+    "merge_sha": "6b3ab5f",
+    "pr": 71,
+    "decision": "owner-approved promote (owner merged PR staging->main himself, 2026-12-17 06:55Z)",
+    "verified": "release-verify first run RED = mid-deploy race (false positive, VPS re-run 10/10 + full smoke 45/45); uptime-probe green from main, drill #56 closed; Security+Semgrep green on main",
     "green_streak": 1,
-    "last_promote_outcome": "green"
+    "last_promote_outcome": "green-with-note (release-verify race false positive, follow-up queued)"
   },
-  "notes": "Run 70 (2026-12-16 22:31-23:07Z): D-119 AI backup repair LANDED (PR #70, squash 177a90f) \u2014 ordered OpenRouter fallback list (3 live models verified 2026-12-16: gemma-4-31b/glm-5.3/nemotron-ultra), AI_FALLBACK_MODELS env override, AI_FORCE_FALLBACK preview-only drill switch (fail-closed on unknown branch), X-AI-Provider/X-AI-Model already carried, weekly report-only liveness check job, reviewer glm-5.3-flash MERGE-WITH-FIXES (2 IMPORTANTs + minors fixed pre-push). Toast copy (brief item 5) already fixed by D-081 \u2014 nothing to change. Gates tsc 0 / vitest 376/376 / build 0; CI gate+gitleaks+semgrep+ai-fallback-models PASS. Staging deployed pinned-env (9b52076c), deploy smoke 12/12, FULL SMOKE 45/45, spaced acceptance x2 green on 177a90f (22:59:05Z + 23:04:11Z, engines 8/8 both, cleanup ZERO, aiProof workers-ai PASS both), RC RE-STAMPED on 177a90f. Live probes: unauth AI endpoint 400 clean JSON, CORS allowlist correct. ALSO FIXED: prestate script crash (open_blockers int vs list, both call sites; verified exit 0 + full output). Promote card D-20261203-07 SAFE TO ANSWER for 177a90f. Live drill (AI_FORCE_FALLBACK on preview env) stays owner-side per brief. Deferred: D-120 (promote-gated). Next: owner promote -> release-verify first run -> 004 v3 + 005 applies -> D-20261203-08 functions deploy -> KC-17/KC-18 checks.",
-  "updated_at": "2026-12-17T16:05:00Z",
+  "notes": "Run 71 (2026-12-17 16:05-17:55Z): THE OWNER PROMOTED (PR #71, main 6b3ab5f, 06:55Z) — first promote since 11-22, staging-ahead now 3. KC-9 CLOSED ok (uptime-probe fires from main, drill issue #56 closed 14:58:45Z). KC-13 CLOSED ok: release-verify's first run RED (run 49996111721) = mid-deploy race — the 2 failing legs (unauth export/premium 401 checks) hit the Pages deploy window 21s after merge (static shell 200-html/405); VPS re-run SMOKE 10/10 + full smoke 45/45 prove production healthy; follow-up queued: retry-once-after-90s guard (next lane candidate). D-120 LANDED (PR #72, squash eb68b5e): LINK_COOLDOWN_MAX_ACTIVE import fix + Deno.serve on both functions + new deployAsIs.test.ts red-proven 3/4 on old source; repo files byte-identical to live-ported copy except the allowed import fix (diff proof in PR). Gates tsc 0 / vitest 380/380 / build 0, CI green. Reviewer MERGE-WITH-FIXES (1 IMPORTANT declined on purpose: byte-identity requirement outranks the declare-block nit; supabase/ outside tsc -b). NOT deployed by design — functions deploy waits for owner card D-20261203-08 (now carries D-102+D-105+D-120). Hygiene: 5 stale worktrees + 6 merged lane branches removed. KC-18/KC-19 re-dispositioned (owner-session legs; KC-19 re-due 12-21 Monday security cron = first ai-fallback watch). KC-20 appended. Next: release-verify retry guard pick; owner decisions pending: D-20261203-08 deploy, 004 rev-2 + 005 prod apply + Y2a, AI_FORCE_FALLBACK drill, ASK-1 GATE.md review.",
+  "updated_at": "2026-12-17T17:55:00Z",
   "last_run_commits": [
-    "177a90f",
-    "2ecbf27"
+    "eb68b5e",
+    "4736498"
   ],
   "failure_reason": null,
   "job_failed": false
