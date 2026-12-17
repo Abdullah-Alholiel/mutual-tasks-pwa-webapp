@@ -52,13 +52,13 @@ SITES = [
     "https://social-momentum-8zq.pages.dev",       # Pages PRODUCTION
     "https://staging.social-momentum-8zq.pages.dev",  # Pages staging preview
 ]
-# Production today (pre-promote, run 43/44 blockers in OWNER-QUEUE) knowingly
-# lacks the export-user-data + premium-interest Pages functions (405/HTML) and
-# 005 premium_interest is not applied. Those legs pass on staging. Until the
-# promote lands, the probe does NOT page on them — it pages on the shared
-# legs (page/key/DB/CORS/functions) and on anything staging answers that
-# production SHOULD answer. After the promote: set PROBE_FULL_PROD=1.
-PRE_PROMOTE = os.environ.get("PROBE_FULL_PROD") != "1"
+# Production has carried the export-user-data + premium-interest Pages
+# functions since the 2026-12-17 promote (owner PR #71, main 6b3ab5f): the
+# 2026-12-17 20:25Z probe run from main answers 401 JSON on both (PASS), so
+# prod pages on EVERY failed leg now. The pre-promote suppression gating
+# (a mutable flag + a known-gap exception on those two legs) was the
+# run 43/44 owner-queue workaround for the old a639872 deployment and was
+# removed in run 72 (L9 remainder) — production legs are never muted again.
 
 
 def ensure_label():
@@ -170,15 +170,6 @@ def main():
             print(f"{'PASS' if ok else 'FAIL'}  {s}  {check}" +
                   (f"  [{detail}]" if detail and not ok else ""))
             if not ok:
-                if PRE_PROMOTE and "social-momentum-8zq.pages.dev" == s.replace(
-                        "https://", "").split("/")[0] and s.endswith(
-                        "social-momentum-8zq.pages.dev"):
-                    prod_known_pre_promote = (
-                        "PDPL export" in check or "premium interest" in check)
-                    if prod_known_pre_promote:
-                        print(f"      (known pre-promote gap on production — "
-                              f"recorded, does not page until PROBE_FULL_PROD=1)")
-                        continue
                 fail_lines.append(f"{s} :: {check} :: {detail}")
 
     hb_ok, hb_detail = check_heartbeat()
