@@ -10,14 +10,12 @@ declare const Deno: {
   env: { get(key: string): string | undefined };
 };
 
-declare function serve(fn: (req: Request) => Promise<Response>): void;
 
-import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { mapEmailDelivery } from '../_shared/email-delivery.ts';
 import { isValidLoginHandle, resolveHandleToEmail, NEUTRAL_LOGIN_MESSAGE } from '../_shared/handle-login.ts';
 import { deliverMagicLink } from '../_shared/magic-link-delivery.ts';
-import { checkLinkCooldown, LINK_COOLDOWN_PENALTY_MS } from '../_shared/link-cooldown.ts';
+import { checkLinkCooldown, LINK_COOLDOWN_PENALTY_MS, LINK_COOLDOWN_MAX_ACTIVE } from '../_shared/link-cooldown.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -78,7 +76,7 @@ function getAppUrl(): string {
   return 'https://social-momentum-8zq.pages.dev';
 }
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   // Handle CORS preflight
   if (req.method === 'OPTIONS') {
     return new Response(null, {
