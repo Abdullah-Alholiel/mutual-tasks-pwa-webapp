@@ -308,23 +308,33 @@ production outranks the lane.
       checksum proven, scratch-DB restore drill passed; D-084 superseded — factory must NOT build
       an upload script). REMAINS for the factory: a download-from-bucket restore drill (needs a
       one-day READ link from the owner, queued in OWNER-QUEUE).
-- [ ] L9 · Monitoring drill: injected failure reaches Telegram; external uptime probe (A10).
+- [x] L9 · Monitoring drill: injected failure reaches Telegram; external uptime probe (A10).
       UPDATE 2026-12-05 run 49: BUILT as PR #57 (OPEN per merge-hold D-107 — merges nothing):
       scripts/uptime-probe.py (GitHub Actions every 2 h + drill dispatch; reuses release-smoke
       legs; heartbeat-age check; episode-issue alert path) + scripts/heartbeat.sh stamped by
       every live watchdog run (first beat 3af40b3 on staging) + watchdog steps 0/2d (stale
       heartbeat + open episode issue → ⚠️ output → Telegram). DRILL PROVEN: probe opened issue
       #56 live, dedupe + bump + recovery verified; reviewer glm-5.3 DNM findings (2 CRITICAL)
-      fixed pre-push, CI green (gate/gitleaks/npm-audit/semgrep PASS). REMAINS for the tick:
- merge after the hold lifts, then the promote carries the workflow to main (schedule
- fires only from the default branch), then verify the first green run closes #56; set
- PROBE_FULL_PROD=1 post-promote so production's export/premium legs page too.
- UPDATE 2026-12-07 run 52: MERGED — PR #57 squash 67858d9 (conflict vs staging
- resolved in the lane worktree, docs file staging-wins; CI green on the merged head).
- STILL the same remainder: the promote carries the workflow to main, the first green
- run closes #56, PROBE_FULL_PROD=1. Also fixed in run 52: the #57 squash had
- REGRESSED the heartbeat stamp on staging (brought back the 12-05 beat, overwriting
- the 12-07 beats); re-stamped 17:55Z (57c7182) — watch beats resume (KC-10).
+      fixed pre-push, CI green (gate/gitleaks/npm-audit/semgrep PASS).
+      UPDATE 2026-12-07 run 52: MERGED — PR #57 squash 67858d9 (conflict vs staging
+      resolved in the lane worktree, docs file staging-wins; CI green on the merged head).
+      Also fixed in run 52: the #57 squash had
+      REGRESSED the heartbeat stamp on staging (brought back the 12-05 beat, overwriting
+      the 12-07 beats); re-stamped 17:55Z (57c7182) — watch beats resume (KC-10).
+      UPDATE 2026-12-17 run 71: promote carried the workflow to main (schedule fires);
+      first green run closed drill issue #56 (14:58:45Z) — KC-9 CLOSED ok.
+      DONE 2026-12-17 run 72 (LAST REMAINDER): the post-promote "PROBE_FULL_PROD=1" leg
+      is CLOSED by REMOVAL — PR #73 merged (squash 3cad517): the stale PRE_PROMOTE
+      suppression in scripts/uptime-probe.py (which muted production's export/premium
+      legs on FAIL) is deleted; production now pages on EVERY failed leg. Promote
+      proven live (2026-12-17 20:25Z main-run probe: 401 JSON on both prod legs PASS);
+      modified script probed 21/21 green from the VPS; 4 content-pin tests (red-proven
+      on BOTH mute classes: conditional continue + guarded append); reviewer
+      glm-5.3-flash MERGE-WITH-FIXES, the 1 IMPORTANT fixed pre-merge (812c54e).
+      NOTE: the muted version still runs in CI until the NEXT promote carries 3cad517
+      to main — dormant only (prod legs currently pass); no cron/action change needed.
+      L9 IS COMPLETE: probe live 2-hourly from main, alert path drill-proven (#56),
+      heartbeat watch live, prod legs page unconditionally.
 - [ ] L10 · Core-loop browser proof on staging then production, EN + AR (A11).
       UPDATE 2026-12-06 run 51: STAGING HALF PROVEN — the acceptance suite (plan F11: "the
       acceptance suite IS this proof's engine") ran the core loop green on staging twice on
