@@ -42,17 +42,21 @@ describe('uptime-probe: production legs are never muted', () => {
         expect(s).not.toMatch(/known pre-promote gap/);
     });
 
-    it('every FAIL leg appends to fail_lines (the paging path) with no continue-out', () => {
-        const s = src();
-        // The fail-collection block: prints each result, then appends failures.
-        const block = s.match(/if not ok:\s*\n\s*fail_lines\.append/);
-        expect(block).not.toBeNull();
-        // No `continue` between the FAIL print and the fail_lines append — a
-        // production-leg mute re-added as a conditional continue breaks this.
-        const printToAppend = s.match(
-            /print\(f"\{'PASS' if ok else 'FAIL'\}[^]*?fail_lines\.append/);
-        expect(printToAppend).not.toBeNull();
-        expect(printToAppend![0]).not.toContain('continue');
+    it('every FAIL leg appends to fail_lines (the paging path) with no condition', () => {
+        // The append must be UNCONDITIONED on failure: the first body line of
+        // every `if not ok:` block IS the bare fail_lines.append. This pins out
+        // BOTH mute styles: a `continue`/guard inserted before the append AND a
+        // re-anchored guarded append (`if not ok and <cond>: append`), either
+        // of which would silently re-mute production legs.
+        const bodies = [...src().matchAll(/if not ok:[^\n]*\n([ \t]*[^\n]*)/g)]
+            .map(m => m[1]);
+        expect(bodies.length).toBeGreaterThan(0);
+        for (const line of bodies) {
+            expect(line).toMatch(/fail_lines\.append\(/);
+            expect(line).not.toMatch(/\b(continue|return|raise|if |elif )\b/);
+        }
+        // No guarded single-line append form anywhere (mute without `continue`).
+        expect(src()).not.toMatch(/fail_lines\.append\([^)]*\)\s*(if|and|or)\b/);
     });
 
     it('pages on ALL production sites listed in SITES (both Pages origins present)', () => {
