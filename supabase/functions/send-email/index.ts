@@ -9,9 +9,7 @@ declare const Deno: {
   env: { get(key: string): string | undefined };
 };
 
-declare function serve(fn: (req: Request) => Promise<Response>): void;
 
-import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import {
   isAuthorizedEmailCaller,
   EMAIL_CALLER_FORBIDDEN,
@@ -83,7 +81,7 @@ const CopyLinkSection = ({ link, label }: { link: string, label: string }) => `
   </div>
 `;
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, {
       status: 204,
