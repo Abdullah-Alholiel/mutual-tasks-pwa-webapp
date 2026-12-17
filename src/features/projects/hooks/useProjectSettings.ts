@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from '@/components/ui/sonner';
 import type { Project, User } from '@/types';
 import { handleError } from '@/lib/errorUtils';
+import { compareIds } from '@/lib/idUtils';
 import { getDatabaseClient } from '@/db';
 import { useQueryClient } from '@tanstack/react-query';
 import type { ParticipantWithUser, ProjectPermissions } from './types';
@@ -134,8 +135,17 @@ export const useProjectSettings = ({
     if (!currentProject) return;
 
     try {
+      // Handler-level role guard: ONLY the owner may delete a project
+      // (owner rulings 2026-12-02: "only owners", D-104).
       const db = getDatabaseClient();
       const pId = typeof currentProject.id === 'string' ? parseInt(currentProject.id) : currentProject.id;
+      if (!user || !compareIds(currentProject.ownerId, user.id)) {
+        toast.error("You can't delete this project.", {
+          description: 'Only the project owner can delete a project.'
+        });
+        setShowDeleteProjectDialog(false);
+        return;
+      }
 
       // Notify participants about project deletion BEFORE the delete resolves:
       // push-target authorization (P1-6b) checks a live shared-project

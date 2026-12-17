@@ -1,0 +1,7 @@
+SIGNED-IN ok
+PROJECT created + opened
+TASK created (due today default)
+HOME_PAGE_ERROR: false
+PROJECTS_PAGE_ERROR: false
+CAPTURED 0 console/page errors (post-realtime):
+R42_PROOF: PASS

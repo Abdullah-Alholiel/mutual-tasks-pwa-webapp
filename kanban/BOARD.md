@@ -152,13 +152,113 @@ AI limits owner-only · Level A until P3 conditions met.
   not skipped silently. No code PR this run (lane item was a docs deliverable; stop-building
   line honored). Run 20 claims re-verified: /privacy EN+AR 200, legalContent.ts:5 real
   address, smoke reproduced. Report: kanban/RUNS/20261121T1734Z-run21.md
+- Run 23 (2026-11-22): **L4b steps 1–3 DONE — CLOUDFLARE PAGES IS PRODUCTION** — (run 22 died at
+  its checkpoint: skeleton committed 6d709d6, lock cleared by the pre-run script; this run picked
+  the lane up). Owner answered a 11-row decision batch (D-059…D-069, committed from the dirty
+  tree in checkpoint 14a5c7a); D-064 = the promote go, D-066 = order (new app version first,
+  004 right after). PR #30 promote (merge commit a639872, merge commit NOT squash — one
+  revertible unit): CI gate + gitleaks + GitGuardian green on the PR, release-verify +
+  security PASS on main post-merge. Production deploy to Pages --branch main from an isolated
+  merge-commit worktree with the pinned-env build (pins from the live bundle, never repo .env):
+  deployment 8dc06f40, STRICT bundle gate clean (chunk index-BWrObEOX.js, self-hosted address,
+  anon role), secret sweep clean, served-bundle grep 0 secrets / 0 netlify hosts, security
+  headers served (repo _headers match). FULL SMOKE 12/12 PASS on
+  https://social-momentum-8zq.pages.dev incl. signed-out-visitor-downloads-no-user-data (the
+  Netlify prod FAIL since 2026-11-11) + probes: unauth push 401 JSON, AI 400 function JSON,
+  served hash stable across polls. Gates re-run fresh this run: tsc -b 0 errors (97 baseline),
+  vitest 183/183, build exit 0. Local dist n8n/netlify host-grep hits inspected and ruled
+  BENIGN (legal-page prose naming past processors D-056 + legacy-n8n log string kept for
+  Netlify parity D-055; no hosts). L4b ticked (steps 4-5 remain: APP_URL switch = Claude/VPS,
+  Netlify 48 h fallback then owner-yes retirement). Report: kanban/RUNS/20261122T1735Z-run23.md
+
+- Run 24 (2026-11-22): **L0 residual FIX SHIPPED — sign-in first paint measured 8.56s → 1.09s** —
+  WebKit harness (Playwright 1.62.1 noble container, iPhone viewport, first time the 2.8 GB image
+  was actually pulled) against the LIVE PRODUCTION bundle measured the residual after PR #13:
+  DOM at 0.93s, sign-in visible only at 7.83s (SW install starting at `load` ≈0.3s still freezes
+  WebKit rAF through the entrance window); repeat visit 1.92s barely under the 2s bar. PR #31
+  (squash 7e90858, reviewer MERGE-WITH-FIXES, its 1 IMPORTANT — a vacuous race test — fixed
+  before merge): pwaRegister now registers the SW on TRUE IDLE (requestIdleCallback capped 2.5s /
+  first interaction / plain fallback, 8s register race kept), 9→10 new unit tests, vitest alias
+  for the virtual:pwa-register module. Staging re-measure after #31: cold STILL 8.56s → second
+  root cause proven: the mom-reveal CSS floor holds only 0.6s, then framer-motion inline
+  opacity:0 rules until its rAF loop runs. PR #32 (squash fdb02fc, reviewer MERGE, all MINOR):
+  opacity removed from the entrance initial props of the 4 sign-in wrappers (the lane's fix
+  direction (a): first paint must not depend on a JS animation). Post-merge pinned-env preview
+  deploy + FULL SMOKE 12/12 + WebKit: cold 1.09s, repeat 0.82s — BOTH <2s, PASS with margin.
+  Evidence JSON + screenshots: kanban/RUNS/20261122T2233Z-run24-evidence/. L0 stays UNCHECKED:
+  production still serves the pre-fix bundle (promote = owner decision); owner iPhone check +
+  D-063 diag readout remain. D-070 logged (default+48h-veto). Deferred worker requests (D-027,
+  no silence): D-068 production-plan refresh, D-069 Sentry CSP+setUser — not built, budget.
+  Report: kanban/RUNS/20261122T2233Z-run24.md
+
+- Run 30 (2026-11-25): **G1 SHIPPED (first growth-lane item) + AI break re-confirmed on two
+  fresh deploys** — PR #39 merged (squash 28675be, reviewer MERGE, 2 real MINORs fixed
+  pre-merge in cf81702): sign-in logo without tile (D-046) — glow/shadow/sheen/plate removed
+  (anti-slop), transparent assets mechanically derived from the brand icon
+  (scripts/derive-transparent-logo.py; dark variant recolors the near-black wordmark light for
+  the dark auth screen), 4 unit tests incl. byte-hash dark≠light. Real-browser proof on the
+  deployed preview (d73bdf1b, head d1b5633): light/dark/forced-rtl phone screenshots, NO tile,
+  wordmark readable both themes, old plate asset 0 hits
+  (kanban/RUNS/20261125T2231Z-run30-evidence/). PR #40 merged (48a5b0d): dead
+  useOneSignalPush hook deleted + diag banner v6 fix (both run-11 factory candidates CLOSED).
+  L4d twice-green attempt on final head d1b5633: engines 8/8 BOTH engines + cleanup ZERO +
+  freshness OK on both runs, aiProof FAIL http=204 BOTH runs — the Workers-AI binding is still
+  not attached (owner action from run 29 pending; 204-empty = legacy n8n branch answering,
+  netlify/functions/ai-generated-description.ts:205-207). RC correctly withheld; L4d stays
+  open, mechanically owner-blocked. Full smoke 12/12 twice. Gates fresh: vitest 210/210,
+  tsc 97=baseline, build 0. Report: kanban/RUNS/20261125T2231Z-run30.md
+
+- Run 39 (2026-11-30): **D-091 SHIPPED — 004 v3 merged (PR #49, squash fa9d9e8) + dead run 38
+  closed out (D-094)**. Run 38 died mid-lane after pushing PR #49 + running its reviewer
+  (deleg_04f37d51, MERGE-WITH-FIXES: 1 IMPORTANT = owner_id reassignment hole, 2 MINORs); it
+  never recorded the verdict or applied the fix. Run 39 recovered the verdict from the
+  delegation log, applied the IMPORTANT as column-lock GRANTs (e9b3985: projects
+  owner_id/is_public + participants user_id/project_id not anon-writable; live client paths
+  verified), CI green, merged, deployed staging (9a4c310), full smoke 23/23 (first smoke's
+  paint FAIL = cold-load flake, immediate re-run clean). RC REFRESHED on 9a4c310: acceptance
+  runs ×4 all green (engines 8/8 ×2 each, cleanup ZERO ×4, aiProof PASS live Workers-AI),
+  RC-backing pair spaced 10m06s. OWNER-QUEUE 004 line updated to v3 rollout (promote → dump →
+  quiet window → 004 v3 → header probe → 24h watch). Report: kanban/RUNS/20261130T1733Z-run39.md
+
+- Run 56 (2026-12-09): **RC RE-STAMPED on 901e490 + all 3 due known-checks dispositioned**.
+  No code lane item (prestate: only promote-gated or owner-gated work left; lane L0/L7/L8
+  all blocked on owner actions). Housekeeping run: spaced acceptance green (17:40Z on the
+  ee08945-head deploy + 18:03Z on the 901e490 deploy, engines 8/8 both, cleanup ZERO,
+  aiProof workers-ai PASS, SMOKE_OK=1) -> RELEASE-CANDIDATE.md regenerated on 901e490.
+  The promote card D-20261203-07 is SAFE TO ANSWER for **901e490**. KC-9 re-disposition
+  (promote still pending), KC-11 ok (live bundle greps 0 Sentry DSN prod+staging; scrubber
+  risk accepted), KC-12 ok (004 policy stack verified safe for self-leave),
+  KC-13 opened (promote-time release-verify + probe checks). Staging deploys: ee08945 +
+  901e490 pinned-env, smoke 12/12 after each (first-paint FAIL = warm-up flake, re-runs
+  clean). Report: kanban/RUNS/20261209T1730Z-run56.md
+
+- Run 62 (2026-12-12): **PR #64 MERGED + RC RE-STAMPED on 927eef3**. Squash 927eef3 → staging
+  (createMany dedup guard; L12/D-20261202-09 remainder CLOSED). Gates re-verified pre-merge
+  (tsc 0, vitest 343/343, build 0); CI green. Staging deployed pinned-env (d7c984b0);
+  deploy-time smoke 11/12 = documented cold-paint warm-up flake, re-run 12/12 + full 45/45.
+  Spaced acceptance ×2 green (17:41:54Z + 17:44:26Z, engines 8/8 ×2, cleanup ZERO, aiProof
+  workers-ai PASS) → RELEASE-CANDIDATE.md regenerated on 927eef3, smoke.source=stamp.
+  Promote card D-20261203-07 SAFE TO ANSWER for **927eef3**. KC-15 closed ok; KC-13
+  re-dispositioned (promote-pending legs). Found: semgrepRedProof F2 vitest flake identified
+  (semgrep subprocess timeout under load; test-only fix queued). staging-ahead=199.
+  Report: kanban/RUNS/20261212T1732Z-run62.md
+
+- Run 61 (2026-12-11): **PR #64 OPEN — createMany dedup guard (L12/D-20261202-09 remainder)**.
+  create() got the in-session 10s guard in run 55 but createMany() (bulk path) still relied on
+  the recipient-row DB pre-read, inert cross-user under scoped RLS. Same static guard mirrored;
+  3 unit tests (duplicate dropped pre-DB, distinct insert, two recipients one payload).
+  Reviewer glm-5.3 MERGE (0C/0I/3 MINOR, 2 addressed: bulk-recipients test + growth note).
+  Gates: tsc 0, vitest 342/342 ×4 clean, build 0, CI gate+gitleaks+semgrep PASS.
+  KEPT UNMERGED to protect the RC (7753a7f certified; promote card answerable) — next run
+  merges #64, deploys, re-stamps the RC. Hygiene: 5 stale worktrees + 4 merged lane branches
+  removed. KC-13 re-dispositioned (promote-pending). Full smoke 45/45.
+  Report: kanban/RUNS/20261211T2231Z-run61.md
 
 ## Factory candidates (small, pre-scored; next runs pick from LAUNCH-LANE first)
 
-- src/hooks/useOneSignalPush.ts is dead code (zero consumers; duplicates init outside the
-  idle-scheduled path) — reviewer A finding, run 11. Delete in a hardening slot (L6 area).
-- diag-panel.js banner says "v4 run x/3" while the file header + summary say v6/2 runs —
-  cosmetic, fix when touching the panel next.
-- run 12 reviewer MINORs (none user-blocking): LegalPage unmount resets html lang/dir
-  unconditionally; auth legal links do full page reloads (SPA-nav nit);
-  checkIntegrity export lacks its own token guard (sole caller is gated today).
+- run 12 reviewer MINORs → **CLOSED run 58**: PR #62 merged (squash 2481e2d) — all three fixed
+  (useDocumentLocale baseline restore; SPA LegalLink with lang-only forwarding;
+  checkIntegrity self-gate) + a NEW same-class Premium/Profile dir-clobber fixed; tier-B
+  claude-opus-5-5 review, 3 IMPORTANT + 5 MINOR all fixed pre-merge; smoke 45/45.
+- run 38/39 reviewer MINORs (post-merge hardening backlog, NOT blockers): users directory
+  PII exposure; notification spoofing (deleg_04f37d51 verdict, recorded run 39).

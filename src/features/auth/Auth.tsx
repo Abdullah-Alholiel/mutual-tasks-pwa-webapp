@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card } from '@/components/ui/card';
 import { Sparkles, Mail, ArrowRight, AtSign, CheckCircle2, Copy, Check } from 'lucide-react';
 import { toast } from '@/components/ui/sonner';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { validateHandleFormat } from '@/lib/userUtils';
 import { requestLogin, requestSignup, verifyMagicLink } from '@/lib/auth/auth';
 import { setSessionToken } from '@/lib/auth/sessionStorage';
@@ -17,7 +17,6 @@ import { Link2 } from 'lucide-react';
 import { useAuth } from '@/features/auth/useAuth';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { AuthLogo } from './AuthLogo';
-import { getDatabaseClient } from '@/db';
 
 const FloatingBlobs = () => (
   <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
@@ -66,10 +65,29 @@ const FloatingBlobs = () => (
   </div>
 );
 
+/**
+ * Legal links from the auth screen (run-12 MINOR + run-58 review finding 4):
+ * SPA navigation (no full page reload) and ONLY the lang param is forwarded —
+ * magic-link/handoff tokens in the query string must never leak into /terms or
+ * /privacy URLs and browser history.
+ */
+const LegalLink = ({ to, label }: { to: string; label: string }) => {
+  const langParam = new URLSearchParams(window.location.search).get('lang');
+  const suffix = langParam === 'ar' || langParam === 'en' ? `?lang=${langParam}` : '';
+  return (
+    <Link
+      to={`${to}${suffix}`}
+      className="underline underline-offset-2 hover:text-foreground transition-colors"
+    >
+      {label}
+    </Link>
+  );
+};
+
 const AuthHeader = () => (
   <motion.div
     className="mom-reveal text-center mb-6 relative z-10"
-    initial={{ opacity: 0, scale: 0.9, y: -30 }}
+    initial={{ scale: 0.9, y: -30 }}
     animate={{ opacity: 1, scale: 1, y: 0 }}
     transition={{
       type: "spring",
@@ -109,7 +127,7 @@ const SuccessScreen = ({
 
       <motion.div
         className="mom-reveal"
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
       >
@@ -373,9 +391,9 @@ const Auth = () => {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    let emailToSend = loginInput.trim();
+    const loginValue = loginInput.trim();
 
-    if (!emailToSend) {
+    if (!loginValue) {
       toast.error(`Please enter your ${loginMethod}`);
       return;
     }
@@ -383,31 +401,33 @@ const Auth = () => {
     setIsLoading(true);
     try {
       if (loginMethod === 'username') {
-        // Just try to find the user
-        const db = getDatabaseClient();
-        const user = await db.users.getByHandle(loginInput);
-
-        if (!user) {
-          toast.error('User not found', {
-            description: "We couldn't find an account with that username."
-          });
+        // D-102: the browser NEVER reads the users table signed-out —
+        // the username is resolved server-side by auth-magic-link.
+        // Format check only, client-side; no existence check (the response
+        // is neutral whether or not the account exists).
+        const handleCheck = validateHandleFormat(
+          loginValue.startsWith('@') ? loginValue : `@${loginValue}`
+        );
+        if (!handleCheck.isValid) {
+          toast.error(handleCheck.error || 'Invalid username format');
           setIsLoading(false);
           return;
         }
-        emailToSend = user.email;
       } else {
         // Email validation
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailToSend)) {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loginValue)) {
           toast.error('Please enter a valid email address');
           setIsLoading(false);
           return;
         }
       }
 
-      const result = await requestLogin(emailToSend);
+      const result = await requestLogin(loginValue, loginMethod);
       if (result.success) {
-        toast.success("Magic link sent! Check your inbox. 💌", {
-          description: `We've sent it to ${loginMethod === 'username' ? emailToSend : emailToSend}.`,
+        // Neutral success copy for BOTH methods (D-102: no existence oracle,
+        // and we never echo the account's email back).
+        toast.success("If that account exists, a sign-in link is on its way. 💌", {
+          description: "Didn't get it? Check the spam folder, then try again.",
           duration: 8000,
         });
         setLoginInput('');
@@ -474,7 +494,7 @@ const Auth = () => {
 
             <motion.div
               className="mom-reveal"
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15, type: "spring", stiffness: 100, damping: 20 }}
             >
@@ -718,11 +738,13 @@ const Auth = () => {
 
               <motion.p
                 className="mom-reveal text-center text-xs text-muted-foreground/70 mt-8 font-medium px-4"
-                initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.4 }}
               >
-                By continuing, you agree to our <a href="/terms" className="underline underline-offset-2 hover:text-foreground transition-colors">Terms of Service</a> and <a href="/privacy" className="underline underline-offset-2 hover:text-foreground transition-colors">Privacy Policy</a>
+                By continuing, you agree to our{" "}
+                <LegalLink to="/terms" label="Terms of Service" />{" "}
+                and{" "}
+                <LegalLink to="/privacy" label="Privacy Policy" />
               </motion.p>
             </motion.div>
           </div>

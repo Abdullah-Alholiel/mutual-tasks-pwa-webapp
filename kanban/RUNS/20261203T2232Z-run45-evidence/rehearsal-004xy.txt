@@ -1,0 +1,122 @@
+== D-101 rehearsal (run 45) — scratch DB momentum_run45_rehearsal ==
+CREATE DATABASE
+PASS: scratch database created (will be DROPPED at the end)
+== 1. Base schema 001 -> 002_premium -> 003 ==
+NOTICE:  relation "users_id_seq" already exists, skipping
+NOTICE:  relation "projects_id_seq" already exists, skipping
+NOTICE:  relation "tasks_id_seq" already exists, skipping
+NOTICE:  relation "task_statuses_id_seq" already exists, skipping
+NOTICE:  relation "completion_logs_id_seq" already exists, skipping
+NOTICE:  relation "notifications_id_seq" already exists, skipping
+NOTICE:  relation "task_recurrence_id_seq" already exists, skipping
+NOTICE:  relation "magic_links_id_seq" already exists, skipping
+NOTICE:  relation "sessions_id_seq" already exists, skipping
+NOTICE:  relation "ai_usage_logs_id_seq" already exists, skipping
+NOTICE:  trigger "task_count_trigger" for relation "public.tasks" does not exist, skipping
+NOTICE:  tasks already in realtime publication
+NOTICE:  task_statuses already in realtime publication
+NOTICE:  projects already in realtime publication
+NOTICE:  project_participants already in realtime publication
+NOTICE:  notifications already in realtime publication
+NOTICE:  friends already in realtime publication
+PASS: base schema applied
+== 2. Seed fixture ==
+ setval 
+--------
+      5
+(1 row)
+
+ setval 
+--------
+      2
+(1 row)
+
+ setval 
+--------
+      2
+(1 row)
+
+PASS: seeded
+== 3. APPLY_004v3_004x_004y.sql (one transaction) ==
+NOTICE:  policy "participants_update_self_leave_or_rejoin" for relation "public.project_participants" does not exist, skipping
+NOTICE:  policy "completion_logs_select_own_or_viewer" for relation "public.completion_logs" does not exist, skipping
+NOTICE:  policy "projects_delete_owner" for relation "public.projects" does not exist, skipping
+NOTICE:  policy "participants_delete_self_or_owner" for relation "public.project_participants" does not exist, skipping
+NOTICE:  policy "tasks_update_manager" for relation "public.tasks" does not exist, skipping
+NOTICE:  policy "tasks_delete_manager" for relation "public.tasks" does not exist, skipping
+NOTICE:  policy "recurrence_insert_manager" for relation "public.task_recurrence" does not exist, skipping
+NOTICE:  policy "recurrence_update_manager" for relation "public.task_recurrence" does not exist, skipping
+NOTICE:  policy "recurrence_delete_manager" for relation "public.task_recurrence" does not exist, skipping
+NOTICE:  policy "statuses_insert_own_manager_or_member" for relation "public.task_statuses" does not exist, skipping
+NOTICE:  policy "friends_update_recipient" for relation "public.friends" does not exist, skipping
+NOTICE:  policy "notifications_insert_linked_recipient" for relation "public.notifications" does not exist, skipping
+PASS: apply clean (exit 0)
+== 4. Post-apply shape vs Claude's applied-with-004y state ==
+PASS: policies + FKs + notifications-FK-def + user_profiles view EXACTLY match applied-with-004y.txt
+== 5. Gate cases (gate_checks.sh + y_checks.sh logic) ==
+PASS: (g) member leaves public project (own row)
+PASS: (e) rejoin public project via the app's upsert
+PASS: (g) plain member leaves private project
+PASS: (g) rejoin PRIVATE refused
+PASS: G2 self-promote refused
+PASS: (h) member reads teammate completion_logs
+PASS: (h) outsider sees 0 completion_logs (private task)
+PASS: (h) member edit of teammate log = 0 rows
+PASS: (f) outsider status row on private task refused
+PASS: (i) owner deletes project (staging sequence, cascade)
+NOTE: (i) throwaway sequence rolled back as expected (orphan check N/A; production sequence is the persistence proof)
+ setval 
+--------
+      3
+(1 row)
+
+ setval 
+--------
+      5
+(1 row)
+
+PASS: (i) owner deletes project (production sequence)
+PASS: (j) expired session cannot extend itself (0 rows, silently filtered)
+PASS: (j) expired session expiry unchanged after committed attempt
+PASS: (j) unexpired session still extends itself
+== 6. 004y owner-ruling cases ==
+PASS: Y1a manager delete refused (owner-only)
+PASS: Y1b manager wipes only own row
+PASS: Y1c owner deletes own project (staging sequence)
+ setval 
+--------
+      4
+(1 row)
+
+ setval 
+--------
+      6
+(1 row)
+
+PASS: Y2a member adds a task
+PASS: Y2b member cannot name another creator
+PASS: Y2c member edit refused
+PASS: Y2d member delete refused
+PASS: Y2f manager edits member task
+PASS: Y2f manager deletes member task
+PASS: Y2g stranger add refused
+PASS: Y3a forged accepted refused
+PASS: Y3b default-status exploit refused
+PASS: Y3c forged sender refused
+PASS: Y3d sender cannot self-accept
+PASS: Y3d recipient accepts
+PASS: Y4a stranger notify refused
+PASS: Y4c member notifies owner+manager about a task
+PASS: Y4j signed-out insert refused
+PASS: Y5a user_profiles view: 5 rows, 5 columns
+PASS: Y5b view empty signed-out (0 rows)
+== 7. Rollback restores Allow-all, then 004 re-applies ==
+PASS: rollback restored exactly 39 Allow-all policies
+PASS: rollback restored anon TRUNCATE
+PASS: rollback dropped the user_profiles view
+PASS: rollback restored the notifications FK WITHOUT cascade
+PASS: re-apply 004 clean (0 Allow-all policies)
+REHEARSAL RESULT: ALL PROOFS PASS
+PASS count: 44
+FAIL count: 0
+scratch DB dropped

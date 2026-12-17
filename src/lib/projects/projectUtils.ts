@@ -7,8 +7,7 @@
 // Supports both string and number IDs for compatibility.
 // ============================================================================
 
-import type { Project, Task, CompletionLog, User, ProjectRole } from '@/types';
-import { PROJECT_ROLES } from '@/types';
+import type { Project, Task, CompletionLog, ProjectRole } from '@/types';
 import { normalizeId } from '../idUtils';
 
 /**
@@ -141,7 +140,9 @@ export const getPublicProjects = (projects: Project[], userId: string | number):
 
 /**
  * Get projects where user can create tasks (only owner/manager roles)
- * 
+ * Revision 2 (owner ruling 2026-12-16): plain members may NOT add tasks —
+ * the request-a-task flow is a later feature and is NOT built here.
+ *
  * @param projects - Array of projects
  * @param userId - The user ID to filter by
  * @returns Projects where user has owner or manager role

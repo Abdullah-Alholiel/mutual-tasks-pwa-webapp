@@ -15,6 +15,7 @@ import {
   type CompletionLogRow,
 } from './transformers';
 import { calculateUserStatsFromLogs } from '@/lib/users/userStatsUtils';
+import { USER_PUBLIC_COLUMNS } from './transformers';
 
 export class UsersRepository {
   constructor(private supabase: SupabaseClient) { }
@@ -55,9 +56,12 @@ export class UsersRepository {
   async getByIds(ids: number[]): Promise<User[]> {
     if (ids.length === 0) return [];
 
+    // PII minimization (run 64): getByIds feeds other-user renders only (task
+    // participant chips, preload cache) — fetch just the columns the UI shows,
+    // never other users' email/timezone/notification prefs.
     const { data, error } = await this.supabase
       .from('users')
-      .select('*')
+      .select(USER_PUBLIC_COLUMNS)
       .in('id', ids.map(toStringId));
 
     if (error || !data) return [];
@@ -218,11 +222,13 @@ export class UsersRepository {
 
   /**
    * Search users by handle or email
+   * PII minimization (run 64): results are OTHER-user directory hits — select
+   * only the public columns, never email/timezone/prefs.
    */
   async search(query: string): Promise<User[]> {
     const { data, error } = await this.supabase
       .from('users')
-      .select('*')
+      .select(USER_PUBLIC_COLUMNS)
       .or(`handle.ilike.%${query}%,email.ilike.%${query}%,name.ilike.%${query}%`)
       .limit(20);
 

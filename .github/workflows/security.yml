@@ -7,10 +7,14 @@ name: Security
 #   2. npm audit --audit-level=high — REPORT-ONLY by owner decision (dev-chain
 #      debt 1 critical + 16 high, static since run 5, fix = vite-major lane L6).
 #      It prints findings but never fails the job until the debt clears.
+#   3. ai fallback models (D-119, run 70) — REPORT-ONLY liveness check for the
+#      OpenRouter backup list (weekly).
 
 on:
   push:
     branches: [staging, main]
+    paths-ignore:
+      - 'docs/**'   # heartbeat beats must not burn scan runs (run 49)
   pull_request:
     branches: [staging, main]
   schedule:
@@ -51,3 +55,21 @@ jobs:
           echo "REPORT-ONLY (owner decision): dev-chain debt 1 critical + 16 high;"
           echo "turns enforcing after the vite major bump (L6). Findings below:"
           npm audit --audit-level=high || true
+
+  # D-119 (run 70): is the OpenRouter AI BACKUP still alive? Report-only — the
+  # 2026-12-02 incident (default fallback model dropped to 0 live endpoints;
+  # users got no AI answer when Workers AI failed) must surface in a weekly
+  # report, not in production. No secrets: public OpenRouter catalog.
+  # exit 2 (network) never fails the job; exit 1 (all models dead) does —
+  # so a silent backup death is visible while CI flakiness is not.
+  ai-fallback-models:
+    name: ai fallback models (report-only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check default fallback models are live on OpenRouter
+        run: node scripts/check-ai-fallback-models.mjs

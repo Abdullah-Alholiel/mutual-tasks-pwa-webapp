@@ -57,6 +57,17 @@ export function useDataIntegrityGuard(options = { enabled: true, intervalMs: 300
     };
 
     const checkIntegrity = async (): Promise<IntegrityCheckResult> => {
+        // Own token guard (run-12 reviewer MINOR): the hook's effect gates on
+        // getSessionToken(), but the returned checkIntegrity is exported and
+        // callable by any future caller — re-check here so this read-heavy
+        // path can never fire signed-out, even if callers change.
+        if (!getSessionToken()) {
+            return {
+                isHealthy: true,
+                issues: [],
+                checkedAt: new Date(),
+            };
+        }
         const issues: IntegrityIssue[] = [];
         const db = getDatabaseClient();
 

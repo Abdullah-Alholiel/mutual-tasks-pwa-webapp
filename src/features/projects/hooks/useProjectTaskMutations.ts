@@ -35,6 +35,22 @@ interface UseProjectTaskMutationsParams {
 }
 
 /**
+ * Handler-level role guard (owner rulings 2026-12-02, D-103/D-104):
+ * only the project owner and managers may edit or delete any task.
+ * The UI already hides these controls for plain members — this guard makes
+ * the handlers refuse too, so a stale/stale-rendered UI can never report a
+ * refused write as success.
+ */
+const canManageTasksIn = (project: ProjectWithParticipants | undefined, user: User | null): boolean => {
+  if (!project || !user) return false;
+  const userIdNum = normalizeId(user.id);
+  if (compareIds(project.ownerId, userIdNum)) return true;
+  return project.participantRoles?.some(pr =>
+    compareIds(pr.userId, userIdNum) && (pr.role === 'owner' || pr.role === 'manager') && !pr.removedAt
+  ) || false;
+};
+
+/**
  * Hook for task mutation operations (create, complete, recover, delete)
  */
 export const useProjectTaskMutations = ({
@@ -424,14 +440,34 @@ export const useProjectTaskMutations = ({
     if (!projectWithParticipants || !user) return;
 
     const userId = normalizeId(user.id);
-    const defaultDueDate = normalizeToStartOfDay(taskData.dueDate ?? new Date());
+    // Handler-level create guard (owner ruling 2026-12-16, revision 2 of
+    // D-103/D-104): only the project owner and managers may add tasks. The
+    // UI already hides New Task for plain members — this guard makes the
+    // handler refuse too, so a stale UI can never submit a member create.
+    const canCreate = compareIds(projectWithParticipants.ownerId, userId) ||
+      projectWithParticipants.participantRoles?.some(pr =>
+        compareIds(pr.userId, userId) && (pr.role === 'owner' || pr.role === 'manager') && !pr.removedAt
+      ) || false;
+    if (!canCreate) {
+      toast.error("You can't add tasks to this project.", {
+        description: 'Only the project owner and managers can add tasks.'
+      });
+      return;
+    }
+
+    // Keep the user's chosen TIME-OF-DAY. Zeroing the due date to 00:00
+    // (normalizeToStartOfDay) made every default-due task instantly "past":
+    // useCreateTask/useCreateTaskWithStatuses reject dueDate < now-60s, so
+    // creation threw "Cannot create a task with a past due date/time" before
+    // any network call (L4d acceptance suite, run 27). Index.tsx's own
+    // handler never zeroed it — this restores parity.
+    const defaultDueDate = taskData.dueDate ?? new Date();
 
     // Get all participant user IDs (creator + all active project members)
     const participantUserIds = getParticipatingUserIds(projectWithParticipants, userId);
 
     // Validate project for task creation
-    const allParticipants = participantUserIds.map(id => ({ id } as User));
-    const validation = validateProjectForTaskCreation(projectWithParticipants, allParticipants, 1);
+    const validation = validateProjectForTaskCreation(projectWithParticipants, 1);
     if (!validation.isValid) {
       toast.error('Cannot create task', {
         description: validation.error
@@ -454,8 +490,11 @@ export const useProjectTaskMutations = ({
       }
 
       if (taskData.type === 'habit' && taskData.dueDate && taskData.recurrencePattern) {
-        // Handle habit tasks (multiple recurring tasks)
-        const startDate = normalizeToStartOfDay(taskData.dueDate);
+        // Handle habit tasks (multiple recurring tasks).
+        // Time-of-day is PRESERVED (same past-date guard applies to occurrence
+        // 1 — see the defaultDueDate comment above); addDays/addWeeks keep the
+        // time across occurrences.
+        const startDate = taskData.dueDate;
 
         // Calculate end date based on recurrence pattern
         let endDate: Date | undefined;
@@ -504,13 +543,13 @@ export const useProjectTaskMutations = ({
             recurrencePattern: taskData.recurrencePattern,
             title: taskData.title,
             description: taskData.description,
-            dueDate: normalizeToStartOfDay(dueDate),
+            dueDate,
             recurrenceIndex: index + 1,
             recurrenceTotal: taskData.customRecurrence?.endType === 'count' ? maxOccurrences : undefined,
             showRecurrenceIndex: taskData.showRecurrenceIndex,
           },
           participantUserIds,
-          dueDate: normalizeToStartOfDay(dueDate),
+          dueDate,
         }));
 
         // Create all habit tasks in the database
@@ -568,6 +607,13 @@ export const useProjectTaskMutations = ({
    */
   const handleDeleteTask = useCallback(async (taskId: number) => {
     try {
+      // Handler-level role guard: owner/managers only (D-103/D-104)
+      if (!canManageTasksIn(projectWithParticipants, user)) {
+        toast.error("You can't delete this task.", {
+          description: 'Only the project owner and managers can delete tasks.'
+        });
+        return;
+      }
       const db = getDatabaseClient();
 
       // Capture task data BEFORE deletion
@@ -638,6 +684,13 @@ export const useProjectTaskMutations = ({
   */
   const handleDeleteTaskSeries = useCallback(async (series: HabitSeries) => {
     try {
+      // Handler-level role guard: owner/managers only (D-103/D-104)
+      if (!canManageTasksIn(projectWithParticipants, user)) {
+        toast.error("You can't delete this series.", {
+          description: 'Only the project owner and managers can delete tasks.'
+        });
+        return;
+      }
       const taskIds = series.tasks.map((t: Task) => t.id);
       const seriesTitle = series.title;
       const projectId = projectWithParticipants?.id;
@@ -694,6 +747,13 @@ export const useProjectTaskMutations = ({
    */
   const handleUpdateTask = useCallback(async (taskId: number, taskData: TaskCreationData) => {
     try {
+      // Handler-level role guard: owner/managers only (D-103/D-104)
+      if (!canManageTasksIn(projectWithParticipants, user)) {
+        toast.error("You can't edit this task.", {
+          description: 'Only the project owner and managers can edit tasks.'
+        });
+        return;
+      }
       const existingTask = tasks.find(t => t.id === taskId);
 
       if (!existingTask) {
@@ -726,7 +786,8 @@ export const useProjectTaskMutations = ({
         });
 
         // Generate additional occurrences using utility function
-        const startDate = normalizeToStartOfDay(taskData.dueDate ?? new Date());
+        // (time-of-day preserved — parity with handleCreateTask above)
+        const startDate = taskData.dueDate ?? new Date();
 
         // Calculate end date based on recurrence pattern
         let endDate: Date | undefined;
@@ -777,13 +838,13 @@ export const useProjectTaskMutations = ({
               recurrencePattern: recurrencePattern,
               title: taskData.title,
               description: taskData.description,
-              dueDate: normalizeToStartOfDay(dDate),
+              dueDate: dDate,
               recurrenceIndex: index + 2, // Start from 2 since first occurrence is already updated
               recurrenceTotal: taskData.customRecurrence?.endType === 'count' ? maxOccurrences : undefined,
               showRecurrenceIndex: taskData.showRecurrenceIndex,
             },
             participantUserIds,
-            dueDate: normalizeToStartOfDay(dDate),
+            dueDate: dDate,
           }));
 
         // Create additional recurring tasks with rollback on failure

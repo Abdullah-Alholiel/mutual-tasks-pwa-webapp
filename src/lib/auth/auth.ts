@@ -285,9 +285,23 @@ export async function logout(): Promise<void> {
 
 /**
  * Request login magic link
- * Works in both client and server contexts
+ * Works in both client and server contexts.
+ *
+ * D-102: `identifier` may be an email OR a username. The caller says which
+ * via `method` ('email' | 'username'); a username is sent as { handle } and
+ * resolved server-side — the browser never reads the users table before a
+ * session exists. The email request body is byte-unchanged for the
+ * production build.
  */
-export async function requestLogin(email: string): Promise<{ success: boolean; message?: string; error?: string }> {
+export async function requestLogin(
+  identifier: string,
+  method: 'email' | 'username' = 'email'
+): Promise<{ success: boolean; message?: string; error?: string }> {
+  const body: Record<string, unknown> =
+    method === 'username'
+      ? { action: 'request-login', handle: identifier.trim() }
+      : { action: 'request-login', email: identifier.trim().toLowerCase() };
+
   try {
     const supabaseUrl = getSupabaseUrlLazy();
     const supabaseAnonKey = getSupabaseAnonKeyLazy();
@@ -299,10 +313,7 @@ export async function requestLogin(email: string): Promise<{ success: boolean; m
         'Authorization': `Bearer ${supabaseAnonKey}`,
         'apikey': supabaseAnonKey,
       },
-      body: JSON.stringify({
-        action: 'request-login',
-        email: email.trim().toLowerCase(),
-      }),
+      body: JSON.stringify(body),
     });
 
     // Handle non-OK responses and non-JSON responses

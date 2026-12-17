@@ -10,7 +10,7 @@ import { TaskStatCard } from '../../components/TaskStatCard';
 import { TaskCalendar } from '../../components/TaskCalendar';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from '@/components/ui/sonner';
-import type { Task, User, ProjectParticipant, Project } from '../../types';
+import type { Task, User, ProjectParticipant } from '../../types';
 import {
   getNeedsActionTasks,
   getCompletedTasksForToday,
@@ -483,6 +483,21 @@ const Index = ({ isInternalSlide: _isInternalSlide }: IndexProps) => {
         return;
       }
 
+      // Handler-level create guard (owner ruling 2026-12-16, revision 2 of
+      // D-103/D-104): only the project owner and managers may add tasks.
+      // Mirrors the edit/delete guards above; RLS (004y rev 2) backstops it.
+      const userIdNum = normalizeId(user.id);
+      const canCreateHere = compareIds(project.ownerId, userIdNum) ||
+        project.participantRoles?.some(pr =>
+          compareIds(pr.userId, userIdNum) && (pr.role === 'owner' || pr.role === 'manager') && !pr.removedAt
+        ) || false;
+      if (!canCreateHere) {
+        toast.error("You can't add tasks to this project.", {
+          description: 'Only the project owner and managers can add tasks.'
+        });
+        return;
+      }
+
       // Get all participant user IDs (creator + all active project members)
       const participantUserIds = getParticipatingUserIds(project, userId);
 
@@ -593,6 +608,31 @@ const Index = ({ isInternalSlide: _isInternalSlide }: IndexProps) => {
   const confirmDeleteTask = async () => {
     if (!taskToDelete) return;
 
+    // Handler-level role guard: owner/managers only (D-103/D-104). If the
+    // projects list is still loading the permission cannot be evaluated —
+    // skip the guard rather than refuse on missing data (fail-open only for
+    // not-loaded, fail-closed on actual permission).
+    if (!projectsLoading) {
+      const deletedTask = allTasksWithStatuses.find(t => compareIds(t.id, taskToDelete));
+      const deletedTaskProject = deletedTask
+        ? allProjects.find(p => compareIds(p.id, deletedTask.projectId))
+        : undefined;
+      const userIdNum = user ? normalizeId(user.id) : -1;
+      const canManageThis = !!deletedTaskProject && (
+        compareIds(deletedTaskProject.ownerId, userIdNum) ||
+        deletedTaskProject.participantRoles?.some(pr =>
+          compareIds(pr.userId, userIdNum) && (pr.role === 'owner' || pr.role === 'manager') && !pr.removedAt
+        ) || false
+      );
+      if (deletedTaskProject && !canManageThis) {
+        toast.error("You can't delete this task.", {
+          description: 'Only the project owner and managers can delete tasks.'
+        });
+        setTaskToDelete(null);
+        return;
+      }
+    }
+
     try {
       await deleteTaskMutation.mutateAsync(taskToDelete);
       // Invalidate queries to refresh dashboard data
@@ -611,6 +651,26 @@ const Index = ({ isInternalSlide: _isInternalSlide }: IndexProps) => {
     dueDate?: Date;
   }) => {
     if (!taskToEdit) return;
+
+    // Handler-level role guard: owner/managers only (D-103/D-104). Skip the
+    // guard while the projects list is still loading — refuse only on a real
+    // permission miss, never on data-not-yet-loaded.
+    if (!projectsLoading) {
+      const editProject = allProjects.find(p => compareIds(p.id, taskToEdit.projectId));
+      const editUserId = user ? normalizeId(user.id) : -1;
+      const canManageThis = !!editProject && (
+        compareIds(editProject.ownerId, editUserId) ||
+        editProject.participantRoles?.some(pr =>
+          compareIds(pr.userId, editUserId) && (pr.role === 'owner' || pr.role === 'manager') && !pr.removedAt
+        ) || false
+      );
+      if (editProject && !canManageThis) {
+        toast.error("You can't edit this task.", {
+          description: 'Only the project owner and managers can edit tasks.'
+        });
+        return;
+      }
+    }
 
     try {
       await updateTaskMutation.mutateAsync({
@@ -783,13 +843,15 @@ const Index = ({ isInternalSlide: _isInternalSlide }: IndexProps) => {
     if (!project) return undefined;
 
     const userIdNum = normalizeId(user.id);
-    const isCreator = compareIds(task.creatorId, userIdNum);
     const isOwner = compareIds(project.ownerId, userIdNum);
     const isManager = project.participantRoles?.some(pr =>
       compareIds(pr.userId, userIdNum) && (pr.role === 'manager' || pr.role === 'owner') && !pr.removedAt
     );
 
     // Only upcoming, active, and recovered tasks can be edited/deleted.
+    // Edit stays owner/manager-only (owner rulings 2026-12-02: members may
+    // add tasks but never change or delete them — the old "creator can edit"
+    // branch was dead code and is removed).
     const myTaskStatus = task.taskStatus?.find(ts => compareIds(ts.userId, user.id));
     const myCompletion = completionLogs.find(log =>
       compareIds(log.taskId, task.id) && compareIds(log.userId, user.id)
@@ -800,7 +862,7 @@ const Index = ({ isInternalSlide: _isInternalSlide }: IndexProps) => {
       return undefined;
     }
 
-    if (isOwner || isManager || isCreator) {
+    if (isOwner || isManager) {
       return (t: Task) => {
         setTaskToEdit(t);
         setShowTaskForm(true);

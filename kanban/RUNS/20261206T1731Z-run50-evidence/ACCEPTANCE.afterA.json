@@ -1,0 +1,130 @@
+{
+  "time": "2026-12-06T17:35:54.069Z",
+  "url": "https://staging.social-momentum-8zq.pages.dev",
+  "engines": {
+    "chromium": {
+      "phase": "browser",
+      "engine": "chromium",
+      "url": "https://staging.social-momentum-8zq.pages.dev",
+      "time": "2026-12-06T17:34:58.933Z",
+      "projectName": "QA 2026-12-06T17:34 project",
+      "taskTitles": [
+        "QA 2026-12-06T17:34 task one",
+        "QA 2026-12-06T17:34 task rt"
+      ],
+      "steps": [
+        {
+          "name": "app loads signed-out",
+          "pass": true,
+          "ms": 1790
+        },
+        {
+          "name": "sign in as @qa-bot (session token from DB)",
+          "pass": true,
+          "ms": 527
+        },
+        {
+          "name": "create a project",
+          "pass": true,
+          "ms": 1918
+        },
+        {
+          "name": "add a task to the project",
+          "pass": true,
+          "ms": 1018
+        },
+        {
+          "name": "complete the task",
+          "pass": true,
+          "ms": 3832
+        },
+        {
+          "name": "second tab shows the new task after refocus/refetch",
+          "pass": true,
+          "ms": 2556
+        },
+        {
+          "name": "delete the project via UI",
+          "pass": true,
+          "ms": 4840
+        },
+        {
+          "name": "AR: legal page renders Arabic with dir=rtl",
+          "pass": true,
+          "ms": 241
+        }
+      ],
+      "crossTab": "refocus",
+      "browserPass": true
+    },
+    "webkit": {
+      "phase": "browser",
+      "engine": "webkit",
+      "url": "https://staging.social-momentum-8zq.pages.dev",
+      "time": "2026-12-06T17:35:18.718Z",
+      "projectName": "QA 2026-12-06T17:35 project",
+      "taskTitles": [
+        "QA 2026-12-06T17:35 task one",
+        "QA 2026-12-06T17:35 task rt"
+      ],
+      "steps": [
+        {
+          "name": "app loads signed-out",
+          "pass": true,
+          "ms": 912
+        },
+        {
+          "name": "sign in as @qa-bot (session token from DB)",
+          "pass": true,
+          "ms": 1081
+        },
+        {
+          "name": "create a project",
+          "pass": true,
+          "ms": 8864
+        },
+        {
+          "name": "add a task to the project",
+          "pass": true,
+          "ms": 3163
+        },
+        {
+          "name": "complete the task",
+          "pass": true,
+          "ms": 6390
+        },
+        {
+          "name": "second tab shows the new task after refocus/refetch",
+          "pass": true,
+          "ms": 3880
+        },
+        {
+          "name": "delete the project via UI",
+          "pass": true,
+          "ms": 6470
+        },
+        {
+          "name": "AR: legal page renders Arabic with dir=rtl",
+          "pass": true,
+          "ms": 407
+        }
+      ],
+      "crossTab": "refocus",
+      "browserPass": true
+    }
+  },
+  "cleanup": {
+    "before": "projects=0\ntasks=0\ntask_statuses=0\ncompletion_logs=0\nnotifications=0\nstats=0|0|0",
+    "after": "projects=0\ntasks=0\ntask_statuses=0\ncompletion_logs=0\nnotifications=0\nstats=0|0|0",
+    "proof": "ZERO",
+    "statsRestored": true
+  },
+  "sessionCreated": 0,
+  "pass": true,
+  "commit": "b064d61",
+  "deployedCommit": "b064d61",
+  "aiProof": {
+    "pass": true,
+    "detail": "aiProof: PASS provider=workers-ai usage={\"prompt_tokens\":139,\"completion_tokens\":30,\"total_tokens\":169} desc=Conduct AI proofreading on the QA document by December 6, 2026, at 17:34."
+  }
+}

@@ -12,6 +12,9 @@ on:
     branches: [staging, main]
   push:
     branches: [staging]
+    paths-ignore:
+      # heartbeat beats (docs-only, every 150 min) must not burn gate runs
+      - 'docs/**'
 
 permissions:
   contents: read
@@ -31,24 +34,16 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # BASELINE DEBT (board P1-1 / D-050 ratchet): the solution build
-      # (`npx tsc -b`) still fails with 97 PRE-EXISTING errors on merged
-      # staging (re-measured on the run-16 lane, 2026-11-18; the app project
-      # alone is 96). This step prints the count on every PR and FAILS ONLY
-      # when it grows past the baseline — the number can no longer silently
-      # rise. Clearing the baseline to 0 (lane L6) turns this step into a
-      # plain enforcing `npx tsc -b`.
-      - name: Type check (tsc -b, ratchet vs baseline 97)
-        run: |
-          npx tsc -b --pretty false > /tmp/tsc-output.txt || true
-          COUNT=$(grep -cE 'error TS' /tmp/tsc-output.txt || true)
-          BASELINE=97
-          echo "tsc errors: $COUNT (baseline $BASELINE)"
-          if [ "$COUNT" -gt "$BASELINE" ]; then
-            echo "::error::tsc error count grew: $COUNT > baseline $BASELINE - fix the new type errors in this PR"
-            head -40 /tmp/tsc-output.txt
-            exit 1
-          fi
+      # D-113 item 4 red-proof dependency: tests/functions/semgrepRedProof.test.ts
+      # drives the real semgrep binary against planted fixtures. Version-pinned
+      # to the same image tag as semgrep.yml so the proof can never drift.
+      - name: Install semgrep (red-proof dependency)
+        run: pipx install semgrep==1.187.0
+
+      # Lane L6 (run 32, PR #42): the 97-error baseline debt was CLEARED to zero
+      # — this is now a plain enforcing `npx tsc -b`. Any type error fails the PR.
+      - name: Type check (tsc -b, enforcing)
+        run: npx tsc -b --pretty false
 
       - name: Unit tests (vitest run)
         run: npm run test:run
@@ -67,6 +62,12 @@ jobs:
         # the CI norm there; everything visible (multi-address/key, chunk mix,
         # key role, cloud/VPS class mismatch) is still enforced.
         run: node scripts/check-bundle-config.mjs dist --ci
+
+      # D-098 part 2 (run 65): route-level code splitting cut the entry chunk
+      # 568 kB -> 304 kB. This gate keeps it split: a PR that statically
+      # re-imports a route page (or bloats the entry) fails on the budget.
+      - name: Bundle size gate (route split stays split)
+        run: node scripts/check-bundle-size.mjs dist
 
       - name: Bundle secret gate (service-role key must never ship)
         run: |

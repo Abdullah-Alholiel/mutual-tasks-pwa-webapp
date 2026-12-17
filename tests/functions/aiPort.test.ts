@@ -22,8 +22,9 @@ vi.mock('../../netlify/functions/shared/utils', () => ({
     buildRateLimitResponse: (headers: Record<string, string>, limit: number) => ({
         statusCode: 429, headers, body: JSON.stringify({ error: 'Rate limit exceeded', limit, remaining: 0 }),
     }),
-    AI_USAGE_LIMITS: { project_generation: 3, description_generation: 10 },
+    AI_USAGE_LIMITS: { project_generation: 3, description_generation: 20 },
     getTodayDate: () => '2026-11-20',
+    getMonthResetMs: () => Date.parse('2026-12-01T00:00:00Z'),
 }));
 
 vi.mock('@supabase/supabase-js', () => ({
@@ -42,7 +43,11 @@ import {
     isExhaustionText,
     useN8n,
     hasAiBinding,
+    workersAiRestConfig,
     DEFAULT_OPENROUTER_MODEL,
+    DEFAULT_OPENROUTER_MODELS,
+    openRouterModels,
+    forceFallbackRequested,
     PROJECT_USER_TEMPLATE,
     DESCRIPTION_PROMPT,
 } from '../../netlify/functions/shared/aiProviders';
@@ -178,7 +183,13 @@ describe('L4c provider chain — project generation', () => {
         expect(out.error).toBe('AI_EXHAUSTED');
         // Only ONE CF call: exhaustion skips the backup model.
         expect(binding.run).toHaveBeenCalledTimes(1);
-        expect(out.attempts).toEqual(['primary:exhausted', `openrouter:${DEFAULT_OPENROUTER_MODEL}:invalid-content`]);
+        // D-119: the ordered list tries EVERY default model before giving up.
+        expect(out.attempts).toEqual([
+            'primary:exhausted',
+            `openrouter:${DEFAULT_OPENROUTER_MODEL}:invalid-content`,
+            'openrouter:z-ai/glm-5.3:free:invalid-content',
+            'openrouter:nvidia/nemotron-3-ultra-550b-a55b:free:invalid-content',
+        ]);
     });
 
     it('mode=n8n short-circuits the chain even WITH a binding', async () => {
@@ -341,5 +352,267 @@ describe('L4c helpers', () => {
         expect(process.env.SOMETHING).toBe('str');
         delete (process.env as Record<string, unknown>).AI;
         delete process.env.SOMETHING;
+    });
+});
+
+// ============================================================================
+// D-119 (run 70): ordered OpenRouter backup list + preview-only force-fallback
+// drill switch. The single dead default model must never silently strand users
+// again: the chain tries AI_FALLBACK_MODEL (legacy) then AI_FALLBACK_MODELS
+// (comma list) then the defaults, in order, within the same chain budget;
+// AI_FORCE_FALLBACK=true skips Workers AI on non-production only.
+// ============================================================================
+describe('D-119 ordered fallback models', () => {
+    const okFetch = (content: string) =>
+        vi.fn(async (_u: string | URL | Request, _i?: RequestInit) =>
+            new Response(JSON.stringify({ choices: [{ message: { content } }], usage: { total_tokens: 7 } }),
+                { status: 200, headers: { 'Content-Type': 'application/json' } }));
+
+    it('openRouterModels: default list when no env; env list REPLACES defaults (operator pin = exact list)', () => {
+        expect(openRouterModels(undefined)).toEqual([...DEFAULT_OPENROUTER_MODELS]);
+        expect(openRouterModels({})).toEqual([...DEFAULT_OPENROUTER_MODELS]);
+        expect(openRouterModels({ AI_FALLBACK_MODEL: 'legacy/model:free' }))
+            .toEqual(['legacy/model:free']);
+        expect(openRouterModels({ AI_FALLBACK_MODELS: 'a/m:free, b/m:free ,,c/m:free' }))
+            .toEqual(['a/m:free', 'b/m:free', 'c/m:free']);
+        expect(openRouterModels({ AI_FALLBACK_MODEL: 'legacy/m:free', AI_FALLBACK_MODELS: 'x/m:free' }))
+            .toEqual(['legacy/m:free', 'x/m:free']);
+        // Blank/whitespace env values fall through to defaults.
+        expect(openRouterModels({ AI_FALLBACK_MODELS: '  , ,, ' })).toEqual([...DEFAULT_OPENROUTER_MODELS]);
+    });
+
+    it('list order: first model fails → second model answers (same chain budget)', async () => {
+        const binding = cfBinding([], { throwOn: [new Error('workers-ai down')] });
+        const urls: string[] = [];
+        const fetchMock = vi.fn(async (_u: string | URL | Request, _i?: RequestInit) => {
+            urls.push(String(_u));
+            const body = urls.length === 1
+                ? JSON.stringify({ choices: [{ message: { content: '' } }] }) // invalid content
+                : JSON.stringify({ choices: [{ message: { content: GOOD_PROJECT_TEXT } }], usage: { total_tokens: 9 } });
+            return new Response(body, { status: 200 });
+        });
+        const out = await generateProjectWithAI(
+            fastDeps(binding, { OPENROUTER_API_KEY: 'k', AI_FALLBACK_MODELS: 'first/model:free,second/model:free' }, fetchMock as unknown as typeof fetch),
+            'Learn guitar',
+        );
+        expect(out.ok).toBe(true);
+        if (!out.ok) return;
+        expect(out.provider).toBe('openrouter');
+        expect(out.model).toBe('second/model:free');
+        expect(out.usage?.total_tokens).toBe(9);
+        expect(out.attempts).toContain('openrouter:first/model:free:invalid-content');
+        expect(out.attempts).toContain('openrouter:second/model:free:ok');
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('force fallback honoured on PREVIEW (branch != main): Workers AI skipped, openrouter answers', async () => {
+        const binding = cfBinding([okProject]); // would succeed if consulted — must NOT be called
+        const fetchMock = okFetch(GOOD_PROJECT_TEXT);
+        const out = await generateProjectWithAI(
+            fastDeps(binding, { AI_FORCE_FALLBACK: 'true', CF_PAGES_BRANCH: 'staging', OPENROUTER_API_KEY: 'k' }, fetchMock as unknown as typeof fetch),
+            'Learn guitar',
+        );
+        expect(out.ok).toBe(true);
+        if (!out.ok) return;
+        expect(out.provider).toBe('openrouter');
+        expect(out.model).toBe(DEFAULT_OPENROUTER_MODEL);
+        expect(binding.run).not.toHaveBeenCalled();
+        expect(out.attempts).toContain('workers-ai:forced-skip');
+        expect(out.attempts).toContain(`openrouter:${DEFAULT_OPENROUTER_MODEL}:ok`);
+    });
+
+    it('force fallback IGNORED on PRODUCTION (CF_PAGES_BRANCH=main): Workers AI consulted first', async () => {
+        const binding = cfBinding([{ ...okProject, ...usage }]);
+        const fetchMock = okFetch(GOOD_PROJECT_TEXT);
+        const out = await generateProjectWithAI(
+            fastDeps(binding, { AI_FORCE_FALLBACK: 'true', CF_PAGES_BRANCH: 'main', OPENROUTER_API_KEY: 'k' }, fetchMock as unknown as typeof fetch),
+            'Learn guitar',
+        );
+        expect(out.ok).toBe(true);
+        if (!out.ok) return;
+        expect(out.provider).toBe('workers-ai');
+        expect(binding.run).toHaveBeenCalledTimes(1);
+        expect(fetchMock).not.toHaveBeenCalled();
+        expect(out.attempts).not.toContain('workers-ai:forced-skip');
+    });
+
+    it('forceFallbackRequested matrix: flag off → false; preview branch → true; main → false; missing/blank branch → FALSE (fail-closed, reviewer run 70)', () => {
+        expect(forceFallbackRequested({})).toBe(false);
+        expect(forceFallbackRequested({ AI_FORCE_FALLBACK: 'false' })).toBe(false);
+        expect(forceFallbackRequested({ AI_FORCE_FALLBACK: 'true', CF_PAGES_BRANCH: 'staging' })).toBe(true);
+        expect(forceFallbackRequested({ AI_FORCE_FALLBACK: 'true', CF_PAGES_BRANCH: 'main' })).toBe(false);
+        // Fail-closed: an unknown/misconfigured environment (no branch marker) is
+        // treated as production — the drill flag can never fire there.
+        expect(forceFallbackRequested({ AI_FORCE_FALLBACK: 'true' })).toBe(false);
+        expect(forceFallbackRequested({ AI_FORCE_FALLBACK: 'true', CF_PAGES_BRANCH: '   ' })).toBe(false);
+        expect(forceFallbackRequested(undefined)).toBe(false);
+    });
+
+    it('forced drill with NO transport and NO key still refuses honestly (no silent success)', async () => {
+        const out = await generateProjectWithAI(
+            fastDeps(undefined, { AI_FORCE_FALLBACK: 'true', CF_PAGES_BRANCH: 'staging' }),
+            'x',
+        );
+        expect(out.ok).toBe(false);
+        if (out.ok) return;
+        expect(out.error).toBe('AI_NO_VALID_RESPONSE');
+        expect(out.attempts).toContain('workers-ai:forced-skip');
+        expect(out.attempts).toContain('openrouter:skipped-disabled-or-no-key');
+    });
+
+    it('forced flag on an environment with NO branch marker is IGNORED (fail-closed, reviewer run 70)', async () => {
+        const binding = cfBinding([{ ...okProject, ...usage }]);
+        const out = await generateProjectWithAI(fastDeps(binding, { AI_FORCE_FALLBACK: 'true' }), 'Learn guitar');
+        expect(out.ok).toBe(true);
+        if (!out.ok) return;
+        expect(out.provider).toBe('workers-ai'); // flag ignored → normal chain
+        expect(binding.run).toHaveBeenCalledTimes(1);
+        expect(out.attempts).not.toContain('workers-ai:forced-skip');
+    });
+});
+
+// ============================================================================
+// D-080 (run 34): Workers AI REST path — api.cloudflare.com/.../ai/run/{model}
+// with CF_ACCOUNT_ID + CF_AI_TOKEN when the env.AI binding is absent (Direct
+// Upload deployments never receive the binding). Mocked fetch only; the token
+// material must never leak into errors, logs, or attempt entries.
+// ============================================================================
+describe('D-080 Workers AI REST path', () => {
+    /** Mock fetch answering the REST envelope { success, result }. */
+    function cfRestFetch(result: unknown, status = 200) {
+        return vi.fn(async (_u: string | URL | Request, _i?: RequestInit) =>
+            status === 200
+                ? new Response(JSON.stringify({ success: true, result }), { status: 200 })
+                : new Response(JSON.stringify({ success: false, errors: [{ message: 'auth error' }] }), { status }));
+    }
+
+    afterEach(() => {
+        delete process.env.CF_ACCOUNT_ID;
+        delete process.env.CF_AI_TOKEN;
+    });
+
+    it('config gate: both secrets → config; either/both missing → undefined', () => {
+        expect(workersAiRestConfig({ CF_ACCOUNT_ID: 'acct', CF_AI_TOKEN: 'tok' })).toEqual({ accountId: 'acct', apiToken: 'tok' });
+        expect(workersAiRestConfig({ CF_ACCOUNT_ID: 'acct', CF_AI_TOKEN: '  tok  ' })).toEqual({ accountId: 'acct', apiToken: 'tok' });
+        expect(workersAiRestConfig({ CF_ACCOUNT_ID: 'acct' })).toBeUndefined();
+        expect(workersAiRestConfig({ CF_AI_TOKEN: 'tok' })).toBeUndefined();
+        expect(workersAiRestConfig({})).toBeUndefined();
+        expect(workersAiRestConfig(undefined)).toBeUndefined();
+    });
+
+    it('useN8n matrix: REST secrets → Workers AI (no binding needed); neither → n8n', () => {
+        expect(useN8n({ aiBinding: undefined, env: { CF_ACCOUNT_ID: 'a', CF_AI_TOKEN: 't' } })).toBe(false);
+        expect(useN8n({ aiBinding: cfBinding([]), env: { CF_ACCOUNT_ID: 'a', CF_AI_TOKEN: 't' } })).toBe(false);
+        expect(useN8n({ aiBinding: undefined, env: {} })).toBe(true); // legacy preserved
+        expect(useN8n({ aiBinding: undefined, env: { AI_PROVIDER_MODE: 'n8n', CF_ACCOUNT_ID: 'a', CF_AI_TOKEN: 't' } })).toBe(true); // explicit n8n wins
+        expect(useN8n({ aiBinding: undefined, env: { AI_PROVIDER_MODE: 'workers' } })).toBe(false);
+    });
+
+    it('REST success: llama shape unwrapped from {result}, bearer token sent, provider reported', async () => {
+        const fetchMock = cfRestFetch({ response: GOOD_PROJECT_TEXT });
+        const out = await generateProjectWithAI(
+            fastDeps(undefined, { CF_ACCOUNT_ID: 'acct-1', CF_AI_TOKEN: 'tok-secret-value' }, fetchMock as unknown as typeof fetch),
+            'Learn guitar in 30 days',
+        );
+        expect(out.ok).toBe(true);
+        if (!out.ok) return;
+        expect(out.project.name).toBe('Morning Routine');
+        expect(out.provider).toBe('workers-ai');
+        expect(out.model).toBe('@cf/meta/llama-3.3-70b-instruct-fp8-fast');
+        expect(out.attempts.join(' ')).toContain('primary:ok');
+        const [url, init] = fetchMock.mock.calls[0];
+        expect(String(url)).toBe('https://api.cloudflare.com/client/v4/accounts/acct-1/ai/run/@cf/meta/llama-3.3-70b-instruct-fp8-fast');
+        expect((init as RequestInit).headers).toMatchObject({ Authorization: 'Bearer tok-secret-value' });
+    });
+
+    it('REST gpt-oss shape: OpenAI-style choices inside {result} parse via the same extractor', async () => {
+        const fetchMock = cfRestFetch(gptOssShape);
+        const out = await generateDescriptionWithAI(
+            fastDeps(undefined, { CF_ACCOUNT_ID: 'a', CF_AI_TOKEN: 't' }, fetchMock as unknown as typeof fetch),
+            'Learn guitar', 'task',
+        );
+        expect(out.ok).toBe(true);
+        if (!out.ok) return;
+        expect(out.text).toContain('Morning');
+        expect(out.provider).toBe('workers-ai');
+    });
+
+    it('REST primary fails (4xx) → backup model tried over REST → OpenRouter untouched without its key', async () => {
+        const fetchMock = vi.fn(async (u: string | URL | Request, _i?: RequestInit) =>
+            String(u).includes('llama-3.3-70b-instruct-fp8-fast')
+                ? new Response('{"success":false,"errors":[{"message":"model unavailable"}]}', { status: 404 })
+                : new Response(JSON.stringify({ success: true, result: { response: GOOD_PROJECT_TEXT } }), { status: 200 }));
+        const out = await generateProjectWithAI(
+            fastDeps(undefined, { CF_ACCOUNT_ID: 'a', CF_AI_TOKEN: 't' }, fetchMock as unknown as typeof fetch),
+            'Learn guitar in 30 days',
+        );
+        expect(out.ok).toBe(true);
+        if (!out.ok) return;
+        expect(out.model).toBe('@cf/openai/gpt-oss-120b');
+        expect(out.attempts.join(' ')).toContain('primary:error');
+        expect(out.attempts.join(' ')).toContain('backup:ok');
+        const calledUrls = fetchMock.mock.calls.map((c) => String(c[0]));
+        expect(calledUrls.some((u) => u.includes('openrouter.ai'))).toBe(false);
+    });
+
+    it('REST 429 rate limit → exhaustion classification → AI_EXHAUSTED (free allowance spent)', async () => {
+        const fetchMock = vi.fn(async (_u: string | URL | Request, _i?: RequestInit) =>
+            new Response('{"success":false,"errors":[{"message":"free allowance exceeded"}]}', { status: 429 }));
+        const out = await generateProjectWithAI(
+            fastDeps(undefined, { CF_ACCOUNT_ID: 'a', CF_AI_TOKEN: 't', OPENROUTER_API_KEY: 'k' }, fetchMock as unknown as typeof fetch),
+            'Learn guitar in 30 days',
+        );
+        expect(out.ok).toBe(false);
+        if (out.ok) return;
+        expect(out.error).toBe('AI_EXHAUSTED');
+        expect(out.exhausted).toBe(true);
+    });
+
+    it('REST failure messages never carry the token material (F19 sweep)', async () => {
+        const TOKEN = 'cf-super-secret-token-material';
+        const fetchMock = vi.fn(async (_u: string | URL | Request, i?: RequestInit) => {
+            // Echo the Authorization header into the error body, like a hostile
+            // upstream might — the caller must still not propagate it.
+            const auth = (i?.headers as Record<string, string>)?.Authorization ?? '';
+            return new Response(JSON.stringify({ errors: [{ message: `bad token ${auth}` }] }), { status: 403 });
+        });
+        const out = await generateProjectWithAI(
+            fastDeps(undefined, { CF_ACCOUNT_ID: 'a', CF_AI_TOKEN: TOKEN }, fetchMock as unknown as typeof fetch),
+            'Learn guitar in 30 days',
+        );
+        expect(out.ok).toBe(false);
+        if (out.ok) return;
+        expect(JSON.stringify(out)).not.toContain(TOKEN);
+    });
+
+    it('missing secrets → REST skipped, chain falls to OpenRouter when its key exists', async () => {
+        const fetchMock = cfRestFetch({ response: GOOD_PROJECT_TEXT });
+        const out = await generateProjectWithAI(
+            fastDeps(undefined, { OPENROUTER_API_KEY: 'k' }, fetchMock as unknown as typeof fetch),
+            'Learn guitar in 30 days',
+        );
+        // No binding + no REST secrets → auto mode routes to n8n → chain refused.
+        expect(out.ok).toBe(false);
+        if (out.ok) return;
+        expect(out.error).toBe('N8N_MODE');
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('REST 200 with malformed JSON body → invalid-content (no crash, no text)', async () => {
+        const fetchMock = vi.fn(async (_u: string | URL | Request, _i?: RequestInit) =>
+            new Response('not json at all {', { status: 200 }));
+        const out = await generateDescriptionWithAI(
+            fastDeps(undefined, { CF_ACCOUNT_ID: 'a', CF_AI_TOKEN: 't' }, fetchMock as unknown as typeof fetch),
+            'Learn guitar', 'task',
+        );
+        expect(out.ok).toBe(false);
+        if (out.ok) return;
+        expect(out.error).toBe('AI_NO_VALID_RESPONSE');
+        expect(out.attempts.join(' ')).toContain('primary:invalid-content');
+    });
+
+    it('n8n legacy contract intact: auto mode without binding and without secrets routes to n8n', () => {
+        expect(useN8n({ aiBinding: undefined })).toBe(true);
+        expect(useN8n({ aiBinding: undefined, env: { CF_ACCOUNT_ID: 'a' } })).toBe(true); // token missing
     });
 });

@@ -11,8 +11,10 @@ import {
   toProjectRow,
   toNumberId,
   toStringId,
+  USER_PUBLIC_COLUMNS,
   type ProjectRow,
   type ProjectParticipantRow,
+  type UserRow,
 } from '../../../db/transformers';
 
 export class ProjectsRepository {
@@ -141,15 +143,90 @@ export class ProjectsRepository {
 
   /**
    * Delete a project
+   *
+   * Delete order matters: the live schema's FKs are ON DELETE NO ACTION
+   * (migrations 001-003; 004's CASCADE is built but owner-apply is pending),
+   * so grandchildren must be cleared before tasks, and tasks before the
+   * project. The previous order (participants -> tasks -> project) left
+   * task_statuses/completion_logs rows behind, so ANY project containing a
+   * completed task failed to delete with 23503 (L4d acceptance suite, run 28;
+   * live-probed via REST before the fix). Errors on the child clears are
+   * thrown now — a silently half-deleted project is worse than a loud failure.
    */
   async delete(id: number): Promise<void> {
-    // Delete related records first (cascade should handle this, but being explicit)
-    await this.supabase.from('project_participants').delete().eq('project_id', toStringId(id));
-    await this.supabase.from('tasks').delete().eq('project_id', toStringId(id));
+    const sid = toStringId(id);
 
-    const { error } = await this.supabase.from('projects').delete().eq('id', toStringId(id));
+    // 0. This project's task ids (children of the project, parents of the
+    //    grandchildren cleared below).
+    const { data: taskRows, error: idsErr } = await this.supabase
+      .from('tasks')
+      .select('id')
+      .eq('project_id', sid);
+    if (idsErr) throw idsErr;
+    const taskIds = (taskRows ?? []).map((r: { id: number | string }) => r.id);
 
+    // 1. Grandchildren of tasks (deepest first: logs/statuses/recurrence).
+    //    Post-004 the DB cascade makes these no-ops; pre-004 (today) they are
+    //    required for rows the caller can see. NOT a full safety net: under
+    //    004 scoped policies a multi-member project still hides other
+    //    participants' rows from this client (the deletes silently skip
+    //    them) — only 004's task-child CASCADE removes those, at the tasks
+    //    delete below. Under today's allow-all prod policies every clear
+    //    reaches every row, so the order alone fixes the 23503.
+    if (taskIds.length > 0) {
+      const { error: logsErr } = await this.supabase
+        .from('completion_logs')
+        .delete()
+        .in('task_id', taskIds);
+      if (logsErr) throw logsErr;
+
+      const { error: statusErr } = await this.supabase
+        .from('task_statuses')
+        .delete()
+        .in('task_id', taskIds);
+      if (statusErr) throw statusErr;
+
+      const { error: recErr } = await this.supabase
+        .from('task_recurrence')
+        .delete()
+        .in('task_id', taskIds);
+      if (recErr) throw recErr;
+
+      const { error: notifTaskErr } = await this.supabase
+        .from('notifications')
+        .delete()
+        .in('task_id', taskIds);
+      if (notifTaskErr) throw notifTaskErr;
+    }
+
+    // 2. Notifications referencing the project directly
+    const { error: notifProjErr } = await this.supabase
+      .from('notifications')
+      .delete()
+      .eq('project_id', sid);
+    if (notifProjErr) throw notifProjErr;
+
+    // 3. Tasks, then participants, then the project itself
+    const { error: tasksErr } = await this.supabase.from('tasks').delete().eq('project_id', sid);
+    if (tasksErr) throw tasksErr;
+
+    const { error: partErr } = await this.supabase.from('project_participants').delete().eq('project_id', sid);
+    if (partErr) throw partErr;
+
+    // Row-count check (D-104): only the owner may delete a project; under
+    // scoped policies a refused delete returns success with 0 rows — surface
+    // that as an error instead of a false success. count requires
+    // { count: 'exact' } (adds the Prefer: count header); .select() alone
+    // never populates it (reviewer CRITICAL, run 53).
+    const { error, count } = await this.supabase
+      .from('projects')
+      .delete({ count: 'exact' })
+      .eq('id', sid)
+      .select('id');
     if (error) throw error;
+    if ((count ?? 0) === 0) {
+      throw new Error('Project not found or you do not have permission to delete it.');
+    }
   }
 
   /**
@@ -172,11 +249,11 @@ export class ProjectsRepository {
     if (userIds.length > 0) {
       const { data: userData, error: userError } = await this.supabase
         .from('users')
-        .select('*')
+        .select(USER_PUBLIC_COLUMNS)
         .in('id', userIds.map(toStringId));
 
       if (!userError && userData) {
-        const userMap = new Map(userData.map((u: Record<string, unknown>) => [toNumberId(u.id), transformUserRow(u)]));
+        const userMap = new Map(userData.map((u: UserRow) => [toNumberId(u.id), transformUserRow(u)]));
         participants.forEach(p => {
           p.user = userMap.get(p.userId);
         });
@@ -207,11 +284,11 @@ export class ProjectsRepository {
     if (userIds.length > 0) {
       const { data: userData, error: userError } = await this.supabase
         .from('users')
-        .select('*')
+        .select(USER_PUBLIC_COLUMNS)
         .in('id', userIds.map(toStringId));
 
       if (!userError && userData) {
-        const userMap = new Map(userData.map((u: Record<string, unknown>) => [toNumberId(u.id), transformUserRow(u)]));
+        const userMap = new Map(userData.map((u: UserRow) => [toNumberId(u.id), transformUserRow(u)]));
         participants.forEach(p => {
           p.user = userMap.get(p.userId);
         });
@@ -269,21 +346,41 @@ export class ProjectsRepository {
 
   /**
    * Remove a participant from a project (Soft Delete)
+   *
+   * Row-count check (D-100 item 1 / D-20261202-18): under scoped policies a
+   * refused or already-removed participant answers success with 0 rows.
+   * Mirrors the delete() D-104 pattern ({ count: 'exact' } — .select() alone
+   * never populates count). Throws so callers can abort BEFORE deleting the
+   * member's task statuses, instead of reporting a leave that never happened.
    */
   async removeParticipant(projectId: number, userId: number): Promise<void> {
     const now = new Date().toISOString();
 
-    // Perform soft delete by setting removed_at
-    const { error } = await this.supabase
+    // Perform soft delete by setting removed_at.
+    // `.is('removed_at', null)` (reviewer F1, run 55): without it a second
+    // leave of an ALREADY-removed member still matches 1 row and reads as
+    // success — the predicate makes that a 0-row refusal, which the guard
+    // below reports honestly.
+    const { error, count } = await this.supabase
       .from('project_participants')
-      .update({
-        removed_at: now,
-        role: 'participant' // Reset role to participant to avoid zombie managers/owners if they rejoin
-      })
+      .update(
+        {
+          removed_at: now,
+          role: 'participant' // Reset role to participant to avoid zombie managers/owners if they rejoin
+        },
+        { count: 'exact' }
+      )
       .eq('project_id', toStringId(projectId))
-      .eq('user_id', toStringId(userId));
+      .eq('user_id', toStringId(userId))
+      .is('removed_at', null)
+      .select('id');
 
     if (error) throw error;
+    if ((count ?? 0) === 0) {
+      throw new Error(
+        'You are not an active member of this project, or you do not have permission to leave it.'
+      );
+    }
   }
 }
 

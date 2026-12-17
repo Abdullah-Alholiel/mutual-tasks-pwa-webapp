@@ -12,6 +12,10 @@ declare const Deno: {
 declare function serve(fn: (req: Request) => Promise<Response>): void;
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
+import {
+  isAuthorizedEmailCaller,
+  EMAIL_CALLER_FORBIDDEN,
+} from '../_shared/email-caller-auth.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -87,6 +91,22 @@ serve(async (req) => {
     });
   }
 
+  // D-105 step 1: caller authorization. Only the application server
+  // (auth-magic-link, calling with the service role key) may send email.
+  // The browser's anon key — or any unauthenticated caller — gets 403
+  // BEFORE the body is read or MailJet is touched (F1 bug class).
+  const emailCallerAuth = isAuthorizedEmailCaller({
+    serviceRoleKey: Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+    authorizationHeader: req.headers.get('authorization'),
+  });
+  if (!emailCallerAuth) {
+    console.error('send-email: rejected unauthorized caller (missing/mismatched service key)');
+    return new Response(
+      JSON.stringify({ success: false, error: EMAIL_CALLER_FORBIDDEN }),
+      { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
+  }
+
   try {
     const bodyText = await req.text();
     if (!bodyText || bodyText.trim() === '') {
@@ -110,7 +130,18 @@ serve(async (req) => {
     const apiSecret = Deno.env.get('MailJet_API_Secret') || Deno.env.get('MAILJET_API_SECRET') || '';
     const fromEmail = Deno.env.get('MailJet_From_Email') || Deno.env.get('MAILJET_FROM_EMAIL') || 'momentum.pwa@gmail.com';
     const fromName = 'Momentum';
-    const appUrl = Deno.env.get('VITE_APP_URL') || Deno.env.get('APP_URL') || 'https://social-momentum.netlify.app';
+    // App URL for links inside emails: APP_URL (or legacy VITE_APP_URL) must be set.
+    // No silent Netlify fallback (run 25, worker request D-20261123-11(3)): an unset
+    // URL in production now FAILS LOUDLY instead of emailing links to the retiring host.
+    const _appUrl = Deno.env.get('VITE_APP_URL') || Deno.env.get('APP_URL');
+    if (!_appUrl) {
+      console.error('send-email: APP_URL/VITE_APP_URL is not configured');
+      return new Response(
+        JSON.stringify({ success: false, error: 'Email service misconfigured: app URL missing' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    const appUrl = _appUrl;
 
     if (!apiKey || !apiSecret) {
       return new Response(

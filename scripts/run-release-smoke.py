@@ -81,14 +81,40 @@ def check_site(site):
     add(site, "sign-in function reachable", code not in (0, 404, 502, 503), f"HTTP {code}")
     code, _, body = http(f"{supa}/functions/v1/send-email", method="POST",
                          headers={**auth, "Content-Type": "application/json"}, data=b"{}")
-    add(site, "email function reachable", code == 400, f"HTTP {code} (400 = up, asks for fields)")
+    # D-113 item 3: the function has been auth-locked (D-20261203-09 lock-down
+    # direction) — an unauthenticated/anon-key POST answers 401 or 403, not the
+    # old field-validation 400. Either code proves the function is up.
+    add(site, "email function reachable", code in (400, 401, 403),
+        f"HTTP {code} (400 = up, asks for fields; 401/403 = up, caller-auth locked)")
+
+    # ── 401-unauth legs (run 37, D-083): the session-authenticated Pages
+    # Functions must answer an EXACT unauth JSON error, never HTML/200/204
+    # (a static-shell 200 here = the function is not in the deployment, which
+    # would serve a broken user flow: e.g. the Profile export button would
+    # download HTML). Expectations match each handler's unauth contract:
+    # export-user-data GET -> 401 {"error"}, premium-interest POST -> 401,
+    # ai-generated-description POST -> 400 (param check precedes auth check).
+    for method, fn, want, note in (("GET", "export-user-data", 401, "PDPL export"),
+                                   ("POST", "premium-interest", 401, "premium interest"),
+                                   ("POST", "ai-generated-description", 400, "AI description")):
+        code, _, body = http(f"{site}/api/{fn}", method=method, data=b"{}")
+        ok = False
+        try:
+            j = json.loads(body.decode("utf-8", "replace") or "{}")
+            ok = code == want and isinstance(j, dict) and isinstance(j.get("error"), str) and j["error"]
+        except Exception:
+            pass
+        add(site, f"unauth {note} endpoint answers {want} JSON", ok,
+            f"HTTP {code} body={body[:80]!r}")
 
 
 def main():
     sites = [a for a in sys.argv[1:] if not a.startswith("--")]
     if not sites:
         print("usage: run-release-smoke.py <site-url> [more-urls...] (default: production)")
-        sites = ["https://social-momentum.netlify.app"]
+        # D-106(3): production is Cloudflare Pages since 2026-11-22; Netlify is
+        # a legacy fallback only and fails the 401-unauth function legs.
+        sites = ["https://social-momentum-8zq.pages.dev"]
     for site in sites:
         check_site(site.rstrip("/"))
     failed = [r for r in results if not r[2]]

@@ -22,6 +22,21 @@ import type {
 import { normalizeLegacyColors } from '@/lib/projectColorMigration';
 
 // ============================================================================
+// PII minimization (run 64, factory-built owner-optional): the only users
+// columns the UI renders for ANOTHER user are id, name, handle, avatar
+// (+ created_at on the profile screen). Every joined/derived OTHER-user read
+// (friend joins, requests, search, getByIds, project participant fetches)
+// must select exactly these — never email, timezone, notification_preferences
+// or premium flags. While prod still runs the Allow-all users policy (pre-004),
+// the client must not pull directory PII it never shows. The CURRENT user's own
+// reads (getById/getByEmail/getByHandle) keep select('*'): session, profile and
+// recalculateStats need email/timezone there. updated_at rides along because
+// transformUserRow always maps it (omitting it would yield Invalid Date on
+// every other-user User object — run-64 reviewer F1); it is non-PII metadata.
+// ============================================================================
+export const USER_PUBLIC_COLUMNS = 'id, name, handle, avatar, created_at, updated_at';
+
+// ============================================================================
 // Database Row Types (snake_case, string IDs, ISO strings)
 // ============================================================================
 
