@@ -20,11 +20,12 @@
     "green_streak": 1,
     "last_promote_outcome": "green-with-note (release-verify race false positive, follow-up queued)"
   },
-  "notes": "Run 71 (2026-12-17 16:05-17:55Z): THE OWNER PROMOTED (PR #71, main 6b3ab5f, 06:55Z) — first promote since 11-22, staging-ahead now 3. KC-9 CLOSED ok (uptime-probe fires from main, drill issue #56 closed 14:58:45Z). KC-13 CLOSED ok: release-verify's first run RED (run 49996111721) = mid-deploy race — the 2 failing legs (unauth export/premium 401 checks) hit the Pages deploy window 21s after merge (static shell 200-html/405); VPS re-run SMOKE 10/10 + full smoke 45/45 prove production healthy; follow-up queued: retry-once-after-90s guard (next lane candidate). D-120 LANDED (PR #72, squash eb68b5e): LINK_COOLDOWN_MAX_ACTIVE import fix + Deno.serve on both functions + new deployAsIs.test.ts red-proven 3/4 on old source; repo files byte-identical to live-ported copy except the allowed import fix (diff proof in PR). Gates tsc 0 / vitest 380/380 / build 0, CI green. Reviewer MERGE-WITH-FIXES (1 IMPORTANT declined on purpose: byte-identity requirement outranks the declare-block nit; supabase/ outside tsc -b). NOT deployed by design — functions deploy waits for owner card D-20261203-08 (now carries D-102+D-105+D-120). Hygiene: 5 stale worktrees + 6 merged lane branches removed. KC-18/KC-19 re-dispositioned (owner-session legs; KC-19 re-due 12-21 Monday security cron = first ai-fallback watch). KC-20 appended. Next: release-verify retry guard pick; owner decisions pending: D-20261203-08 deploy, 004 rev-2 + 005 prod apply + Y2a, AI_FORCE_FALLBACK drill, ASK-1 GATE.md review.",
-  "updated_at": "2026-12-17T17:55:00Z",
+  "notes": "Run 72 (2026-12-17 22:33-23:0xZ): L9's LAST REMAINDER CLOSED — PR #73 merged (squash 3cad517, review-fix 812c54e): stale PRE_PROMOTE/PROBE_FULL_PROD suppression removed from scripts/uptime-probe.py; production export/premium legs page unconditionally. Promote proven live first (2026-12-17 20:25Z main probe: 401 JSON both prod legs PASS); modified script probed 21/21 green from the VPS; 4 content-pin tests red-proven on BOTH mute classes (conditional continue + guarded append); reviewer glm-5.3-flash MERGE-WITH-FIXES (1 IMPORTANT fixed pre-merge). Gates tsc 0 / vitest 384/384 / build 0, CI green, full smoke 45/45 post-merge. L9 TICKED in LAUNCH-LANE (probe 2-hourly from main, alert path drill-proven #56, heartbeat live). NOTE: CI main runs the muted version until the NEXT promote carries 3cad517 — dormant only (prod legs pass). KC-21 appended (next-promote watch). KC-18 due -> 12-24, KC-19 due stays 12-21 (Monday cron = watch point). Next lane candidate: release-verify retry-once-after-90s guard (KC-13 follow-up). Owner decisions pending: D-20261203-08 functions deploy, 004 rev-2 + 005 prod apply + Y2a, AI_FORCE_FALLBACK drill, ASK-1 GATE.md review.",
+  "updated_at": "2026-12-17T23:05:00Z",
   "last_run_commits": [
-    "eb68b5e",
-    "4736498"
+    "3cad517",
+    "812c54e",
+    "b791e96"
   ],
   "failure_reason": null,
   "job_failed": false
