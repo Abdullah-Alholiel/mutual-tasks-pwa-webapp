@@ -5,7 +5,7 @@
   "phase": "P1",
   "phase_name": "Cloudflare Pages migration + hardening",
   "last_run": 73,
-  "last_run_at": "2026-12-18T17:31:00Z",
+  "last_run_at": "2026-12-18T18:12:00Z",
   "last_run_report": "kanban/RUNS/20261218T1731Z-run73.md",
   "consecutive_skip_count": 0,
   "open_blockers": 6,
@@ -20,12 +20,12 @@
     "green_streak": 1,
     "last_promote_outcome": "green-with-note (release-verify race false positive, follow-up queued)"
   },
-  "notes": "Run 72 (2026-12-17 22:33-23:0xZ): L9's LAST REMAINDER CLOSED \u2014 PR #73 merged (squash 3cad517, review-fix 812c54e): stale PRE_PROMOTE/PROBE_FULL_PROD suppression removed from scripts/uptime-probe.py; production export/premium legs page unconditionally. Promote proven live first (2026-12-17 20:25Z main probe: 401 JSON both prod legs PASS); modified script probed 21/21 green from the VPS; 4 content-pin tests red-proven on BOTH mute classes (conditional continue + guarded append); reviewer glm-5.3-flash MERGE-WITH-FIXES (1 IMPORTANT fixed pre-merge). Gates tsc 0 / vitest 384/384 / build 0, CI green, full smoke 45/45 post-merge. L9 TICKED in LAUNCH-LANE (probe 2-hourly from main, alert path drill-proven #56, heartbeat live). NOTE: CI main runs the muted version until the NEXT promote carries 3cad517 \u2014 dormant only (prod legs pass). KC-21 appended (next-promote watch). KC-18 due -> 12-24, KC-19 due stays 12-21 (Monday cron = watch point). Next lane candidate: release-verify retry-once-after-90s guard (KC-13 follow-up). Owner decisions pending: D-20261203-08 functions deploy, 004 rev-2 + 005 prod apply + Y2a, AI_FORCE_FALLBACK drill, ASK-1 GATE.md review.",
-  "updated_at": "2026-12-18T17:31:00Z",
+  "notes": "Run 73 (2026-12-18 17:31-18:12Z): D-121/D-20261217-03+04 CLOSED - PR #75 merged (squash 1a1098b, reviewer glm-5.3-flash MERGE, CI all green): uptime-probe.py open_issue parses plain gh URL (fake-gh harness, --json pinned gone); delete-user-data.py closes TWO PDPL erasure holes (user_stats orphan rows; magic_links with NULL/foreign user_id addressed by email) - scratch rehearsal postgres:15, 15 tables seeded, --execute hard delete left 0 rows everywhere; proof53 fixtures removed; LAWYER-GAPS.md links -> Pages origin. Gates tsc 0 / vitest 401-401 / build 0 (bundle gate caught the known .env-poisoning on the first build; rebuilt pinned-env clean). Post-merge full smoke 45/45. No staging redeploy (zero bundle changes in the PR). C1 row KC-22 appended. D-123 items 3-5 remain (run-53 report fill is the next small worker request). WATCH: staging-ahead-of-main ~27 and RC (927eef3) is stale - if >30 at run 74 start, re-certifying the RC (spaced acceptance x2 + re-stamp) is the top candidate per the factory-loop gate. Owner-gated unchanged: heartbeat live-copy install, 004rev2+005 prod apply, functions-deploy card confirm, Y2a drill, ASK-1, pr-agent key, L8 read link, lawyer review (file now carries correct links).",
+  "updated_at": "2026-12-18T18:12:00Z",
   "last_run_commits": [
-    "3cad517",
-    "812c54e",
-    "b791e96"
+    "1a1098b",
+    "47ea3e5",
+    "552f1f1"
   ],
   "failure_reason": null,
   "job_failed": false
