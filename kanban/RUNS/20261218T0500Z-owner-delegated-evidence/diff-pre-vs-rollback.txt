@@ -1,0 +1,50 @@
+9a10,12
+> facl|managed_project_ids|=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres
+> facl|member_project_ids|=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres
+> facl|session_token|=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres
+10a14
+> facl|visible_project_ids|=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres
+32d35
+< grant|ai_usage_logs|anon|REFERENCES
+34d36
+< grant|ai_usage_logs|anon|TRIGGER
+53d54
+< grant|completion_logs|anon|REFERENCES
+55d55
+< grant|completion_logs|anon|TRIGGER
+74d73
+< grant|friends|anon|REFERENCES
+76d74
+< grant|friends|anon|TRIGGER
+114d111
+< grant|notifications|anon|REFERENCES
+116d112
+< grant|notifications|anon|TRIGGER
+135d130
+< grant|project_participants|anon|REFERENCES
+137d131
+< grant|project_participants|anon|TRIGGER
+156d149
+< grant|projects|anon|REFERENCES
+158d150
+< grant|projects|anon|TRIGGER
+196d187
+< grant|task_recurrence|anon|REFERENCES
+198d188
+< grant|task_recurrence|anon|TRIGGER
+217d206
+< grant|task_statuses|anon|REFERENCES
+219d207
+< grant|task_statuses|anon|TRIGGER
+238d225
+< grant|tasks|anon|REFERENCES
+240d226
+< grant|tasks|anon|TRIGGER
+259d244
+< grant|user_stats|anon|REFERENCES
+261d245
+< grant|user_stats|anon|TRIGGER
+280d263
+< grant|users|anon|REFERENCES
+282d264
+< grant|users|anon|TRIGGER

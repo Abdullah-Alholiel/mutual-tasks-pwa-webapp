@@ -6,101 +6,6 @@ and strike the line by moving it to the resolved section below — never delete 
 
 ## Open
 
-- 2026-12-02 · **Promote Momentum to production?** (OWNER-ONLY: promote = PR staging→main,
-  never push main). **UPDATE run 70 (2026-12-16 23:0x): the RC is REGENERATED on staging head
-  177a90f** — PR #70 (squash 177a90f, D-119: ordered OpenRouter fallback list of 3 live
-  models + preview-only AI_FORCE_FALLBACK drill) merged on top of the D-117 fix, staging
-  deployed pinned-env (9b52076c), full smoke 45/45, spaced acceptance 22:59:05Z + 23:04:11Z
-  green (engines 8/8 ×2, cleanup ZERO ×2, aiProof workers-ai PASS ×2, smoke.source=stamp),
-  RELEASE-CANDIDATE.md regenerated on **177a90f**. **The promote card D-20261203-07 is SAFE
-  TO ANSWER for 177a90f.** Post-promote steps: release-verify first run (KC-13 — DONE run
-  71: first-run RED was a mid-deploy race, false positive, VPS re-run 10/10; retry guard
-  queued as a lane candidate), PROBE_FULL_PROD=1 (DONE run 72 by REMOVAL — PR #73,
-  squash 3cad517: the suppression is deleted, prod legs page unconditionally; the
-  un-muted script reaches CI main at the next promote), then 004 v3 + 005 applies
-  (owner sessions; 004y is revision 2 in the
-  repo — members cannot add tasks), then the D-20261203-08 functions deploy (KC-17).
-  Earlier certification history:
-  RELEASE-CANDIDATE.md was regenerated on **staging head dd5f935** (run 43):
-  the due-today crash fix (PR #51) is live on staging and certified — acceptance green ×3 on
-  dd5f935 (18:26:59, 18:28:33, final spaced 22:47 UTC; 8/8 both engines each, cleanup ZERO,
-  aiProof workers-ai PASS), full smoke PASS, browser proof NO-error (run-42 evidence folder).
-  Production (a639872, promoted 2026-11-22) still CANNOT create a task due today (due time
-  zeroed to 00:00, refused before any network call — verified by Claude 2026-12-02 19:10Z) and
-  still lacks export-user-data + premium-interest functions. After the promote, the 004 v3
-  prod apply (D-057 order) unblocks. Commit range main..staging = the RC's block · brief
-  D-20261202-08 (D-099), run 43
-  **UPDATE run 44 (2026-12-03): staging has MOVED past dd5f935** — D-102 username sign-in
-  (PR #52, eb82f92) merged and deployed (smoke 23/23). The RC is STALE: the factory will
-  re-run spaced acceptance on the new head and refresh RELEASE-CANDIDATE.md before this
-  card should be answered. The D-102 function change rides the same promote window but is
-  deployed separately (see the D-20261203-08 card).
-- 2026-12-03 · **Deploy auth-magic-link (D-102 function change) — Claude/owner session, card
-  D-20261203-08** (OWNER-side live deploy; factory built it but never deploys functions).
-  Merged on staging as PR #52 (eb82f92). What changed: request-login now accepts {handle}
-  (server-side service-client resolution; neutral identical 200 for known/unknown/malformed —
-  no existence oracle, no email in any response); the {email} request shape is BYTE-UNCHANGED,
-  so deploying is safe before the promote (production build a639872 keeps working). After
-  deploy, probe on staging: request-login {handle:'@<real-handle>'} → neutral 200 + real
-  email delivery; {handle:'@nonexistent_9z'} → byte-identical neutral 200. Deploy command and
-  rollback (revert deploy = redeploy the previous function bundle) in the run-44 report.
-  **UPDATE run 46 (2026-12-04): RC is FRESH AGAIN — RELEASE-CANDIDATE.md regenerated on
-  staging head 24a40d9** (PR #53 merged; spaced acceptance green ×2 on 24a40d9 — 17:48:59 +
-  17:50:15 UTC, 8/8 both engines each, cleanup ZERO, aiProof workers-ai PASS; full smoke
-  23/23; deploy freshness enforced 24a40d9==staging HEAD). The promote card D-20261203-07 is
-  SAFE TO ANSWER for head 24a40d9. Merge-hold after this candidate: D-107 step 3 — nothing
-  more merges to staging until the owner answers D-20261203-07 or 2026-12-06 passes
-  (the D-105 email lock-down may be built as an OPEN, unmerged PR).
-  **UPDATE run 50 (2026-12-06): RC RE-CERTIFIED on current staging head b064d61** —
-  RELEASE-CANDIDATE.md regenerated 17:47:52Z (deploy a06d419a = b064d61, enforced by the
-  freshness gate; spaced acceptance green 10m05s apart, both engines 8/8 each run, cleanup
-  ZERO, aiProof workers-ai PASS; full smoke 23/23). The promote card D-20261203-07 is SAFE
-  TO ANSWER for **b064d61**. The merge-hold expires at the end of 2026-12-06 (today) unless
-  the owner answers; once it lifts, merge #54 → #55 → #57, redeploy, re-stamp the RC if the
-  head moves (one acceptance run + full smoke), THEN promote. Evidence:
-  kanban/RUNS/20261206T1731Z-run50-evidence/ · report kanban/RUNS/20261206T1731Z-run50.md.
-  **UPDATE run 51 (2026-12-06 22:3x): FACTS RE-VERIFIED + ONE ORDERING CONSTRAINT FOUND.**
-  RC re-checked live (ACCEPTANCE.json + evidence folder) — still safe to answer for b064d61.
-  NEW: release-verify on BOTH main and staging still targets https://social-momentum.netlify.app
-  (retired as production 2026-11-22); its 401-unauth legs landed after the last promote, so
-  the promote commit will be release-verify's FIRST run — against Netlify it FAILS 8/10
-  (verified live 2026-12-06: PDPL export 200-HTML, premium-interest 404). A red
-  release-verify returns the loop to Level A. FIX BEFORE PROMOTE: merge the D-106(3)
-  retarget (release checks → https://social-momentum-8zq.pages.dev) in the first
-  post-hold batch, before the promote PR. Post-promote the export/premium legs pass on
-  Pages production, so the retargeted gate is green. · run 51
-  **UPDATE run 56 (2026-12-09 18:0x): RC RE-STAMPED ON 901e490** — spaced acceptance green
-  17:40Z + 18:03Z (23m apart; both engines 8/8 each, cleanup ZERO, aiProof workers-ai PASS,
-  SMOKE_OK=1), RELEASE-CANDIDATE.md regenerated on **901e490**. **The promote card
-  D-20261203-07 is SAFE TO ANSWER for 901e490.** Post-promote steps unchanged (run 52 line
-  below). Evidence: kanban/ACCEPTANCE.json (deployedCommit 901e490) · report
-  kanban/RUNS/20261209T1730Z-run56.md.
-  **UPDATE run 62 (2026-12-12 17:44Z): RC RE-STAMPED — NOW FRESH FOR 927eef3 (CURRENT HEAD).**
-  PR #64 merged (squash 927eef3; createMany dedup guard — the last queued code item), staging
-  deployed pinned-env, full smoke 45/45; spaced acceptance green 17:41:54Z + 17:44:26Z (both
-  engines 8/8 each run, cleanup ZERO, aiProof workers-ai PASS) → RELEASE-CANDIDATE.md
-  regenerated on **927eef3** (smoke.source=stamp, commit-checked). **The promote card
-  D-20261203-07 is SAFE TO ANSWER for 927eef3.** Post-promote steps unchanged (run 52 line
-  below). Evidence: kanban/ACCEPTANCE.json (deployedCommit 927eef3) · report
-  kanban/RUNS/20261212T1732Z-run62.md.
-  **UPDATE run 59 (2026-12-10 22:52Z): RC RE-STAMPED — NOW FRESH FOR 2481e2d.** Staging
-  redeployed pinned-env (2481e2d content), full smoke 12/12; spaced acceptance green
-  22:34:58Z + 22:49:52Z (14m57s apart; both engines 8/8 each, cleanup ZERO, aiProof
-  workers-ai PASS 169/171 tok) + final 22:52:06Z run with fresh SMOKE_OK=1 →
-  RELEASE-CANDIDATE.md regenerated on **2481e2d** (certified HEAD 6694376 = kanban-only
-  commits on top; zero app-code difference). **The promote card D-20261203-07 is SAFE TO
-  ANSWER for 2481e2d.** Note for the fixer: run-acceptance.sh's SMOKE_OK flag is never
-  exported by the deploy script (runner gap, worked around by hand this run).
-  **UPDATE run 52 (2026-12-07 18:1x): POST-HOLD BATCH DONE — RC RE-STAMPED ON da76224.
-  Merged in order: #54 (5b7a0ce) → #55 (7d0fba3) → #57 (67858d9) → #58 D-106(3) retarget
-  (7a7335a; release-verify + run-release-smoke default now Pages production; profile smoke
-  SITES probes Pages + Netlify). Staging redeployed pinned-env (63338cfc @ 7a7335a, then
-  17:59Z @ da76224), FULL SMOKE 45/45 both times. Acceptance: 17:58 green on 7a7335a,
-  18:10 green on da76224 (spaced 12m), final 18:13 SMOKE_OK=1 → RELEASE-CANDIDATE.md
-  regenerated on **da76224** (both engines 8/8 each run, cleanup ZERO, aiProof workers-ai
-  PASS). **The promote card D-20261203-07 is SAFE TO ANSWER for da76224.** Post-promote
-  steps: PROBE_FULL_PROD=1 (SUPERSEDED run 72: flag removed, PR #73 — prod legs page
-  unconditionally), KC-9 disposition (DONE run 71), then 004 v3 + 005 applies (owner sessions). · run 52
 - 2026-11-22 · **Apply 004 scoped RLS on prod — NOW UNBLOCKED, needs the owner go** (OWNER-ONLY: RLS on prod). The promote went live 2026-11-22 (PR #30, a639872, Pages production, smoke 12/12), so the D-066 order ("ship the new app version first, then apply 004 right after") is satisfied. **UPDATED run 39 (2026-11-30): 004 rebuilt as v3 (PR #49, squash fa9d9e8; owner brief D-091): set-based RLS helpers (the 0.7–1.8 s task_statuses bulk query now 18.6 ms at prod counts, 37 ms at 10x), own-token session writes (anon SELECT + column-locked UPDATE/DELETE on own sessions rows), INSERT..RETURNING fixed, 004b/c/d folded, D-053 column-locks (owner_id/is_public on projects; role/removed_at on participants). Rehearsed on a disposable postgres:17 from the live prod dump: SQL harness 55 PASS + real-app harness (staging client 7/7, prod client passes sessions/create/delete/directory/completion) — NOTHING applied by the factory. Rollout: promote the run-39 RC (head 9a4c310) → fresh dump → quiet window → apply 004 v3 → live gateway header probe (x-momentum-session) → 24 h watch. Rollback updated to restore the 2026-11-22 live state verbatim; the older rehearsal-004.txt 65/65 + its rollback note are SUPERSEDED by the v3 rehearsal (evidence in the fa9d9e8 commit message). Execute in the owner/Claude session; factory verifies after · run 39 (was run 23)
   **UPDATE run 45 (2026-12-03, D-101 PR #53): the gate fixes are now IN THE REPO** —
   004x_gate_addons.sql + 004y_owner_rulings.sql (DRAFT until Claude's browser gate) + the one-file
@@ -110,7 +15,8 @@ and strike the line by moving it to the resolved section below — never delete 
   (separate owner yes); rollback = 004_rollback_rls.sql.** Files at go time are the repo's database/vps-migration/
   copies (sha256-verified against Claude's backup folder). Prereqs unchanged: promote first (D-057),
   RC refresh on the current staging head, and Claude's re-gate with the signed-out sign-in flows.
-- 2026-11-22 · Netlify retirement: production is Cloudflare Pages since 2026-11-22 17:45 UTC; Netlify stays untouched as fallback for 48 h (until ≈2026-11-24), then retires on a separate owner yes · L4b step 5, run 23
+  **UPDATE 2026-12-18 (owner-delegated session D-122): REHEARSED on a full copy of real prod data — 33 PASS / 0 FAIL** (apply 122 ms, rollback 87 ms, policies/RLS/views/FKs identical after rollback; residue = 4 unused helpers + anon REFERENCES/TRIGGER not restored, harmless). Promote precondition MET (6b3ab5f live 2026-12-17). **NOT applied — still owner-only.** One-page runbook: kanban/RUNS/20261218T0500Z-owner-delegated-evidence/RUNBOOK-004-005-prod-apply.md · log: kanban/RUNS/20261218T0500Z-owner-delegated-evidence/rehearsal-prodcopy-20261218.log
+- 2026-11-22 · Netlify retirement: production is Cloudflare Pages since 2026-11-22 17:45 UTC; Netlify stays untouched as fallback for 48 h (until ≈2026-11-24), then retires on a separate owner yes · L4b step 5, run 23 **UPDATE 2026-12-18 (D-122): stays DEFERRED (fallback) per the owner's delegation. Verified 05:1xZ: Netlify prod serves the SAME commit 6b3ab5f as Pages prod against the same DB (version.json); Netlify staging tracks staging head 649ceb0 — nothing stale or user-facing-wrong. No action.**
 - 2026-11-29 · **One-day READ link from the Oracle bucket** (owner, 5 min): the offsite link is
   write-only by design; a download-from-bucket restore drill (the remaining L8 half) needs a
   temporary read link from the owner. Upcoming: Claude session walks through it · D-090 follow-up
@@ -119,9 +25,129 @@ and strike the line by moving it to the resolved section below — never delete 
 - 2026-11-27 · **semgrep enforce-by 2026-12-11 (default+48h-veto)**: the new advisory gate (PR #43) flips to ENFORCING on 2026-12-11 unless the owner vetoes in chat/board; baseline at flip = 0 findings on 252 files · run 33
 - 2026-11-27 · **pr-agent key (L7 remainder)**: the PR-review workflow needs an owner-provided CodiumAI/Qodo key before it can be built; factory cannot self-serve credentials. Spec ready: digest-pinned CLI, zai coding endpoint for the model, covers PRs to staging AND main, job success ≠ reviewed (verify the review BODY) · run 33
 - 2026-11-28 · **Apply 005_premium_interest.sql on prod** (OWNER-ONLY: prod DB migration; schema-only, no data change). File: database/vps-migration/005_premium_interest.sql (RLS ON, zero policies, service_role writes only, indexes on user_id + created_at). Needed for the NEW Premium "Get Premium / record interest" button (PR #45): until applied, the button answers a generic error and logs server-side; ALL G3 caps work without it (ai_usage_logs only). Safe to run with/after the 004 window; psql: `\i database/vps-migration/005_premium_interest.sql` after a fresh dump · run 35
+  **UPDATE 2026-12-18 (D-122): rehearsed with 004 on the prod copy — clean, RLS on, 0 policies, anon/authenticated no grants, service_role insert ok, rollback = DROP TABLE. NOT applied (owner-only).** Runbook step 4: kanban/RUNS/20261218T0500Z-owner-delegated-evidence/RUNBOOK-004-005-prod-apply.md
 - ASK-1 2026-12-04 · kind: **factory** · **Review kanban/GATE.md (PROPOSED merge-gate tier path list) so the gate can take effect** (D-087/D-20261122-03 claude part, built by run 47 per D-110/D-111). The file says PROPOSED at the top; the old merge rules stay in force until Claude reviews the path list and records the verdict in kanban/DECISIONS.md. Options: (1, recommended) review + activate as written; (2) request path-list changes; (3) reject → delete kanban/GATE.md + DELEGATION.md + the skill section (rollback note in the file). Holds up: the tier-gate takes effect; nothing else blocks · run 47 (D-110 brief step 6)
+- 2026-12-18 · **Install 4 staged server files (owner or interactive Claude session, ~15 min)** — live heartbeat (URGENT: the live copy still has the wipe bug until installed), nightly backup without --no-owner/--no-privileges (+ scheduler rebuild), factory skill small-asks-first, release skill access-rules-after-promote. Exact commands + rollback: ~/claude-sessions-20261218/staged-install/INSTALL.md. Blocked in the 2026-12-18 delegated session only because the claude-hermes guard asks a human before writes to those protected paths · D-122
 
 ## Resolved
+
+- 2026-12-18 · **D-20261210-05 heartbeat wipes factory requests — RESOLVED in repo (owner-delegated YES, D-122)**: root
+  cause proven: scripts/heartbeat.sh hard-reset HEAD~1 when `pull --rebase` refused a dirty tree. Fixed in PR #74
+  (squash 649ceb0; cross-model review MERGE after 2 fixes; 5 sandbox tests, old script 4/5 red; CI green). Lost
+  requests re-sent as COMMITTED rows D-121..D-123 (973d9dc); the factory prestate selection lists all three.
+  **REMAINING OWNER STEP: install the live copy** in the momentum Hermes profile (protected path, the session guard
+  refused it): ~/claude-sessions-20261218/staged-install/INSTALL.md section 1.
+- 2026-12-18 · **D-20261204-08 server fixes — PARTLY DONE (owner-delegated YES, D-122)**: (a) backup flags: scratch
+  restore check PROVED problem and fix (flagged dump loses 279 grant/ACL lines; unflagged dump restores grants,
+  function ACLs and owners identical; tonight's nightly has 0 GRANT lines). Patched backup-daily.sh/.py STAGED,
+  install = INSTALL.md section 2 (protected path + scheduler rebuild). (b) release/smoke URLs: ALREADY DONE (PR #58
+  7a7335a: release-verify + run-release-smoke target Pages prod; pre-run smoke probes Pages prod+staging, Netlify legs
+  kept as fallback probes). (c) factory skill small-asks-first (D-20261123-13) + release-order text (access rules go
+  AFTER the promote): patched skills STAGED, INSTALL.md sections 3-4.
+- 2026-12-03 · **D-20261203-08 / D-20261204-01 / KC-17 functions deploy — DONE 2026-12-16 13:35Z** (Claude, owner yes in
+  chat; backup 20261216-1328-momentum-functions-d102-d105). RE-VERIFIED 2026-12-18 05:02Z (kanban/RUNS/20261218T0500Z-owner-delegated-evidence/fn-probes-0502.log):
+  request-login {handle} unknown / unknown-2 / malformed → byte-identical neutral 200 (sha 0dddc812, no address in
+  body); anon send-email → 403 "restricted to the application server". Real mail proof: magic link 7 (owner account)
+  requested 2026-12-17 06:28:11Z, used 06:28:32Z. Not redeployed (nothing to redo). Note: @qa-bot cannot use username
+  sign-in (hyphen fails ^@?[a-zA-Z0-9_]{2,29}$; email path fine; only the test bot is affected).
+- 2026-12-02 · **Promote D-20261203-07 — DONE 2026-12-17** (owner merged PR #71 06:55Z, main 6b3ab5f; Pages prod
+  version.json = 6b3ab5f built 06:57Z; release-verify first-run RED = race false positive, VPS re-run 10/10; run 72
+  full smoke 45/45). Original card texts follow for the audit trail.
+  (was) 2026-12-02 · **Promote Momentum to production?** (OWNER-ONLY: promote = PR staging→main,
+    never push main). **UPDATE run 70 (2026-12-16 23:0x): the RC is REGENERATED on staging head
+    177a90f** — PR #70 (squash 177a90f, D-119: ordered OpenRouter fallback list of 3 live
+    models + preview-only AI_FORCE_FALLBACK drill) merged on top of the D-117 fix, staging
+    deployed pinned-env (9b52076c), full smoke 45/45, spaced acceptance 22:59:05Z + 23:04:11Z
+    green (engines 8/8 ×2, cleanup ZERO ×2, aiProof workers-ai PASS ×2, smoke.source=stamp),
+    RELEASE-CANDIDATE.md regenerated on **177a90f**. **The promote card D-20261203-07 is SAFE
+    TO ANSWER for 177a90f.** Post-promote steps: release-verify first run (KC-13 — DONE run
+    71: first-run RED was a mid-deploy race, false positive, VPS re-run 10/10; retry guard
+    queued as a lane candidate), PROBE_FULL_PROD=1 (DONE run 72 by REMOVAL — PR #73,
+    squash 3cad517: the suppression is deleted, prod legs page unconditionally; the
+    un-muted script reaches CI main at the next promote), then 004 v3 + 005 applies
+    (owner sessions; 004y is revision 2 in the
+    repo — members cannot add tasks), then the D-20261203-08 functions deploy (KC-17).
+    Earlier certification history:
+    RELEASE-CANDIDATE.md was regenerated on **staging head dd5f935** (run 43):
+    the due-today crash fix (PR #51) is live on staging and certified — acceptance green ×3 on
+    dd5f935 (18:26:59, 18:28:33, final spaced 22:47 UTC; 8/8 both engines each, cleanup ZERO,
+    aiProof workers-ai PASS), full smoke PASS, browser proof NO-error (run-42 evidence folder).
+    Production (a639872, promoted 2026-11-22) still CANNOT create a task due today (due time
+    zeroed to 00:00, refused before any network call — verified by Claude 2026-12-02 19:10Z) and
+    still lacks export-user-data + premium-interest functions. After the promote, the 004 v3
+    prod apply (D-057 order) unblocks. Commit range main..staging = the RC's block · brief
+    D-20261202-08 (D-099), run 43
+    **UPDATE run 44 (2026-12-03): staging has MOVED past dd5f935** — D-102 username sign-in
+    (PR #52, eb82f92) merged and deployed (smoke 23/23). The RC is STALE: the factory will
+    re-run spaced acceptance on the new head and refresh RELEASE-CANDIDATE.md before this
+    card should be answered. The D-102 function change rides the same promote window but is
+    deployed separately (see the D-20261203-08 card).
+  (was) 2026-12-03 · **Deploy auth-magic-link (D-102 function change) — Claude/owner session, card
+    D-20261203-08** (OWNER-side live deploy; factory built it but never deploys functions).
+    Merged on staging as PR #52 (eb82f92). What changed: request-login now accepts {handle}
+    (server-side service-client resolution; neutral identical 200 for known/unknown/malformed —
+    no existence oracle, no email in any response); the {email} request shape is BYTE-UNCHANGED,
+    so deploying is safe before the promote (production build a639872 keeps working). After
+    deploy, probe on staging: request-login {handle:'@<real-handle>'} → neutral 200 + real
+    email delivery; {handle:'@nonexistent_9z'} → byte-identical neutral 200. Deploy command and
+    rollback (revert deploy = redeploy the previous function bundle) in the run-44 report.
+    **UPDATE run 46 (2026-12-04): RC is FRESH AGAIN — RELEASE-CANDIDATE.md regenerated on
+    staging head 24a40d9** (PR #53 merged; spaced acceptance green ×2 on 24a40d9 — 17:48:59 +
+    17:50:15 UTC, 8/8 both engines each, cleanup ZERO, aiProof workers-ai PASS; full smoke
+    23/23; deploy freshness enforced 24a40d9==staging HEAD). The promote card D-20261203-07 is
+    SAFE TO ANSWER for head 24a40d9. Merge-hold after this candidate: D-107 step 3 — nothing
+    more merges to staging until the owner answers D-20261203-07 or 2026-12-06 passes
+    (the D-105 email lock-down may be built as an OPEN, unmerged PR).
+    **UPDATE run 50 (2026-12-06): RC RE-CERTIFIED on current staging head b064d61** —
+    RELEASE-CANDIDATE.md regenerated 17:47:52Z (deploy a06d419a = b064d61, enforced by the
+    freshness gate; spaced acceptance green 10m05s apart, both engines 8/8 each run, cleanup
+    ZERO, aiProof workers-ai PASS; full smoke 23/23). The promote card D-20261203-07 is SAFE
+    TO ANSWER for **b064d61**. The merge-hold expires at the end of 2026-12-06 (today) unless
+    the owner answers; once it lifts, merge #54 → #55 → #57, redeploy, re-stamp the RC if the
+    head moves (one acceptance run + full smoke), THEN promote. Evidence:
+    kanban/RUNS/20261206T1731Z-run50-evidence/ · report kanban/RUNS/20261206T1731Z-run50.md.
+    **UPDATE run 51 (2026-12-06 22:3x): FACTS RE-VERIFIED + ONE ORDERING CONSTRAINT FOUND.**
+    RC re-checked live (ACCEPTANCE.json + evidence folder) — still safe to answer for b064d61.
+    NEW: release-verify on BOTH main and staging still targets https://social-momentum.netlify.app
+    (retired as production 2026-11-22); its 401-unauth legs landed after the last promote, so
+    the promote commit will be release-verify's FIRST run — against Netlify it FAILS 8/10
+    (verified live 2026-12-06: PDPL export 200-HTML, premium-interest 404). A red
+    release-verify returns the loop to Level A. FIX BEFORE PROMOTE: merge the D-106(3)
+    retarget (release checks → https://social-momentum-8zq.pages.dev) in the first
+    post-hold batch, before the promote PR. Post-promote the export/premium legs pass on
+    Pages production, so the retargeted gate is green. · run 51
+    **UPDATE run 56 (2026-12-09 18:0x): RC RE-STAMPED ON 901e490** — spaced acceptance green
+    17:40Z + 18:03Z (23m apart; both engines 8/8 each, cleanup ZERO, aiProof workers-ai PASS,
+    SMOKE_OK=1), RELEASE-CANDIDATE.md regenerated on **901e490**. **The promote card
+    D-20261203-07 is SAFE TO ANSWER for 901e490.** Post-promote steps unchanged (run 52 line
+    below). Evidence: kanban/ACCEPTANCE.json (deployedCommit 901e490) · report
+    kanban/RUNS/20261209T1730Z-run56.md.
+    **UPDATE run 62 (2026-12-12 17:44Z): RC RE-STAMPED — NOW FRESH FOR 927eef3 (CURRENT HEAD).**
+    PR #64 merged (squash 927eef3; createMany dedup guard — the last queued code item), staging
+    deployed pinned-env, full smoke 45/45; spaced acceptance green 17:41:54Z + 17:44:26Z (both
+    engines 8/8 each run, cleanup ZERO, aiProof workers-ai PASS) → RELEASE-CANDIDATE.md
+    regenerated on **927eef3** (smoke.source=stamp, commit-checked). **The promote card
+    D-20261203-07 is SAFE TO ANSWER for 927eef3.** Post-promote steps unchanged (run 52 line
+    below). Evidence: kanban/ACCEPTANCE.json (deployedCommit 927eef3) · report
+    kanban/RUNS/20261212T1732Z-run62.md.
+    **UPDATE run 59 (2026-12-10 22:52Z): RC RE-STAMPED — NOW FRESH FOR 2481e2d.** Staging
+    redeployed pinned-env (2481e2d content), full smoke 12/12; spaced acceptance green
+    22:34:58Z + 22:49:52Z (14m57s apart; both engines 8/8 each, cleanup ZERO, aiProof
+    workers-ai PASS 169/171 tok) + final 22:52:06Z run with fresh SMOKE_OK=1 →
+    RELEASE-CANDIDATE.md regenerated on **2481e2d** (certified HEAD 6694376 = kanban-only
+    commits on top; zero app-code difference). **The promote card D-20261203-07 is SAFE TO
+    ANSWER for 2481e2d.** Note for the fixer: run-acceptance.sh's SMOKE_OK flag is never
+    exported by the deploy script (runner gap, worked around by hand this run).
+    **UPDATE run 52 (2026-12-07 18:1x): POST-HOLD BATCH DONE — RC RE-STAMPED ON da76224.
+    Merged in order: #54 (5b7a0ce) → #55 (7d0fba3) → #57 (67858d9) → #58 D-106(3) retarget
+    (7a7335a; release-verify + run-release-smoke default now Pages production; profile smoke
+    SITES probes Pages + Netlify). Staging redeployed pinned-env (63338cfc @ 7a7335a, then
+    17:59Z @ da76224), FULL SMOKE 45/45 both times. Acceptance: 17:58 green on 7a7335a,
+    18:10 green on da76224 (spaced 12m), final 18:13 SMOKE_OK=1 → RELEASE-CANDIDATE.md
+    regenerated on **da76224** (both engines 8/8 each run, cleanup ZERO, aiProof workers-ai
+    PASS). **The promote card D-20261203-07 is SAFE TO ANSWER for da76224.** Post-promote
+    steps: PROBE_FULL_PROD=1 (SUPERSEDED run 72: flag removed, PR #73 — prod legs page
+    unconditionally), KC-9 disposition (DONE run 71), then 004 v3 + 005 applies (owner sessions). · run 52
 
 - 2026-11-22 · **L4b step 4 — switch functions APP_URL to the production address** — RESOLVED
   2026-11-29 (D-089, owner go; DONE by Claude 16:25 UTC): APP_URL + VITE_APP_URL now
