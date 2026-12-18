@@ -79,9 +79,9 @@ fi
 # or unstaged) edits here, re-applying the autostash would leave conflict
 # markers in the shared checkout. Do not rebase at all: skip this beat and say
 # which files need committing. (A stale beat >12h pages via the uptime probe.)
-DIRTY="$( { git diff --name-only HEAD~1; git diff --name-only --cached HEAD~1; } | grep -vxF "$HB_REL" | sort -u || true)"
+DIRTY="$( { git diff --no-renames --name-only HEAD~1; git diff --no-renames --name-only --cached HEAD~1; } | grep -vxF "$HB_REL" | sort -u || true)"
 if [ -n "$DIRTY" ]; then
-  INCOMING="$(git diff --name-only HEAD "$REMOTE/staging" | sort -u)"
+  INCOMING="$(git diff --no-renames --name-only HEAD "$REMOTE/staging" | sort -u)"
   OVERLAP="$(comm -12 <(printf '%s\n' "$DIRTY") <(printf '%s\n' "$INCOMING"))"
   if [ -n "$OVERLAP" ]; then
     warn "WARNING skipped beat: uncommitted edits in the shared checkout overlap upstream changes — commit them: $(echo $OVERLAP)"
