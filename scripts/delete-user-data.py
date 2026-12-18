@@ -235,6 +235,12 @@ def main() -> int:
     stmts.append(f"DELETE FROM public.friends WHERE user_id={uid} OR friend_id={uid};")
     stmts.append(f"DELETE FROM public.sessions WHERE user_id={uid};")
     stmts.append(f"DELETE FROM public.magic_links WHERE user_id={uid};")
+    # magic_links addressed to the email directly (user_id may be NULL on
+    # links created before the column was backfilled; D-20261217-03).
+    stmts.append("DELETE FROM public.magic_links WHERE email='" + email.replace("'", "''") + "';")
+    # user_stats has no FK to users (004-era standalone table) — without this
+    # row the hard delete leaves orphaned stats behind (D-20261217-03).
+    stmts.append(f"DELETE FROM public.user_stats WHERE user_id={uid};")
 
     if args.purge_shared or hard_delete_possible:
         stmts.append(f"DELETE FROM public.users WHERE id={uid};")

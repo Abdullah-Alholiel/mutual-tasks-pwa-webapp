@@ -1,8 +1,11 @@
 # LAWYER-GAPS.md — what the /privacy and /terms drafts still lack
 
 One page to send to the lawyer together with the live links:
-- Privacy: https://social-momentum.netlify.app/privacy (and the Pages address after promote)
-- Terms: https://social-momentum.netlify.app/terms
+- Privacy: https://social-momentum-8zq.pages.dev/privacy
+- Terms: https://social-momentum-8zq.pages.dev/terms
+
+(Production is Cloudflare Pages since 2026-11-22; the old Netlify addresses
+remain up as a fallback but are NOT the canonical review links. D-20261217-04.)
 
 The drafts are complete enough to review for STRUCTURE; the items below are the
 known gaps. No payment/billing claims exist in the product today (manual-billing
@@ -61,4 +64,7 @@ era), so nothing here touches payment code. Source of the drafts:
 - Which AI path is live (Workers AI REST vs OpenRouter fallback) — the
   processor list must match what actually runs.
 - Whether error reporting (Sentry) got switched on since 2026-12-05.
-- Whether the promote moved the canonical URLs from Netlify to Pages.
+- Canonical URLs: production moved to Cloudflare Pages (promote 2026-11-22,
+  main 6b3ab5f) — the drafts' links and any legal-contact addresses must
+  carry the pages.dev origin, not Netlify. (Resolved 2026-12-18; see the
+  links at the top of this file.)
