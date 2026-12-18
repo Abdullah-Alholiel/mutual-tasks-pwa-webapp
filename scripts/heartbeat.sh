@@ -15,7 +15,10 @@
 # HEAD~1 when `pull --rebase` refused a dirty tree, which silently destroyed
 # those edits (requests sent 12-06..12-17 never arrived). Rules now:
 #   - commit ONLY the heartbeat path (other staged/unstaged work is untouched);
-#   - rebase with --autostash so a dirty tree no longer blocks the pull;
+#   - rebase with --autostash so a dirty tree no longer blocks the pull, but
+#     SKIP the beat when upstream changed a path that is dirty here (stops
+#     conflict markers from landing in the shared checkout);
+#   - the heartbeat file itself is script-owned and always overwritten;
 #   - on failure, drop our beat commit with a SOFT reset (index + working tree
 #     kept) and only if HEAD is still exactly our beat commit;
 #   - never use a hard reset, checkout --, clean, or stash drop here.
@@ -67,15 +70,35 @@ drop_beat() {
   fi
 }
 
-STASHES_BEFORE="$(git stash list | wc -l)"
-if ! git pull --rebase --autostash --quiet "$REMOTE" staging; then
-  echo "heartbeat: rebase failed, dropping this beat (retry next cycle)"
+warn() { echo "heartbeat: $*"; echo "heartbeat: $*" >&2; }
+
+if ! git fetch --quiet "$REMOTE" staging; then
+  warn "fetch failed, dropping this beat (retry next cycle)"; drop_beat; exit 0
+fi
+# CONFLICT PREVENTION: if upstream changed a path that has uncommitted (staged
+# or unstaged) edits here, re-applying the autostash would leave conflict
+# markers in the shared checkout. Do not rebase at all: skip this beat and say
+# which files need committing. (A stale beat >12h pages via the uptime probe.)
+DIRTY="$( { git diff --name-only HEAD~1; git diff --name-only --cached HEAD~1; } | grep -vxF "$HB_REL" | sort -u || true)"
+if [ -n "$DIRTY" ]; then
+  INCOMING="$(git diff --name-only HEAD "$REMOTE/staging" | sort -u)"
+  OVERLAP="$(comm -12 <(printf '%s\n' "$DIRTY") <(printf '%s\n' "$INCOMING"))"
+  if [ -n "$OVERLAP" ]; then
+    warn "WARNING skipped beat: uncommitted edits in the shared checkout overlap upstream changes — commit them: $(echo $OVERLAP)"
+    drop_beat
+    exit 0
+  fi
+fi
+
+if ! git rebase --autostash --quiet "$REMOTE/staging"; then
+  warn "rebase failed, dropping this beat (retry next cycle)"
   git rebase --abort 2>/dev/null || true   # abort also re-applies the autostash
   drop_beat
   exit 0
 fi
-if [ "$(git stash list | wc -l)" -gt "$STASHES_BEFORE" ]; then
-  echo "heartbeat: WARNING autostash could not re-apply cleanly; uncommitted edits are SAFE in 'git stash list' (top entry) — restore with git stash pop"
+# Belt and braces: never leave unmerged entries without a loud alert.
+if [ -n "$(git ls-files -u)" ]; then
+  warn "WARNING autostash re-apply conflicted; the edits are SAFE in 'git stash list' (top entry). Fix by hand before committing anything in the shared checkout."
 fi
 if git push "$REMOTE" staging --quiet; then
   echo "heartbeat: ${STAMP} pushed"

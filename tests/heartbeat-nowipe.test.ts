@@ -65,7 +65,8 @@ describe('heartbeat.sh never wipes uncommitted work', () => {
         expect(code).not.toMatch(/checkout\s+--\s/);
         expect(code).not.toMatch(/\bclean\s+-/);
         expect(code).not.toMatch(/\bstash\s+(drop|clear)\b/);
-        expect(code).toMatch(/pull --rebase --autostash/);
+        expect(code).toMatch(/rebase --autostash/);
+        expect(code).not.toMatch(/reset\s+(-\S+\s+)*--hard/);
         expect(code).toMatch(/reset --soft/);
     });
 
@@ -100,6 +101,24 @@ describe('heartbeat.sh never wipes uncommitted work', () => {
         expect(git(shared, 'rev-parse', 'HEAD')).toBe(headBefore);
         expect(readFileSync(join(shared, 'kanban/DECISIONS.md'), 'utf8')).toContain('D-999');
         expect(git(shared, 'diff', '--cached', '--name-only')).toContain('kanban/STAGED.md');
+    });
+
+    it('upstream changed the SAME file that is dirty here: beat skipped, no conflict markers, no stash, row kept', () => {
+        writeFileSync(join(sibling, 'kanban/DECISIONS.md'), '# decisions\n| D-998 | upstream row |\n');
+        git(sibling, 'commit', '-q', '-am', 'sibling row'); git(sibling, 'push', '-q');
+        const headBefore = git(shared, 'rev-parse', 'HEAD');
+        writeFileSync(join(shared, 'kanban/DECISIONS.md'), '# decisions\n' + ROW);
+
+        const r = runHeartbeat(shared);
+        expect(r.status).toBe(0);
+        expect(r.stdout).toMatch(/skipped beat.*kanban\/DECISIONS\.md/);
+        expect(r.stderr).toMatch(/skipped beat/);
+        const content = readFileSync(join(shared, 'kanban/DECISIONS.md'), 'utf8');
+        expect(content).toBe('# decisions\n' + ROW);          // exact: no markers
+        expect(git(shared, 'ls-files', '-u')).toBe('');         // no unmerged entries
+        expect(git(shared, 'stash', 'list')).toBe('');
+        expect(git(shared, 'rev-parse', 'HEAD')).toBe(headBefore);
+        expect(git(remote, 'show', 'staging:kanban/DECISIONS.md')).not.toContain('D-999');
     });
 
     it('not on staging: touches nothing', () => {
