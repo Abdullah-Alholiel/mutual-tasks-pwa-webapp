@@ -4,9 +4,9 @@
   "board": "momentum-factory",
   "phase": "P1",
   "phase_name": "Cloudflare Pages migration + hardening",
-  "last_run": 72,
-  "last_run_at": "2026-12-17T22:35:00Z",
-  "last_run_report": "kanban/RUNS/20261217T2233Z-run72.md",
+  "last_run": 73,
+  "last_run_at": "2026-12-18T17:31:00Z",
+  "last_run_report": "kanban/RUNS/20261218T1731Z-run73.md",
   "consecutive_skip_count": 0,
   "open_blockers": 6,
   "pending_escalations": [],
@@ -20,8 +20,8 @@
     "green_streak": 1,
     "last_promote_outcome": "green-with-note (release-verify race false positive, follow-up queued)"
   },
-  "notes": "Run 72 (2026-12-17 22:33-23:0xZ): L9's LAST REMAINDER CLOSED — PR #73 merged (squash 3cad517, review-fix 812c54e): stale PRE_PROMOTE/PROBE_FULL_PROD suppression removed from scripts/uptime-probe.py; production export/premium legs page unconditionally. Promote proven live first (2026-12-17 20:25Z main probe: 401 JSON both prod legs PASS); modified script probed 21/21 green from the VPS; 4 content-pin tests red-proven on BOTH mute classes (conditional continue + guarded append); reviewer glm-5.3-flash MERGE-WITH-FIXES (1 IMPORTANT fixed pre-merge). Gates tsc 0 / vitest 384/384 / build 0, CI green, full smoke 45/45 post-merge. L9 TICKED in LAUNCH-LANE (probe 2-hourly from main, alert path drill-proven #56, heartbeat live). NOTE: CI main runs the muted version until the NEXT promote carries 3cad517 — dormant only (prod legs pass). KC-21 appended (next-promote watch). KC-18 due -> 12-24, KC-19 due stays 12-21 (Monday cron = watch point). Next lane candidate: release-verify retry-once-after-90s guard (KC-13 follow-up). Owner decisions pending: D-20261203-08 functions deploy, 004 rev-2 + 005 prod apply + Y2a, AI_FORCE_FALLBACK drill, ASK-1 GATE.md review.",
-  "updated_at": "2026-12-17T23:05:00Z",
+  "notes": "Run 72 (2026-12-17 22:33-23:0xZ): L9's LAST REMAINDER CLOSED \u2014 PR #73 merged (squash 3cad517, review-fix 812c54e): stale PRE_PROMOTE/PROBE_FULL_PROD suppression removed from scripts/uptime-probe.py; production export/premium legs page unconditionally. Promote proven live first (2026-12-17 20:25Z main probe: 401 JSON both prod legs PASS); modified script probed 21/21 green from the VPS; 4 content-pin tests red-proven on BOTH mute classes (conditional continue + guarded append); reviewer glm-5.3-flash MERGE-WITH-FIXES (1 IMPORTANT fixed pre-merge). Gates tsc 0 / vitest 384/384 / build 0, CI green, full smoke 45/45 post-merge. L9 TICKED in LAUNCH-LANE (probe 2-hourly from main, alert path drill-proven #56, heartbeat live). NOTE: CI main runs the muted version until the NEXT promote carries 3cad517 \u2014 dormant only (prod legs pass). KC-21 appended (next-promote watch). KC-18 due -> 12-24, KC-19 due stays 12-21 (Monday cron = watch point). Next lane candidate: release-verify retry-once-after-90s guard (KC-13 follow-up). Owner decisions pending: D-20261203-08 functions deploy, 004 rev-2 + 005 prod apply + Y2a, AI_FORCE_FALLBACK drill, ASK-1 GATE.md review.",
+  "updated_at": "2026-12-18T17:31:00Z",
   "last_run_commits": [
     "3cad517",
     "812c54e",
