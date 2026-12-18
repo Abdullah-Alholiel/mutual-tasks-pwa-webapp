@@ -1,0 +1,9 @@
+functions base: https://sb.145.241.109.213.sslip.io/functions/v1
+unknown handle     HTTP 200 sha256=0dddc812cdd92ac8 body=b'{"success":true,"message":"If that account exists, a sign-in link is on its way"}'
+unknown handle 2   HTTP 200 sha256=0dddc812cdd92ac8 body=b'{"success":true,"message":"If that account exists, a sign-in link is on its way"}'
+malformed handle   HTTP 200 sha256=0dddc812cdd92ac8 body=b'{"success":true,"message":"If that account exists, a sign-in link is on its way"}'
+NEUTRAL IDENTICAL: True
+any email/@ address in neutral body: False
+send-email anon caller  HTTP 403 (expect 401/403) body=b'{"success":false,"error":"Email service is restricted to the application server."}'
+real handle try 1   HTTP 200 sha256=0dddc812cdd92ac8 same-as-neutral=True
+real handle try 2   HTTP 200 sha256=0dddc812cdd92ac8 same-as-neutral=True

@@ -1,0 +1,94 @@
+== Rehearsal 2026-12-18T05:07:38Z on momentum-db (prod DB 'postgres' is READ-ONLY here) ==
+== A1. Dumps of production (read-only pg_dump) ==
+PASS: full dump (owners+privileges kept) 370853 bytes
+PASS: flagged dump (current nightly flags) 314652 bytes
+bc0fd817e6e5409dbd735757af52c56b3d7691bb6c142ebfcc7d2efa1dfc2560  prod-flags.sql
+cddc626148dfab87ac6f54a1d6a21498f83a61708caad78c06412398f9fc5d24  prod-full.sql
+prod snapshot: 269 table grants, 39 policies
+== A2. Restore each dump into a scratch DB ==
+restore prod-full.sql -> claude_reh_full_20261218: 0 ERROR lines (non-public schema noise expected; public compared below)
+restore prod-flags.sql -> claude_reh_flags_20261218: 0 ERROR lines (non-public schema noise expected; public compared below)
+PASS: row count users prod=17 copy=17
+PASS: row count projects prod=18 copy=18
+PASS: row count tasks prod=321 copy=321
+PASS: row count project_participants prod=50 copy=50
+PASS: row count sessions prod=12 copy=12
+PASS: WITHOUT the flags: restored grants + function ACLs IDENTICAL to production
+WITH the flags (today's nightly): 279 production grant/ACL lines LOST, 10 different on restore
+PASS: full-dump restore keeps every public object owner
+== B1. Pre-apply posture of the copy (must equal prod) ==
+PASS: copy posture == production posture (policies/rls/views/fks/acl)
+pre-apply: 39 policies
+actors on the copy: project=9 (public=false) owner=9 member=6 outsider=1
+== B2. APPLY_004v3_004x_004y.sql (one transaction, lock_timeout 5s) ==
+NOTICE:  policy "participants_update_self_leave_or_rejoin" for relation "public.project_participants" does not exist, skipping
+NOTICE:  policy "completion_logs_select_own_or_viewer" for relation "public.completion_logs" does not exist, skipping
+NOTICE:  policy "projects_delete_owner" for relation "public.projects" does not exist, skipping
+NOTICE:  policy "participants_delete_self_or_owner" for relation "public.project_participants" does not exist, skipping
+NOTICE:  policy "tasks_insert_manager" for relation "public.tasks" does not exist, skipping
+NOTICE:  policy "tasks_update_manager" for relation "public.tasks" does not exist, skipping
+NOTICE:  policy "tasks_delete_manager" for relation "public.tasks" does not exist, skipping
+NOTICE:  policy "recurrence_insert_manager" for relation "public.task_recurrence" does not exist, skipping
+NOTICE:  policy "recurrence_update_manager" for relation "public.task_recurrence" does not exist, skipping
+NOTICE:  policy "recurrence_delete_manager" for relation "public.task_recurrence" does not exist, skipping
+NOTICE:  policy "friends_update_recipient" for relation "public.friends" does not exist, skipping
+NOTICE:  policy "notifications_insert_linked_recipient" for relation "public.notifications" does not exist, skipping
+PASS: apply clean on real-data copy in 122 ms
+post-apply: 44 policies
+== B3. Probes as real users (each in a rolled-back transaction) ==
+PASS: owner reads all 28 tasks of own project
+PASS: member reads all 28 tasks of the project
+PASS: member sees the project
+PASS: rev 2: plain member CANNOT add a task (refused)
+PASS: owner adds a task
+PASS: member self-promote refused/0 rows
+PASS: signed-out caller reads 0 tasks
+PASS: signed-out caller reads no user emails
+PASS: a user sees only own session rows (1)
+PASS: user_profiles view readable (17 rows)
+PASS: owner reads own notifications (0)
+== B4. 005_premium_interest.sql ==
+
+PASS: 005 applies clean
+PASS: premium_interest RLS ON
+PASS: zero policies
+PASS: anon/authenticated hold NO privileges
+PASS: anon insert refused
+PASS: service_role insert works
+== B5. ROLLBACK (005 drop, then 004_rollback_rls.sql) and posture diff ==
+PASS: 005 rollback (DROP TABLE premium_interest)
+
+PASS: 004_rollback_rls.sql clean in 87 ms
+post-rollback differs in 26 lines (full list in diff-pre-vs-rollback.txt):
+> facl|managed_project_ids|=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres
+> facl|member_project_ids|=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres
+> facl|session_token|=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres
+> facl|visible_project_ids|=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres
+< grant|ai_usage_logs|anon|REFERENCES
+< grant|ai_usage_logs|anon|TRIGGER
+< grant|completion_logs|anon|REFERENCES
+< grant|completion_logs|anon|TRIGGER
+< grant|friends|anon|REFERENCES
+< grant|friends|anon|TRIGGER
+< grant|notifications|anon|REFERENCES
+< grant|notifications|anon|TRIGGER
+< grant|project_participants|anon|REFERENCES
+< grant|project_participants|anon|TRIGGER
+< grant|projects|anon|REFERENCES
+< grant|projects|anon|TRIGGER
+< grant|task_recurrence|anon|REFERENCES
+< grant|task_recurrence|anon|TRIGGER
+< grant|task_statuses|anon|REFERENCES
+< grant|task_statuses|anon|TRIGGER
+< grant|tasks|anon|REFERENCES
+< grant|tasks|anon|TRIGGER
+< grant|user_stats|anon|REFERENCES
+< grant|user_stats|anon|TRIGGER
+< grant|users|anon|REFERENCES
+< grant|users|anon|TRIGGER
+PASS: user-facing posture (policies incl. USING/CHECK, RLS flags, views, FKs) IDENTICAL after rollback; residue is grants/ACL only (listed above)
+after rollback, signed-out tasks read = 321 (pre-004 open posture restored)
+== B6. Re-apply after rollback (repeatability) ==
+PASS: re-apply clean after rollback
+PASS: scratch DBs dropped; raw dumps deleted (sha256 in log)
+== RESULT: 33 PASS / 0 FAIL ==

@@ -15,7 +15,7 @@ and strike the line by moving it to the resolved section below — never delete 
   (separate owner yes); rollback = 004_rollback_rls.sql.** Files at go time are the repo's database/vps-migration/
   copies (sha256-verified against Claude's backup folder). Prereqs unchanged: promote first (D-057),
   RC refresh on the current staging head, and Claude's re-gate with the signed-out sign-in flows.
-  **UPDATE 2026-12-18 (owner-delegated session D-122): REHEARSED on a full copy of real prod data — 33 PASS / 0 FAIL** (apply 122 ms, rollback 87 ms, policies/RLS/views/FKs identical after rollback; residue = 4 unused helpers + anon REFERENCES/TRIGGER not restored, harmless). Promote precondition MET (6b3ab5f live 2026-12-17). **NOT applied — still owner-only.** One-page runbook: kanban/RUNS/20261218T0500Z-owner-delegated-evidence/RUNBOOK-004-005-prod-apply.md · log: kanban/RUNS/20261218T0500Z-owner-delegated-evidence/rehearsal-prodcopy-20261218.log
+  **UPDATE 2026-12-18 (owner-delegated session D-122): REHEARSED on a full copy of real prod data — 33 PASS / 0 FAIL** (apply 122 ms, rollback 87 ms, policies/RLS/views/FKs identical after rollback; residue = 4 unused helpers + anon REFERENCES/TRIGGER not restored, harmless). Promote precondition MET (6b3ab5f live 2026-12-17). **NOT applied — still owner-only.** One-page runbook: kanban/RUNS/20261218T0500Z-owner-delegated-evidence/RUNBOOK-004-005-prod-apply.md · log: kanban/RUNS/20261218T0500Z-owner-delegated-evidence/rehearsal-prodcopy-20261218.txt
 - 2026-11-22 · Netlify retirement: production is Cloudflare Pages since 2026-11-22 17:45 UTC; Netlify stays untouched as fallback for 48 h (until ≈2026-11-24), then retires on a separate owner yes · L4b step 5, run 23 **UPDATE 2026-12-18 (D-122): stays DEFERRED (fallback) per the owner's delegation. Verified 05:1xZ: Netlify prod serves the SAME commit 6b3ab5f as Pages prod against the same DB (version.json); Netlify staging tracks staging head 649ceb0 — nothing stale or user-facing-wrong. No action.**
 - 2026-11-29 · **One-day READ link from the Oracle bucket** (owner, 5 min): the offsite link is
   write-only by design; a download-from-bucket restore drill (the remaining L8 half) needs a
@@ -45,7 +45,7 @@ and strike the line by moving it to the resolved section below — never delete 
   kept as fallback probes). (c) factory skill small-asks-first (D-20261123-13) + release-order text (access rules go
   AFTER the promote): patched skills STAGED, INSTALL.md sections 3-4.
 - 2026-12-03 · **D-20261203-08 / D-20261204-01 / KC-17 functions deploy — DONE 2026-12-16 13:35Z** (Claude, owner yes in
-  chat; backup 20261216-1328-momentum-functions-d102-d105). RE-VERIFIED 2026-12-18 05:02Z (kanban/RUNS/20261218T0500Z-owner-delegated-evidence/fn-probes-0502.log):
+  chat; backup 20261216-1328-momentum-functions-d102-d105). RE-VERIFIED 2026-12-18 05:02Z (kanban/RUNS/20261218T0500Z-owner-delegated-evidence/fn-probes-0502.txt):
   request-login {handle} unknown / unknown-2 / malformed → byte-identical neutral 200 (sha 0dddc812, no address in
   body); anon send-email → 403 "restricted to the application server". Real mail proof: magic link 7 (owner account)
   requested 2026-12-17 06:28:11Z, used 06:28:32Z. Not redeployed (nothing to redo). Note: @qa-bot cannot use username

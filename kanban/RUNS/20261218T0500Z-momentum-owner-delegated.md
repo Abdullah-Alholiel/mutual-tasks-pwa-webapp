@@ -20,8 +20,8 @@ session: 649ceb0 + kanban commits.
 |---|---|---|
 | D-20261210-05 heartbeat wipe | Repo FIXED: PR #74 (squash 649ceb0). Lost requests re-sent as committed rows. Live copy STAGED. | 5 sandbox tests; old script 4/5 red; review MERGE; CI green; prestate selection lists D-121..D-123 |
 | D-20261204-08 server fixes | Backup flags: problem and fix PROVEN by scratch restore; patch STAGED. Release URLs: already DONE (#58). Skill texts STAGED. | rehearsal log §A: flagged dump −279 grant/ACL lines, unflagged identical; tonight's nightly 0 GRANT lines |
-| D-20261203-08 / KC-17 functions | ALREADY DONE 2026-12-16; re-verified, not redeployed | fn-probes-0502.log; magic link 7 used 12-17 06:28Z |
-| 004 v3 + 005 | REHEARSED on a prod-data copy, 33/0; runbook STAGED; NOT applied | rehearsal-prodcopy-20261218.log, RUNBOOK-004-005-prod-apply.md |
+| D-20261203-08 / KC-17 functions | ALREADY DONE 2026-12-16; re-verified, not redeployed | fn-probes-0502.txt; magic link 7 used 12-17 06:28Z |
+| 004 v3 + 005 | REHEARSED on a prod-data copy, 33/0; runbook STAGED; NOT applied | rehearsal-prodcopy-20261218.txt, RUNBOOK-004-005-prod-apply.md |
 | D-20261123-03 Netlify | Stays DEFERRED; serves the correct commit | version.json both hosts = 6b3ab5f |
 
 ## Findings (evidence-cited)

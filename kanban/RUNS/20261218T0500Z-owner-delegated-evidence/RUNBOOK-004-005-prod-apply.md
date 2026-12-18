@@ -4,7 +4,7 @@ Staged 2026-12-18 by Claude (owner-delegated session D-122). **Nothing here has 
 production.** Prod apply stays owner-only (standing list). Run it with the owner present.
 
 ## Evidence this runbook is based on (rehearsed 2026-12-18 ~05:05Z, real-data copy)
-`rehearsal-prodcopy-20261218.log`: **33 PASS / 0 FAIL** on a fresh full `pg_dump` of prod
+`rehearsal-prodcopy-20261218.txt`: **33 PASS / 0 FAIL** on a fresh full `pg_dump` of prod
 (17 users, 18 projects, 321 tasks) restored into a throwaway DB in `momentum-db`:
 apply clean in **122 ms** · owner and member read all 28 tasks of project 9 · rev 2: plain member
 **cannot** add a task · owner can · self-promote refused · signed-out reads 0 tasks, 0 emails ·
