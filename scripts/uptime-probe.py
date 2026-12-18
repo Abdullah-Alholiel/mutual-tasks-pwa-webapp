@@ -115,14 +115,19 @@ def open_issue(first_fail):
         "itself when the next green probe runs. surfaced to Telegram by the "
         "VPS watchdog's open-issue check."
     )
+    # gh issue create WITHOUT --json: the VPS PAT's API surface differs from
+    # the Actions token's and `gh issue create --json number` does not print
+    # the URL on some gh versions (D-121). Plain mode prints the URL as the
+    # last stdout line — parse the number from it.
     r = gh("issue", "create", "--title", f"{TITLE} {stamp}", "--label", LABEL,
-           "--body", body, "--json", "number")
+           "--body", body)
     if r.returncode != 0:
         print("gh issue create failed:", r.stderr.strip()[:200])
         return None
     try:
-        num = json.loads(r.stdout)["number"]
-    except Exception:
+        url = r.stdout.strip().splitlines()[-1].strip()
+        num = int(url.rstrip("/").rsplit("/", 1)[-1])
+    except (IndexError, ValueError):
         print("gh issue create: unparseable output:", r.stdout[:120])
         return None
     print(f"opened issue #{num}")
