@@ -20,12 +20,10 @@
     "green_streak": 1,
     "last_promote_outcome": "green-with-note (release-verify race false positive, follow-up queued)"
   },
-  "notes": "Run 73 (2026-12-18 17:31-18:12Z): D-121/D-20261217-03+04 CLOSED - PR #75 merged (squash 1a1098b, reviewer glm-5.3-flash MERGE, CI all green): uptime-probe.py open_issue parses plain gh URL (fake-gh harness, --json pinned gone); delete-user-data.py closes TWO PDPL erasure holes (user_stats orphan rows; magic_links with NULL/foreign user_id addressed by email) - scratch rehearsal postgres:15, 15 tables seeded, --execute hard delete left 0 rows everywhere; proof53 fixtures removed; LAWYER-GAPS.md links -> Pages origin. Gates tsc 0 / vitest 401-401 / build 0 (bundle gate caught the known .env-poisoning on the first build; rebuilt pinned-env clean). Post-merge full smoke 45/45. No staging redeploy (zero bundle changes in the PR). C1 row KC-22 appended. D-123 items 3-5 remain (run-53 report fill is the next small worker request). WATCH: staging-ahead-of-main ~27 and RC (927eef3) is stale - if >30 at run 74 start, re-certifying the RC (spaced acceptance x2 + re-stamp) is the top candidate per the factory-loop gate. Owner-gated unchanged: heartbeat live-copy install, 004rev2+005 prod apply, functions-deploy card confirm, Y2a drill, ASK-1, pr-agent key, L8 read link, lawyer review (file now carries correct links).",
-  "updated_at": "2026-12-18T18:12:00Z",
+  "notes": "Run 74 (2026-12-18 22:31-23:26Z, board-only): D-123 item 3 CLOSED — run-53 report back-filled from PRIMARY evidence (proof53.json live-written 2026-12-07T23:21Z, 6 screenshots, sources a34467f, live DB read-backs): member proof 5/5 PASS, residue today = 0 rows everywhere. Run-73 claims re-verified live: PR #75 (1a1098b) tsc 0 / vitest 43 files 401-401 / build 0; full smoke 45/45; VPS uptime probe all legs + heartbeat PASS (KC-22 leg (a) half-advanced — FAIL path still awaits a real failure/drill). RC 177a90f re-verified VALID (only post-stamp app-code commit eb68b5e = supabase/functions+tests, run-63/67 precedent) — no re-stamp needed; staging-ahead=28 (<30, warning cleared). FOUND: heartbeat never-wipe fix ALREADY LIVE on VPS (live script byte-identical to PR #74 staging copy + staged-install, mtime 2026-12-18 05:15Z) and scheduler backup-daily.sh patched (D-20261204-08) — the waiting-owner=1 heartbeat-install flag looks STALE; flagged for owner/Claude confirm, not flipped alone. Remaining D-123: (4) production-plan rewrite (next run), (5) optional dead-code PR. Owner-gated unchanged: D-20261203-08 confirm, 004rev2+005 apply, Y2a, ASK-1, pr-agent key, L8 read link, lawyer review, L0/L10 production halves.",
+  "updated_at": "2026-12-18T23:26:00Z",
   "last_run_commits": [
-    "1a1098b",
-    "47ea3e5",
-    "552f1f1"
+    "479eb93"
   ],
   "failure_reason": null,
   "job_failed": false
