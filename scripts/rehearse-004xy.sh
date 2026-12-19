@@ -203,7 +203,10 @@ r=$(as 1 "DELETE FROM completion_logs WHERE task_id IN (SELECT id FROM tasks WHE
 echo "$r" | grep -q "deleted 1" && pass "Y1c owner deletes own project (staging sequence)" || fail "Y1c" "$r"
 psql_scratch -c "INSERT INTO projects (id,name,owner_id,is_public) VALUES (4,'Reh tasks',1,true); SELECT setval('public.projects_id_seq',4); INSERT INTO project_participants (project_id,user_id,role) VALUES (4,1,'owner'),(4,3,'manager'),(4,2,'participant'); INSERT INTO tasks (id,project_id,creator_id,title,type,due_date) VALUES (6,4,1,'owner task','one_off',now()+interval '1 day'); SELECT setval('public.tasks_id_seq',6);" >>"$LOG" 2>&1
 r=$(as 2 "INSERT INTO tasks (project_id,creator_id,title,type,due_date) VALUES (4,2,'member task','one_off',now()+interval '1 day') RETURNING 'added';")
-echo "$r" | grep -q "added" && pass "Y2a member adds a task" || fail "Y2a" "$r"
+# 004y rev 2 (D-127): only owners/managers ADD tasks — a plain member's insert
+# must be REFUSED (42501). Y2a was flipped from 'member adds a task' (rev-1)
+# to expect refusal; the runbook RUNBOOK-004-005-prod-apply.md depends on it.
+echo "$r" | grep -q "row-level security" && pass "Y2a member add refused (004y rev 2, manager-only)" || fail "Y2a (want RLS refusal)" "$r"
 r=$(as 2 "INSERT INTO tasks (project_id,creator_id,title,type,due_date) VALUES (4,1,'forged creator','one_off',now()) RETURNING id;")
 echo "$r" | grep -q "ERROR" && pass "Y2b member cannot name another creator" || fail "Y2b" "$r"
 # (Y2a inserts inside the throwaway ROLLBACK wrapper by design; plant the

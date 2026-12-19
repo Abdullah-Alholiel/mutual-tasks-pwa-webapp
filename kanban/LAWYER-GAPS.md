@@ -59,6 +59,42 @@ era), so nothing here touches payment code. Source of the drafts:
     the terms deliver (partner-invite claim removed in the D-108 fix PR;
     upgrade-in-app wording re-checked there too).
 
+## Gaps between the drafts and the shipped product (added 2026-12-19, D-129)
+
+14. **User search by email / production RLS is open until migration 004** —
+    the production database still runs the Allow-all policy set
+    (`001_full_schema.sql` §6: `CREATE POLICY … FOR ALL TO anon USING (true)
+    WITH CHECK (true)` on every table). Until 004 v3 + 004x + 004y (rehearsed,
+    STAGED ONLY per D-127) are applied on prod, any signed-in user can query
+    any row, and the privacy draft's "other users can find you by handle or
+    email" understates it: `src/db/users.ts:232` searches
+    `email.ilike.%query%` directly. That path is currently dead code (no UI
+    consumer; run 56 correction of the record), but the RLS hole — not the
+    search box — is what the lawyer must weigh against the draft's access
+    description. The scoped-policy fix is rehearsed and awaiting the owner's
+    prod apply (runbook: `kanban/RUNS/20261218T0500Z-owner-delegated-evidence/RUNBOOK-004-005-prod-apply.md`).
+15. **Projects are public-by-default in the UI** — `ProjectForm.tsx` defaults
+    `isPublic = true` (`useState(true)`), so a user who never touches the
+    visibility control creates a project every other signed-in user can view
+    (`projects_select` visibility on `is_public` until 004's column model).
+    The privacy draft describes sharing as friend-driven only and does not
+    mention default-public project visibility.
+16. **Processor line omits the VPS host** — `legalContent.ts` "Service
+    providers (processors)" lists Cloudflare, OpenRouter, Mailjet, OneSignal,
+    Sentry, but the database itself runs on our own VPS in Riyadh (the
+    "Where your data is stored" section says so; the processor list should
+    not contradict it — the VPS operator/host is a processor or sub-processor
+    entry the lawyer must classify).
+17. **One-link invite claim vs delivery reality** — the landing copy
+    (`landingCopy.ts` EN line 74 / AR line 137, "How it works" step 2) tells
+    users to "add them by their handle or email" and frames it as one
+    invitation step. Sign-in is magic-link only (single sign-in link per
+    request; handle-based username sign-in is broken for hyphenated handles —
+    D-126 finding). If the lawyer reads the claim as "one link grants access",
+    the terms' account-creation and access sections must say what actually
+    happens (email delivered per sign-in request, link expires, paste-link
+    fallback in the app).
+
 ## Facts to verify at review time (will have moved)
 
 - Which AI path is live (Workers AI REST vs OpenRouter fallback) — the
