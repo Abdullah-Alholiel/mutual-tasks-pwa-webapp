@@ -75,6 +75,28 @@ const queryClient = new QueryClient({
   },
 });
 
+// D-106 item 3 / D-130 (run 76): persisted-cache buster.
+// The persisted React Query cache carried NO buster, so a cache written by an
+// older bundle survived deploys and was re-hydrated by the new one against
+// different query shapes — the run-54 due-today crash class. version.json is
+// stamped with the build commit into every deploy (D-075); using it as the
+// buster invalidates the persisted cache on EVERY deploy, so a post-promote
+// first visit always starts from a fresh cache.
+let buildBuster: string | undefined;
+try {
+  const res = await fetch('/version.json', { cache: 'no-store' });
+  if (res.ok) {
+    const v = await res.json();
+    if (typeof v.commit === 'string' && v.commit) buildBuster = v.commit;
+  }
+} catch { /* offline / blocked fetch — fall through to the undefined buster */ }
+if (!buildBuster) {
+  // Last-resort build-time stamp (same env var vite.config.ts prefers) so the
+  // buster still changes per build even when version.json is unreachable.
+  // eslint-disable-next-line no-undef
+  buildBuster = (import.meta.env?.VITE_BUILD_COMMIT as string | undefined) || undefined;
+}
+
 const persister = createSyncStoragePersister({
   storage: window.localStorage,
 });
@@ -112,6 +134,7 @@ const App = () => {
           client={queryClient}
           persistOptions={{
             persister,
+            buster: buildBuster ?? 'no-buster',
             dehydrateOptions: {
               shouldDehydrateQuery: (query) => {
                 const queryKey = query.queryKey;
