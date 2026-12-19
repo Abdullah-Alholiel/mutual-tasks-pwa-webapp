@@ -63,8 +63,8 @@ era), so nothing here touches payment code. Source of the drafts:
 
 14. **User search by email / production RLS is open until migration 004** —
     the production database still runs the Allow-all policy set
-    (`001_full_schema.sql` §6: `CREATE POLICY … FOR ALL TO anon USING (true)
-    WITH CHECK (true)` on every table). Until 004 v3 + 004x + 004y (rehearsed,
+    (`001_full_schema.sql` dynamic policy loop at line 539: every table gets
+    `CREATE POLICY … FOR ALL TO anon USING (true) WITH CHECK (true)`). Until 004 v3 + 004x + 004y (rehearsed,
     STAGED ONLY per D-127) are applied on prod, any signed-in user can query
     any row, and the privacy draft's "other users can find you by handle or
     email" understates it: `src/db/users.ts:232` searches
