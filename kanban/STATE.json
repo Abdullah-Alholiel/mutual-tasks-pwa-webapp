@@ -1,30 +1,11 @@
 {
-  "project": "momentum",
-  "repo": "/home/ubuntu/projects/mutual-tasks-pwa-webapp",
-  "board": "momentum-factory",
   "phase": "P1",
-  "phase_name": "Cloudflare Pages migration + hardening",
-  "last_run": 74,
-  "last_run_at": "2026-12-18T22:37:00Z",
-  "last_run_report": "kanban/RUNS/20261218T2231Z-run74.md",
-  "consecutive_skip_count": 0,
-  "open_blockers": 6,
-  "pending_escalations": [],
+  "last_run": 75,
+  "last_run_at": "2026-12-19T17:31:00Z",
+  "last_run_report": "kanban/RUNS/20261219T1731Z-run75.md",
+  "last_run_commits": [],
   "in_review_items": [],
-  "last_promote": {
-    "date": "2026-12-17",
-    "merge_sha": "6b3ab5f",
-    "pr": 71,
-    "decision": "owner-approved promote (owner merged PR staging->main himself, 2026-12-17 06:55Z)",
-    "verified": "release-verify first run RED = mid-deploy race (false positive, VPS re-run 10/10 + full smoke 45/45); uptime-probe green from main, drill #56 closed; Security+Semgrep green on main",
-    "green_streak": 1,
-    "last_promote_outcome": "green-with-note (release-verify race false positive, follow-up queued)"
-  },
-  "notes": "Run 74 (2026-12-18 22:31-23:26Z, board-only): D-123 item 3 CLOSED — run-53 report back-filled from PRIMARY evidence (proof53.json live-written 2026-12-07T23:21Z, 6 screenshots, sources a34467f, live DB read-backs): member proof 5/5 PASS, residue today = 0 rows everywhere. Run-73 claims re-verified live: PR #75 (1a1098b) tsc 0 / vitest 43 files 401-401 / build 0; full smoke 45/45; VPS uptime probe all legs + heartbeat PASS (KC-22 leg (a) half-advanced — FAIL path still awaits a real failure/drill). RC 177a90f re-verified VALID (only post-stamp app-code commit eb68b5e = supabase/functions+tests, run-63/67 precedent) — no re-stamp needed; staging-ahead=28 (<30, warning cleared). FOUND: heartbeat never-wipe fix ALREADY LIVE on VPS (live script byte-identical to PR #74 staging copy + staged-install, mtime 2026-12-18 05:15Z) and scheduler backup-daily.sh patched (D-20261204-08) — the waiting-owner=1 heartbeat-install flag looks STALE; flagged for owner/Claude confirm, not flipped alone. Remaining D-123: (4) production-plan rewrite (next run), (5) optional dead-code PR. Owner-gated unchanged: D-20261203-08 confirm, 004rev2+005 apply, Y2a, ASK-1, pr-agent key, L8 read link, lawyer review, L0/L10 production halves.",
-  "updated_at": "2026-12-18T23:26:00Z",
-  "last_run_commits": [
-    "479eb93"
-  ],
-  "failure_reason": null,
-  "job_failed": false
+  "open_blockers": 6,
+  "pending_escalations": 0,
+  "notes": "Run 75 in progress (2026-12-19 17:31Z): picked D-129 worker request (LAWYER-GAPS 4 gaps + rehearse-004xy Y2a flip). D-130 release-safety PR deferred (src/ change; must wait until no RC pair pending)."
 }
