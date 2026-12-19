@@ -91,10 +91,11 @@ try {
   }
 } catch { /* offline / blocked fetch — fall through to the undefined buster */ }
 if (!buildBuster) {
-  // Last-resort build-time stamp (same env var vite.config.ts prefers) so the
-  // buster still changes per build even when version.json is unreachable.
-  // eslint-disable-next-line no-undef
-  buildBuster = (import.meta.env?.VITE_BUILD_COMMIT as string | undefined) || undefined;
+  // Last-resort static build-time define (injected by vite.config.ts below) so
+  // the buster still changes per build even when version.json is unreachable.
+  // A global define, NOT import.meta.env — the pr-gate secret gate bans
+  // non-static import.meta.env access (inlines the whole env object).
+  buildBuster = (window as unknown as { __MOMENTUM_BUILD_COMMIT__?: string }).__MOMENTUM_BUILD_COMMIT__;
 }
 
 const persister = createSyncStoragePersister({

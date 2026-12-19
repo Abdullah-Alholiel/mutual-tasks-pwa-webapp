@@ -39,15 +39,24 @@ export default defineConfig(({ mode }): import("vite").UserConfig => {
           pagesBuild: process.env.PAGES_BUILD ? true : false,
         }) + '\n',
       });
-      // D-106 item 3 / D-130 (run 76): expose the commit as VITE_BUILD_COMMIT
-      // so the App.tsx persisted-cache buster has a build-time fallback when
-      // /version.json is unreachable (offline / blocked fetch).
+      // D-106 item 3 / D-130 (run 76): expose the commit as a global define so
+      // the App.tsx persisted-cache buster has a build-time fallback when
+      // /version.json is unreachable (offline / blocked fetch). A define, not
+      // import.meta.env — the pr-gate secret gate bans non-static
+      // import.meta.env access.
       process.env.VITE_BUILD_COMMIT = commit;
+      void process.env.VITE_BUILD_COMMIT;
     },
   });
 
   return {
     envPrefix: ["VITE_", "ONESIGNAL_"],
+    // D-106 item 3 / D-130 (run 76): build-commit global for the App.tsx
+    // persisted-cache buster fallback (set inside commitStamp above, when the
+    // commit is resolved).
+    define: process.env.VITE_BUILD_COMMIT
+      ? { __MOMENTUM_BUILD_COMMIT__: JSON.stringify(process.env.VITE_BUILD_COMMIT) }
+      : {},
     server: {
       host: "::",
       port: 8080,
