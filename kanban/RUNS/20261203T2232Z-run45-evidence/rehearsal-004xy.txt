@@ -42,12 +42,12 @@ NOTICE:  policy "participants_update_self_leave_or_rejoin" for relation "public.
 NOTICE:  policy "completion_logs_select_own_or_viewer" for relation "public.completion_logs" does not exist, skipping
 NOTICE:  policy "projects_delete_owner" for relation "public.projects" does not exist, skipping
 NOTICE:  policy "participants_delete_self_or_owner" for relation "public.project_participants" does not exist, skipping
+NOTICE:  policy "tasks_insert_manager" for relation "public.tasks" does not exist, skipping
 NOTICE:  policy "tasks_update_manager" for relation "public.tasks" does not exist, skipping
 NOTICE:  policy "tasks_delete_manager" for relation "public.tasks" does not exist, skipping
 NOTICE:  policy "recurrence_insert_manager" for relation "public.task_recurrence" does not exist, skipping
 NOTICE:  policy "recurrence_update_manager" for relation "public.task_recurrence" does not exist, skipping
 NOTICE:  policy "recurrence_delete_manager" for relation "public.task_recurrence" does not exist, skipping
-NOTICE:  policy "statuses_insert_own_manager_or_member" for relation "public.task_statuses" does not exist, skipping
 NOTICE:  policy "friends_update_recipient" for relation "public.friends" does not exist, skipping
 NOTICE:  policy "notifications_insert_linked_recipient" for relation "public.notifications" does not exist, skipping
 PASS: apply clean (exit 0)
@@ -93,7 +93,7 @@ PASS: Y1c owner deletes own project (staging sequence)
       6
 (1 row)
 
-PASS: Y2a member adds a task
+PASS: Y2a member add refused (004y rev 2, manager-only)
 PASS: Y2b member cannot name another creator
 PASS: Y2c member edit refused
 PASS: Y2d member delete refused
