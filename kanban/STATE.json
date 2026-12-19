@@ -1,11 +1,11 @@
 {
   "phase": "P1",
   "last_run": 75,
-  "last_run_at": "2026-12-19T17:31:00Z",
+  "last_run_at": "2026-12-19T18:05:00Z",
   "last_run_report": "kanban/RUNS/20261219T1731Z-run75.md",
-  "last_run_commits": [],
+  "last_run_commits": ["3d713e6 (checkpoint)", "0d925ee (PR #76 squash merge)"],
   "in_review_items": [],
   "open_blockers": 6,
   "pending_escalations": 0,
-  "notes": "Run 75 in progress (2026-12-19 17:31Z): picked D-129 worker request (LAWYER-GAPS 4 gaps + rehearse-004xy Y2a flip). D-130 release-safety PR deferred (src/ change; must wait until no RC pair pending)."
+  "notes": "Run 75 (2026-12-19 17:31-18:05Z): D-129 built — PR #76 merged (squash 0d925ee; rehearse Y2a rev-2 flip, scratch rehearsal 44/0; LAWYER-GAPS gaps 14-17). Gates green, reviewer MERGE (0C/0I/3 MINOR, 1 fixed pre-merge), staging deployed pinned-env, full smoke 45/45. staging-ahead-of-main=38, RC stale (>7d) — next run: re-stamp RC on 0d925ee (two acceptance runs), then D-130. D-130 deferred by its own gate. Owner-only pending: promote, 004/005 prod apply."
 }
