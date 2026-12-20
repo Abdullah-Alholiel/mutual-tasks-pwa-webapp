@@ -48,7 +48,7 @@ const BOUNDARY_TEXT = 'something went wrong';
 const watchPage = (page, sink) => {
   page.on('pageerror', (e) => sink.pageErrors.push(String(e).slice(0, 300)));
   page.on('response', (r) => {
-    if (r.url().includes('/api/') || r.url().includes('/rest/v1/') && r.status() >= 400) {
+    if ((r.url().includes('/api/') || r.url().includes('/rest/v1/')) && r.status() >= 400) {
       sink.badResponses.push(`${r.status()} ${r.url().split('?')[0]}`);
     }
   });
@@ -186,6 +186,30 @@ try {
 } catch (e) {
   result.fatal = String(e).slice(0, 300);
 } finally {
+  // Cleanup-in-finally (reviewer IMPORTANT, run 77): if a mid-suite step throws
+  // BEFORE the cleanup step runs, the due-today task would be left behind and
+  // later sweeps would find it (zero-leftover contract, D-045). Try the UI
+  // delete here too; a failure here must not mask the original error, and the
+  // host runner's creator_id-scoped defensive sweep is the backstop.
+  if (!result.taskDeleted) {
+    try {
+      const page = context?.pages()[0];
+      if (page) {
+        await page.goto(`${STAGING_URL}/`, { waitUntil: 'domcontentloaded', timeout: 20000 });
+        const row = page.getByText(TASK_TITLE).first();
+        await row.waitFor({ timeout: 10000 });
+        await row.click();
+        const delBtn = page.getByRole('button', { name: 'Delete Task' }).first();
+        await delBtn.waitFor({ timeout: 10000 });
+        await delBtn.click();
+        await page.getByRole('button', { name: /^Delete$/ }).click();
+        await row.waitFor({ state: 'detached', timeout: 15000 });
+        result.taskDeleted = true;
+        result.cleanedInFinally = true;
+      }
+    } catch { /* best-effort; the host sweep is the backstop */ }
+  }
+  await context?.close().catch(() => {});
   await browser.close().catch(() => {});
 }
 

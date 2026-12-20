@@ -84,12 +84,18 @@ const queryClient = new QueryClient({
 // first visit always starts from a fresh cache.
 let buildBuster: string | undefined;
 try {
-  const res = await fetch('/version.json', { cache: 'no-store' });
+  // Timeout guard (reviewer IMPORTANT, run 77): a hanging /version.json must
+  // never delay first paint — race the fetch against a 2s cap like the
+  // OneSignal loader (D-029/L4 pattern).
+  const res = await Promise.race([
+    fetch('/version.json', { cache: 'no-store' }),
+    new Promise<never>((_, rej) => setTimeout(() => rej(new Error('version.json timeout')), 2000)),
+  ]) as Response;
   if (res.ok) {
     const v = await res.json();
     if (typeof v.commit === 'string' && v.commit) buildBuster = v.commit;
   }
-} catch { /* offline / blocked fetch — fall through to the undefined buster */ }
+} catch { /* offline / blocked / slow fetch — fall through to the undefined buster */ }
 if (!buildBuster) {
   // Last-resort static build-time define (injected by vite.config.ts below) so
   // the buster still changes per build even when version.json is unreachable.

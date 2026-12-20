@@ -16,20 +16,26 @@ export default defineConfig(({ mode }): import("vite").UserConfig => {
   // D-075: stamp the deployed commit into every build as dist/version.json so an
   // acceptance runner can verify it tested the deployed bundle, not another tree.
   // Gated to PAGES_BUILD so local dev builds don't write repo-root artifacts.
+  // The commit is resolved HERE, at config time (reviewer IMPORTANT, run 77:
+  // `define` is evaluated when the config object is built — a value set inside
+  // the plugin's generateBundle would always arrive too late and the
+  // __MOMENTUM_BUILD_COMMIT__ fallback in App.tsx would never be injected).
+  let buildCommit = process.env.PAGES_BUILD_COMMIT?.trim() || '';
+  if (!buildCommit) {
+    try {
+      buildCommit = execSync('git rev-parse --short HEAD', { cwd: process.cwd() })
+        .toString()
+        .trim();
+    } catch {
+      buildCommit = 'unknown';
+    }
+  }
+
   const commitStamp = () => ({
     name: 'momentum-version-stamp',
     apply: 'build' as const,
     generateBundle(this: import('vite').Rollup.PluginContext) {
-      let commit = process.env.PAGES_BUILD_COMMIT?.trim() || '';
-      if (!commit) {
-        try {
-          commit = execSync('git rev-parse --short HEAD', { cwd: process.cwd() })
-            .toString()
-            .trim();
-        } catch {
-          commit = 'unknown';
-        }
-      }
+      const commit = buildCommit;
       this.emitFile({
         type: 'asset' as const,
         fileName: 'version.json',
@@ -39,23 +45,18 @@ export default defineConfig(({ mode }): import("vite").UserConfig => {
           pagesBuild: process.env.PAGES_BUILD ? true : false,
         }) + '\n',
       });
-      // D-106 item 3 / D-130 (run 76): expose the commit as a global define so
-      // the App.tsx persisted-cache buster has a build-time fallback when
-      // /version.json is unreachable (offline / blocked fetch). A define, not
-      // import.meta.env — the pr-gate secret gate bans non-static
-      // import.meta.env access.
-      process.env.VITE_BUILD_COMMIT = commit;
-      void process.env.VITE_BUILD_COMMIT;
     },
   });
 
   return {
     envPrefix: ["VITE_", "ONESIGNAL_"],
     // D-106 item 3 / D-130 (run 76): build-commit global for the App.tsx
-    // persisted-cache buster fallback (set inside commitStamp above, when the
-    // commit is resolved).
-    define: process.env.VITE_BUILD_COMMIT
-      ? { __MOMENTUM_BUILD_COMMIT__: JSON.stringify(process.env.VITE_BUILD_COMMIT) }
+    // persisted-cache buster fallback when /version.json is unreachable
+    // (offline / blocked fetch). A define, not import.meta.env — the pr-gate
+    // secret gate bans non-static import.meta.env access. Computed at config
+    // time so the define is never empty.
+    define: buildCommit !== 'unknown'
+      ? { __MOMENTUM_BUILD_COMMIT__: JSON.stringify(buildCommit) }
       : {},
     server: {
       host: "::",

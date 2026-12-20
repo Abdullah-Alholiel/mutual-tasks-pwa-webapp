@@ -99,10 +99,10 @@ tail -n 5 "$OUTDIR/log.duetoday.txt"
 LEFT_TASKS=$(psql "SELECT count(*) FROM public.tasks WHERE title LIKE 'QA %due-today' ")
 if [ "$LEFT_TASKS" != "0" ]; then
   echo "[post-promote] WARNING: $LEFT_TASKS leftover 'QA *due-today' task rows — sweeping (qa-bot only)"
-  psql "DELETE FROM public.completion_logs WHERE user_id=$QA_ID AND task_id IN (SELECT id FROM public.tasks WHERE title LIKE 'QA %due-today')" >/dev/null
-  psql "DELETE FROM public.task_statuses WHERE task_id IN (SELECT id FROM public.tasks WHERE title LIKE 'QA %due-today' AND project_id IS NULL)" >/dev/null
-  psql "DELETE FROM public.tasks WHERE title LIKE 'QA %due-today' AND project_id IS NULL" >/dev/null
-  LEFT_TASKS=$(psql "SELECT count(*) FROM public.tasks WHERE title LIKE 'QA %due-today' ")
+  psql "DELETE FROM public.completion_logs WHERE user_id=$QA_ID AND task_id IN (SELECT id FROM public.tasks WHERE title LIKE 'QA %due-today' AND creator_id=$QA_ID)" >/dev/null
+  psql "DELETE FROM public.task_statuses WHERE task_id IN (SELECT id FROM public.tasks WHERE title LIKE 'QA %due-today' AND creator_id=$QA_ID AND project_id IS NULL)" >/dev/null
+  psql "DELETE FROM public.tasks WHERE title LIKE 'QA %due-today' AND creator_id=$QA_ID AND project_id IS NULL" >/dev/null
+  LEFT_TASKS=$(psql "SELECT count(*) FROM public.tasks WHERE title LIKE 'QA %due-today' AND creator_id=$QA_ID")
 fi
 [ "$CREATED_SESSION" = "1" ] && psql "DELETE FROM public.sessions WHERE user_id=$QA_ID AND token='$TOKEN'" >/dev/null
 echo "[post-promote] leftover due-today tasks after sweep: $LEFT_TASKS"
