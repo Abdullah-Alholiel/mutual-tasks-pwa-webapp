@@ -91,11 +91,13 @@ const queryClient = new QueryClient({
 // extraction (it greps ONLY the entry chunk for the pin URL/key — the next
 // deploy would have died at "no Supabase address found in the live bundle").
 // The buster therefore resolves WITHOUT blocking the module graph: the
-// build-time define is the synchronous base value; the version.json fetch
-// refreshes it in the background BEFORE the QueryClient's first restore uses
-// it (PersistQueryClientProvider restores only after children mount, so the
-// promise wins the race in practice; if it loses, the define value — unique
-// per build anyway — is the buster).
+// build-time define is the synchronous value used at first render — it is
+// unique per build, so it alone already guarantees the stale-cache discard
+// on the first post-deploy visit (the old cache carries the previous build's
+// buster). The version.json fetch then refreshes the value in the background
+// as a belt-and-braces refresher (reviewer note, run 77 PR #78: the provider's
+// restore effect fires before App's effect, so the FIRST restore uses the
+// define value; the resolved value only trims the prop for later dehydrates).
 let buildBuster: string | undefined =
   typeof __MOMENTUM_BUILD_COMMIT__ !== 'undefined'
     ? __MOMENTUM_BUILD_COMMIT__
@@ -150,15 +152,14 @@ const App = () => {
   }, []);
 
   // Resolve the buster before the PersistQueryClientProvider's first restore:
-  // the restore only happens after children mount, so by then the version.json
-  // promise has settled (2s cap) and buildBuster holds the deployed commit —
-  // or the define value if the fetch failed. Force a re-render with the
-  // resolved value so the provider is never created with a provisional buster.
+  // the define value already guarantees invalidation (unique per build), so
+  // this only refreshes the prop when version.json disagrees with the define
+  // (should never happen — both carry the same build commit).
   const [resolvedBuster, setResolvedBuster] = useState<string | undefined>(undefined);
   useEffect(() => {
     let alive = true;
     versionJsonBuster.then((v) => {
-      if (alive && v) {
+      if (alive && v && v !== buildBuster) {
         buildBuster = v;
         setResolvedBuster(v);
       }
