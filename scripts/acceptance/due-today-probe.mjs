@@ -149,7 +149,11 @@ try {
             },
           ],
         },
-        busters: [buster],
+        // v5 shape (reviewer round 2, run 77): persist.js writes a STRING
+        // `buster` field and restore compares persistedClient.buster !==
+        // buster — a `busters` array is the v3 shape and would make restore
+        // DISCARD the cache (wrong path).
+        buster: buster,
         timestamp: Date.now() - 3600000,
       };
       // The persister's real key is unknown by design (single-owner is not part
