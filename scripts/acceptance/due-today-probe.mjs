@@ -128,9 +128,20 @@ try {
   // restore DISCARD the cache, which tests the wrong path) while the query
   // shape inside is legacy — so restore actually rehydrates stale shapes.
   await step('round B: revisit with a stale persisted cache seeded', async () => {
-    const appBuster = await page.evaluate(() =>
-      (window.__MOMENTUM_BUILD_COMMIT__ || 'no-buster'),
-    );
+    // Derive the app's effective buster the SAME way App.tsx does (reviewer
+    // round 3, run 77): /version.json commit first, then the build-time define
+    // global, then 'no-buster'. Reading only the define global is wrong —
+    // on a normal deploy the app's buster is the version.json commit.
+    const appBuster = await page.evaluate(async () => {
+      try {
+        const res = await fetch('/version.json', { cache: 'no-store' });
+        if (res.ok) {
+          const v = await res.json();
+          if (typeof v.commit === 'string' && v.commit) return v.commit;
+        }
+      } catch { /* fall through */ }
+      return window.__MOMENTUM_BUILD_COMMIT__ || 'no-buster';
+    });
     await page.evaluate(([buster]) => {
       const fake = {
         clientState: {
