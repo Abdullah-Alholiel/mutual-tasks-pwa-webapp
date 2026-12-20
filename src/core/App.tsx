@@ -75,6 +75,44 @@ const queryClient = new QueryClient({
   },
 });
 
+// D-106 item 3 / D-130 (run 76): persisted-cache buster.
+// The persisted React Query cache carried NO buster, so a cache written by an
+// older bundle survived deploys and was re-hydrated by the new one against
+// different query shapes — the run-54 due-today crash class. version.json is
+// stamped with the build commit into every deploy (D-075); using it as the
+// buster invalidates the persisted cache on EVERY deploy, so a post-promote
+// first visit always starts from a fresh cache.
+let buildBuster: string | undefined;
+try {
+  // Timeout guard (reviewer IMPORTANT, run 77): a hanging /version.json must
+  // never delay first paint — race the fetch against a 2s cap like the
+  // OneSignal loader (D-029/L4 pattern). The timer is cleared whichever side
+  // wins (reviewer MINOR: no leaked handle).
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const res = await Promise.race([
+    fetch('/version.json', { cache: 'no-store' }),
+    new Promise<never>((_, rej) => {
+      timer = setTimeout(() => rej(new Error('version.json timeout')), 2000);
+    }),
+  ]).finally(() => clearTimeout(timer)) as Response;
+  if (res.ok) {
+    const v = await res.json();
+    if (typeof v.commit === 'string' && v.commit) buildBuster = v.commit;
+  }
+} catch { /* offline / blocked / slow fetch — fall through to the undefined buster */ }
+if (!buildBuster) {
+  // Last-resort static build-time define (injected by vite.config.ts below) so
+  // the buster still changes per build even when version.json is unreachable.
+  // A bare-identifier define read (reviewer IMPORTANT, run 77: esbuild `define`
+  // substitutes bare identifiers only — a `window.__…` property access is
+  // never replaced). NOT import.meta.env — the pr-gate secret gate bans
+  // non-static import.meta.env access (inlines the whole env object).
+  buildBuster =
+    typeof __MOMENTUM_BUILD_COMMIT__ !== 'undefined'
+      ? __MOMENTUM_BUILD_COMMIT__
+      : undefined;
+}
+
 const persister = createSyncStoragePersister({
   storage: window.localStorage,
 });
@@ -112,6 +150,7 @@ const App = () => {
           client={queryClient}
           persistOptions={{
             persister,
+            buster: buildBuster ?? 'no-buster',
             dehydrateOptions: {
               shouldDehydrateQuery: (query) => {
                 const queryKey = query.queryKey;

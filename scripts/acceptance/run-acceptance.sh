@@ -230,6 +230,33 @@ CH_RC=$(cat "$OUTDIR/RC.chromium")
 run_engine webkit
 WK_RC=$(cat "$OUTDIR/RC.webkit")
 
+# ── DUE-TODAY PROBE (D-106 item 1 / D-130, run 76): the run-54 crash class ──
+# qa-bot creates a task due TODAY, then revisits Home and Projects. Fails on
+# any pageerror / error boundary / rejected API call, both clean-cache and
+# stale-persisted-cache rounds. Runs against the SAME deployed build (the
+# freshness gate above already proved deploy == staging HEAD). Blast radius:
+# qa-bot only (D-045); the probe deletes its own task via the UI.
+DT_CID=$(docker create \
+  --ipc=host \
+  -v "$REPO/scripts/acceptance/acceptance.mjs:/suite/acceptance.mjs:ro" \
+  -v "$REPO/scripts/acceptance/due-today-probe.mjs:/suite/due-today-probe.mjs:ro" \
+  -v "$PWDIR/node_modules:/deps/node_modules:ro" \
+  -v "$OUTDIR:/out" \
+  -e ACCEPTANCE_URL="$URL" \
+  -e ACCEPTANCE_OUT="/out/FACTS.duetoday.json" \
+  -e QA_TOKEN="$TOKEN" \
+  -e QA_USER_JSON="$QA_USER_JSON" \
+  --entrypoint /bin/bash \
+  mcr.microsoft.com/playwright:v1.62.1-noble \
+  -c "node /suite/due-today-probe.mjs")
+docker start -a "$DT_CID" > "$OUTDIR/log.duetoday.txt" 2>&1
+DT_RC=$?
+docker rm -f "$DT_CID" >/dev/null 2>&1 || true
+tail -n 3 "$OUTDIR/log.duetoday.txt" >&2
+printf '%s' "$DT_RC" > "$OUTDIR/RC.duetoday"
+DT_PASS=0; [ "$DT_RC" = "0" ] && DT_PASS=1
+export DT_PASS
+
 # ── DB verify + cleanup (from the LAST engine's artifacts; both flows create
 #    the same shape — one project + 2 tasks + completion logs) ────────────────
 # Cleanup removes EVERY qa-bot-owned acceptance row created during this run
@@ -296,10 +323,10 @@ echo "cleanup proof: $ZERO"
 # D-075: the signed-in AI proof is part of the acceptance contract (both
 # engines' UI flows + a real signed-in AI call against the deployed build).
 FINAL=FAIL
-if [ "$CH_RC" = "0" ] && [ "$WK_RC" = "0" ] && [ "$BROWSER_RC" = "0" ] && [ "$ZERO" = "ZERO" ] && [ "$AI_PROOF_PASS" = "1" ]; then
+if [ "$CH_RC" = "0" ] && [ "$WK_RC" = "0" ] && [ "$BROWSER_RC" = "0" ] && [ "$ZERO" = "ZERO" ] && [ "$AI_PROOF_PASS" = "1" ] && [ "$DT_PASS" = "1" ]; then
   FINAL=PASS
 fi
-export B="$BEFORE" A="$AFTER" Z="$ZERO" FINAL SESSION_CREATED="$CREATED_SESSION" SMOKE_OK="$SMOKE_OK_RESOLVED" VERSION_DEPLOYED="$DEPLOYED_COMMIT" SMOKE_COMMIT="$SMOKE_COMMIT" SMOKE_SOURCE="$SMOKE_SOURCE"
+export B="$BEFORE" A="$AFTER" Z="$ZERO" FINAL SESSION_CREATED="$CREATED_SESSION" SMOKE_OK="$SMOKE_OK_RESOLVED" VERSION_DEPLOYED="$DEPLOYED_COMMIT" SMOKE_COMMIT="$SMOKE_COMMIT" SMOKE_SOURCE="$SMOKE_SOURCE" DT_PASS="$DT_PASS"
 node - <<'EOF'
 const { readFileSync, writeFileSync, unlinkSync } = require('fs');
 const { execSync } = require('child_process');
@@ -314,6 +341,7 @@ merged.commit = execSync('git rev-parse --short HEAD').toString().trim();
 // D-075 evidence: the deploy this suite certified + the signed-in AI proof.
 merged.deployedCommit = process.env.VERSION_DEPLOYED || null;
 merged.aiProof = { pass: process.env.AI_PROOF_PASS === '1', detail: process.env.AI_PROOF_LINE || '' };
+merged.dueToday = { pass: process.env.DT_PASS === '1', facts: (() => { try { return JSON.parse(readFileSync('scripts/acceptance/.out/FACTS.duetoday.json','utf8')); } catch { return null; } })() };
 merged.smoke = { ok: smokeOK, commit: process.env.SMOKE_COMMIT || 'none', source: process.env.SMOKE_SOURCE || 'unknown' };
 writeFileSync('kanban/ACCEPTANCE.json', JSON.stringify(merged,null,2)+'\n');
 // Acceptance history (D-045 "last two acceptance runs green" rule): the last
@@ -331,7 +359,11 @@ writeFileSync('kanban/ACCEPTANCE.history.json', JSON.stringify(hist,null,2)+'\n'
 const last2 = hist.slice(-2);
 let ahead = false;
 try { ahead = parseInt(execSync('git rev-list --count origin/main..origin/staging').toString().trim(),10) > 0; } catch {}
-if (ahead && last2.length === 2 && last2.every(h => h.pass) && smokeOK) {
+// D-106 item 2 / D-130 (run 76): the two green runs must be on the SAME commit.
+// A green on the old head + a green on the new head certified nothing about the
+// new head — that pair used to stamp an RC across a merge boundary.
+const sameCommit = last2.length === 2 && !!last2[0].commit && last2[0].commit === last2[1].commit;
+if (ahead && last2.length === 2 && last2.every(h => h.pass) && smokeOK && sameCommit) {
   const range = execSync('git log --oneline origin/main..origin/staging | head -20').toString().trim();
   const body = [
     '# RELEASE CANDIDATE',
@@ -345,6 +377,7 @@ if (ahead && last2.length === 2 && last2.every(h => h.pass) && smokeOK) {
     '- Deployed build certified: version.json commit ' + (merged.deployedCommit || 'n/a') + ' (= staging HEAD, enforced by the runner)',
     '- Full smoke: ' + (smokeOK ? 'PASS' : 'FAIL') + ' at commit ' + (merged.smoke ? merged.smoke.commit : 'n/a') + (smokeOK ? '' : '  <-- RC NOT stamped: smoke gate did not pass this run'),
     '- Signed-in AI proof: ' + (merged.aiProof && merged.aiProof.pass ? 'PASS — ' + (merged.aiProof.detail||'') : 'FAIL'),
+    '- Due-today probe: ' + (merged.dueToday && merged.dueToday.pass ? 'PASS — due-today create + Home/Projects revisit, clean + stale-cache rounds' : 'FAIL'),
     '- Acceptance: last two runs green (both engines, EN+AR, zero-leftover cleanup, AI proof)',
     '- Smoke source: ' + (merged.smoke ? (merged.smoke.source || 'unknown') + (merged.smoke.source === 'env-override' ? '  <-- NOT stamp-verified; prefer a pinned-env redeploy so the stamp carries the proof' : '') : 'unknown'),
     '',
@@ -363,7 +396,7 @@ if (ahead && last2.length === 2 && last2.every(h => h.pass) && smokeOK) {
   console.log('RELEASE-CANDIDATE.md WRITTEN (staging ahead, last two acceptance runs green, smoke green)');
 } else {
   try { unlinkSync('kanban/RELEASE-CANDIDATE.md'); } catch {}
-  console.log('no release candidate (ahead=' + ahead + ' last2green=' + last2.every(h=>h.pass) + ' count=' + last2.length + ' smoke=' + smokeOK + ')');
+  console.log('no release candidate (ahead=' + ahead + ' last2green=' + last2.every(h=>h.pass) + ' count=' + last2.length + ' smoke=' + smokeOK + ' sameCommit=' + sameCommit + ')');
 }
 console.log('ACCEPTANCE COMBINED: ' + merged.pass);
 EOF
