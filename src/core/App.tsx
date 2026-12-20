@@ -86,11 +86,15 @@ let buildBuster: string | undefined;
 try {
   // Timeout guard (reviewer IMPORTANT, run 77): a hanging /version.json must
   // never delay first paint — race the fetch against a 2s cap like the
-  // OneSignal loader (D-029/L4 pattern).
+  // OneSignal loader (D-029/L4 pattern). The timer is cleared whichever side
+  // wins (reviewer MINOR: no leaked handle).
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const res = await Promise.race([
     fetch('/version.json', { cache: 'no-store' }),
-    new Promise<never>((_, rej) => setTimeout(() => rej(new Error('version.json timeout')), 2000)),
-  ]) as Response;
+    new Promise<never>((_, rej) => {
+      timer = setTimeout(() => rej(new Error('version.json timeout')), 2000);
+    }),
+  ]).finally(() => clearTimeout(timer)) as Response;
   if (res.ok) {
     const v = await res.json();
     if (typeof v.commit === 'string' && v.commit) buildBuster = v.commit;
@@ -99,9 +103,14 @@ try {
 if (!buildBuster) {
   // Last-resort static build-time define (injected by vite.config.ts below) so
   // the buster still changes per build even when version.json is unreachable.
-  // A global define, NOT import.meta.env — the pr-gate secret gate bans
+  // A bare-identifier define read (reviewer IMPORTANT, run 77: esbuild `define`
+  // substitutes bare identifiers only — a `window.__…` property access is
+  // never replaced). NOT import.meta.env — the pr-gate secret gate bans
   // non-static import.meta.env access (inlines the whole env object).
-  buildBuster = (window as unknown as { __MOMENTUM_BUILD_COMMIT__?: string }).__MOMENTUM_BUILD_COMMIT__;
+  buildBuster =
+    typeof __MOMENTUM_BUILD_COMMIT__ !== 'undefined'
+      ? __MOMENTUM_BUILD_COMMIT__
+      : undefined;
 }
 
 const persister = createSyncStoragePersister({

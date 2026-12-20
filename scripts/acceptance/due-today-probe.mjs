@@ -123,9 +123,15 @@ try {
 
   // Round B — poisoned cache: seed a stale persisted React Query cache (the
   // post-promote "old cache, new bundle" state) then revisit. The app must
-  // recover, not crash.
+  // recover, not crash. The seeded busters value MATCHES the app's current
+  // buster (reviewer IMPORTANT, run 77: a buster mismatch makes persist's
+  // restore DISCARD the cache, which tests the wrong path) while the query
+  // shape inside is legacy — so restore actually rehydrates stale shapes.
   await step('round B: revisit with a stale persisted cache seeded', async () => {
-    await page.evaluate(() => {
+    const appBuster = await page.evaluate(() =>
+      (window.__MOMENTUM_BUILD_COMMIT__ || 'no-buster'),
+    );
+    await page.evaluate(([buster]) => {
       const fake = {
         clientState: {
           mutations: [],
@@ -143,7 +149,7 @@ try {
             },
           ],
         },
-        busters: {},
+        busters: [buster],
         timestamp: Date.now() - 3600000,
       };
       // The persister's real key is unknown by design (single-owner is not part
@@ -157,9 +163,12 @@ try {
       prefixed['momentum-query-cache'] = JSON.stringify(fake);
       localStorage.clear();
       for (const [k, v] of Object.entries(prefixed)) localStorage.setItem(k, v);
-    });
+    }, [appBuster]);
     await visitHomeAndProjects(page);
     if (sink.pageErrors.length) throw new Error(`page errors with stale cache: ${sink.pageErrors[0]}`);
+    // Reviewer MINOR (run 77): Round B must report rejected API calls too.
+    const bad = sink.badResponses.filter((r) => !r.startsWith('401') && !r.startsWith('403'));
+    if (bad.length) throw new Error(`rejected API calls with stale cache: ${bad[0]}`);
   });
 
   // Cleanup: delete the due-today task via the UI. Personal tasks live in no

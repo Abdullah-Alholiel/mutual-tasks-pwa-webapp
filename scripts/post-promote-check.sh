@@ -96,7 +96,7 @@ tail -n 5 "$OUTDIR/log.duetoday.txt"
 
 # Leftover sweep: the probe deletes its task via the UI; prove it (and delete
 # defensively, D-045 blast radius = qa-bot rows only).
-LEFT_TASKS=$(psql "SELECT count(*) FROM public.tasks WHERE title LIKE 'QA %due-today' ")
+LEFT_TASKS=$(psql "SELECT count(*) FROM public.tasks WHERE title LIKE 'QA %due-today' AND creator_id=$QA_ID")
 if [ "$LEFT_TASKS" != "0" ]; then
   echo "[post-promote] WARNING: $LEFT_TASKS leftover 'QA *due-today' task rows — sweeping (qa-bot only)"
   psql "DELETE FROM public.completion_logs WHERE user_id=$QA_ID AND task_id IN (SELECT id FROM public.tasks WHERE title LIKE 'QA %due-today' AND creator_id=$QA_ID)" >/dev/null
