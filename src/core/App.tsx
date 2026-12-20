@@ -16,7 +16,7 @@ import { AppLayout } from "../layout/AppLayout";
 import { DataIntegrityGuard } from "@/components/DataIntegrityGuard";
 import { GlobalErrorBoundary } from "@/components/ui/GlobalErrorBoundary";
 import { PWAUpdateBanner } from "@/components/PWAUpdateBanner";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { scheduleOneSignalInit } from "@/lib/onesignal/oneSignalService";
 import { PERFORMANCE_CONFIG } from "@/config/appConfig";
 import { initializeSentry } from "@/lib/sentry";
@@ -82,36 +82,44 @@ const queryClient = new QueryClient({
 // stamped with the build commit into every deploy (D-075); using it as the
 // buster invalidates the persisted cache on EVERY deploy, so a post-promote
 // first visit always starts from a fresh cache.
-let buildBuster: string | undefined;
-try {
-  // Timeout guard (reviewer IMPORTANT, run 77): a hanging /version.json must
-  // never delay first paint — race the fetch against a 2s cap like the
-  // OneSignal loader (D-029/L4 pattern). The timer is cleared whichever side
-  // wins (reviewer MINOR: no leaked handle).
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const res = await Promise.race([
-    fetch('/version.json', { cache: 'no-store' }),
-    new Promise<never>((_, rej) => {
-      timer = setTimeout(() => rej(new Error('version.json timeout')), 2000);
-    }),
-  ]).finally(() => clearTimeout(timer)) as Response;
-  if (res.ok) {
-    const v = await res.json();
-    if (typeof v.commit === 'string' && v.commit) buildBuster = v.commit;
-  }
-} catch { /* offline / blocked / slow fetch — fall through to the undefined buster */ }
-if (!buildBuster) {
-  // Last-resort static build-time define (injected by vite.config.ts below) so
-  // the buster still changes per build even when version.json is unreachable.
-  // A bare-identifier define read (reviewer IMPORTANT, run 77: esbuild `define`
-  // substitutes bare identifiers only — a `window.__…` property access is
-  // never replaced). NOT import.meta.env — the pr-gate secret gate bans
-  // non-static import.meta.env access (inlines the whole env object).
-  buildBuster =
-    typeof __MOMENTUM_BUILD_COMMIT__ !== 'undefined'
-      ? __MOMENTUM_BUILD_COMMIT__
-      : undefined;
-}
+//
+// NO TOP-LEVEL AWAIT here (run 77 production finding): a module-scope `await`
+// makes App.tsx an async module — Rollup then splits the whole App graph
+// (which carries lib/env → the Supabase URL/anon key) OUT of the entry chunk
+// into a secondary chunk. That broke the smoke test's entry-chunk config
+// check (25/27, addresses=[]) AND the deploy script's live-bundle pin
+// extraction (it greps ONLY the entry chunk for the pin URL/key — the next
+// deploy would have died at "no Supabase address found in the live bundle").
+// The buster therefore resolves WITHOUT blocking the module graph: the
+// build-time define is the synchronous base value; the version.json fetch
+// refreshes it in the background BEFORE the QueryClient's first restore uses
+// it (PersistQueryClientProvider restores only after children mount, so the
+// promise wins the race in practice; if it loses, the define value — unique
+// per build anyway — is the buster).
+let buildBuster: string | undefined =
+  typeof __MOMENTUM_BUILD_COMMIT__ !== 'undefined'
+    ? __MOMENTUM_BUILD_COMMIT__
+    : undefined;
+const versionJsonBuster = (async () => {
+  try {
+    // Timeout guard (reviewer IMPORTANT, run 77): a hanging /version.json must
+    // never delay anything — race the fetch against a 2s cap like the
+    // OneSignal loader (D-029/L4 pattern). The timer is cleared whichever
+    // side wins (reviewer MINOR: no leaked handle).
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const res = await Promise.race([
+      fetch('/version.json', { cache: 'no-store' }),
+      new Promise<never>((_, rej) => {
+        timer = setTimeout(() => rej(new Error('version.json timeout')), 2000);
+      }),
+    ]).finally(() => clearTimeout(timer)) as Response;
+    if (res.ok) {
+      const v = await res.json();
+      if (typeof v.commit === 'string' && v.commit) return v.commit;
+    }
+  } catch { /* offline / blocked / slow fetch — keep the define value */ }
+  return undefined;
+})();
 
 const persister = createSyncStoragePersister({
   storage: window.localStorage,
@@ -141,6 +149,23 @@ const App = () => {
     initializeSentry();
   }, []);
 
+  // Resolve the buster before the PersistQueryClientProvider's first restore:
+  // the restore only happens after children mount, so by then the version.json
+  // promise has settled (2s cap) and buildBuster holds the deployed commit —
+  // or the define value if the fetch failed. Force a re-render with the
+  // resolved value so the provider is never created with a provisional buster.
+  const [resolvedBuster, setResolvedBuster] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    let alive = true;
+    versionJsonBuster.then((v) => {
+      if (alive && v) {
+        buildBuster = v;
+        setResolvedBuster(v);
+      }
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
   const { needRefresh, forceUpdate } = usePWAUpdate();
 
   return (
@@ -150,7 +175,7 @@ const App = () => {
           client={queryClient}
           persistOptions={{
             persister,
-            buster: buildBuster ?? 'no-buster',
+            buster: (resolvedBuster ?? buildBuster) ?? 'no-buster',
             dehydrateOptions: {
               shouldDehydrateQuery: (query) => {
                 const queryKey = query.queryKey;
