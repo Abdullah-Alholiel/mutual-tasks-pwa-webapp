@@ -103,12 +103,37 @@ try {
   });
 
   // Create a task due TODAY (default new-task dueDate is end-of-today).
+  // D-133: TaskForm.tsx:670 disables "Create Task" until a project is
+  // selected (!project). Create a dedicated QA project via the UI first and
+  // select it in the project combobox, then fill the title and submit.
+  // The host runner's 'QA ' sweep removes the project (D-045 zero-leftover);
+  // the probe's own finally-cleanup still deletes the TASK (personal tasks
+  // live outside any project sweep).
+  await step('create a due-today project via the UI', async () => {
+    await page.getByRole('button', { name: 'New', exact: true }).first().click();
+    await page.getByRole('menuitem', { name: 'New Project', exact: true }).first().click();
+    const NAME = `QA ${STAMP.slice(0, 16)} due-today project`;
+    await page.locator('#name').fill(NAME);
+    await page.getByRole('button', { name: /Create (Public|Private) Project/i }).last().click();
+    // The new project must actually appear before the task form can use it.
+    await page.getByText(NAME).first().waitFor({ timeout: 20000 });
+    result.projectName = NAME;
+  });
   await step('create a due-today task', async () => {
     await page.getByRole('button', { name: 'New', exact: true }).first().click();
     await page.getByRole('menuitem', { name: 'New Task', exact: true }).first().click();
     await page.locator('#title').fill(TASK_TITLE);
     const due = await page.evaluate(() => document.querySelector('#title') !== null);
     if (!due) throw new Error('task form did not open');
+    // Select the due-today project in the combobox (unblocks the submit).
+    await page.getByRole('combobox').first().click();
+    await page.getByRole('option', { name: /due-today project/ }).first().click();
+    const enabled = await page.evaluate(() => {
+      const b = [...document.querySelectorAll('button[type="submit"]')]
+        .find((x) => /Create Task/i.test(x.textContent || ''));
+      return !!b && !b.disabled;
+    });
+    if (!enabled) throw new Error('Create Task stayed disabled after selecting a project');
     await page.getByRole('button', { name: /Create Task/i }).click();
     await page.getByText(TASK_TITLE).first().waitFor({ timeout: 20000 });
   });
