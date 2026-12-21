@@ -118,6 +118,15 @@ try {
     // The new project must actually appear before the task form can use it.
     await page.getByText(NAME).first().waitFor({ timeout: 20000 });
     result.projectName = NAME;
+    // Creating a project NAVIGATES to /projects/<id> (run 79 live proof:
+    // the URL lands on the project page, so the Home dropdown is gone and
+    // the next step's 'New Task' menuitem would never resolve). Return to
+    // Home first — the dropdown lives there.
+    await page.locator('a[href="/"]').first().click();
+    await page.waitForURL(/\/(\?.*)?$/, { timeout: 15000 }).catch(async () => {
+      await page.waitForFunction(() => location.pathname === '/', null, { timeout: 10000 });
+    });
+    await page.getByText('qa-bot').first().waitFor({ timeout: 30000 });
   });
   await step('create a due-today task', async () => {
     await page.getByRole('button', { name: 'New', exact: true }).first().click();
