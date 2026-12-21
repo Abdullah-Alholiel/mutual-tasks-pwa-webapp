@@ -231,26 +231,52 @@ try {
   // Cleanup: delete the due-today task via the UI. Personal tasks live in no
   // project, so the host runner's 'QA ' PROJECT sweep cannot remove this row —
   // the probe MUST delete it here or fail (zero-leftover contract, D-045).
-  // Path: click the task card → TaskViewModal opens → "Delete Task" →
-  // confirm "Delete" in the AlertDialog (TaskViewModal.tsx footer).
-  await step('cleanup: delete the due-today task', async () => {
+  //
+  // Run-80 live-debugged failure chain (root cause of the run-79 acc run-4
+  // 5/6 FAIL — NOT the confirm-label PR #82 guessed at):
+  //  1. The task title 'QA <stamp> due-today' is a PREFIX of the project name
+  //     'QA <stamp> due-today project'. getByText(...).first() resolves to the
+  //     PROJECT BADGE inside the card (earlier in DOM order than the title h3),
+  //     and the badge onClick NAVIGATES to /projects/<id> (TaskCard.tsx:360)
+  //     — the TaskViewModal never opens and 'Delete Task' never appears.
+  //     Fix: click the CARD itself (role=article, aria-label 'Task: <title>'),
+  //     matched by hasText on the title then filtered to the exact aria-label
+  //     so the leftover project-card text can't match first.
+  //  2. The delete chain is THREE confirms deep (live-proven run 80):
+  //     card → modal footer 'Delete Task' (TaskViewModal.tsx:380 trigger,
+  //     visible only when canModify && onDelete — qa-bot owns the project, so
+  //     it renders) → AlertDialog action 'Delete' (TaskViewModal.tsx:405) →
+  //     Index.tsx 'Delete task?' dialog button 'Delete Task' (Index.tsx:1445)
+  //     → the row detaches. Both .first()/.last() guesses in earlier PRs
+  //     matched the wrong element; each step waits explicitly below.
+  const deleteViaCard = async (page, title) => {
     await page.goto(`${STAGING_URL}/`, { waitUntil: 'domcontentloaded', timeout: 45000 });
     await page.waitForFunction(
       () => ((document.querySelector('#root')?.innerText) || '').trim().length > 10,
       null, { timeout: 30000 },
     );
-    const row = page.getByText(TASK_TITLE).first();
-    await row.waitFor({ timeout: 20000 });
-    await row.click();
-    const delBtn = page.getByRole('button', { name: 'Delete Task' }).first();
-    await delBtn.waitFor({ timeout: 10000 });
-    await delBtn.click();
-    // The confirm button reads "Delete Task" (TaskViewModal AlertDialogAction
-    // shows the full label; /^Delete$/ never matched — run 79 acc run 4),
-    // and Delete Task/TaskViewModal buttons carry no accessible role name
-    // beyond their text. Match the destructive confirm explicitly.
-    await page.getByRole('button', { name: /^Delete Task$/ }).last().click();
-    await row.waitFor({ state: 'detached', timeout: 15000 });
+    const card = page
+      .locator('[role="article"][aria-label^="Task:"]')
+      .filter({ has: page.getByText(title, { exact: true }) })
+      .first();
+    await card.waitFor({ timeout: 20000 });
+    // Click the title heading INSIDE the card (dead-center of the header row;
+    // the project badge sits above it and navigates — avoid it), which bubbles
+    // to the card's onClick (handleCardClick → openTaskView).
+    await card.getByText(title, { exact: true }).click();
+    const modalDel = page.getByRole('button', { name: 'Delete Task' }).first();
+    await modalDel.waitFor({ timeout: 10000 });
+    await modalDel.click();
+    const alDelete = page.getByRole('button', { name: /^Delete$/ }).first();
+    await alDelete.waitFor({ timeout: 10000 });
+    await alDelete.click();
+    const pageDel = page.getByRole('button', { name: 'Delete Task' }).first();
+    await pageDel.waitFor({ timeout: 10000 });
+    await pageDel.click();
+    await card.waitFor({ state: 'detached', timeout: 15000 });
+  };
+  await step('cleanup: delete the due-today task', async () => {
+    await deleteViaCard(page, TASK_TITLE);
     result.taskDeleted = true;
   });
 } catch (e) {
@@ -265,15 +291,7 @@ try {
     try {
       const page = context?.pages()[0];
       if (page) {
-        await page.goto(`${STAGING_URL}/`, { waitUntil: 'domcontentloaded', timeout: 20000 });
-        const row = page.getByText(TASK_TITLE).first();
-        await row.waitFor({ timeout: 10000 });
-        await row.click();
-        const delBtn = page.getByRole('button', { name: 'Delete Task' }).first();
-        await delBtn.waitFor({ timeout: 10000 });
-        await delBtn.click();
-        await page.getByRole('button', { name: /^Delete Task$/ }).last().click();
-        await row.waitFor({ state: 'detached', timeout: 15000 });
+        await deleteViaCard(page, TASK_TITLE);
         result.taskDeleted = true;
         result.cleanedInFinally = true;
       }
