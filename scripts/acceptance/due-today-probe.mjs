@@ -127,13 +127,19 @@ try {
     if (!due) throw new Error('task form did not open');
     // Select the due-today project in the combobox (unblocks the submit).
     await page.getByRole('combobox').first().click();
-    await page.getByRole('option', { name: /due-today project/ }).first().click();
-    const enabled = await page.evaluate(() => {
-      const b = [...document.querySelectorAll('button[type="submit"]')]
-        .find((x) => /Create Task/i.test(x.textContent || ''));
-      return !!b && !b.disabled;
-    });
-    if (!enabled) throw new Error('Create Task stayed disabled after selecting a project');
+    // Match THIS run's exact project name (reviewer MINOR, run 79: a pattern
+    // match could pick a stale leftover QA project from a failed earlier run).
+    await page.getByRole('option', { name: NAME }).first().click();
+    // Poll until Create Task enables (reviewer IMPORTANT, run 79: React has
+    // not re-rendered synchronously after the Select — a one-shot evaluate
+    // can read the still-stale disabled state and fail the step falsely).
+    await page.waitForFunction(
+      () => {
+        const b = [...document.querySelectorAll('button[type="submit"]')]
+          .find((x) => /Create Task/i.test(x.textContent || ''));
+        return !!b && !b.disabled;
+      }, null, { timeout: 10000 },
+    );
     await page.getByRole('button', { name: /Create Task/i }).click();
     await page.getByText(TASK_TITLE).first().waitFor({ timeout: 20000 });
   });
