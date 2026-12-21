@@ -11,6 +11,6 @@
   "open_blockers": 6,
   "pending_escalations": 0,
   "notes": "Run 75 (2026-12-19 17:31-18:05Z): D-129 built \u2014 PR #76 merged (squash 0d925ee; rehearse Y2a rev-2 flip, scratch rehearsal 44/0; LAWYER-GAPS gaps 14-17). Gates green, reviewer MERGE (0C/0I/3 MINOR, 1 fixed pre-merge), staging deployed pinned-env, full smoke 45/45. staging-ahead-of-main=38, RC stale (>7d) \u2014 next run: re-stamp RC on 0d925ee (two acceptance runs), then D-130. D-130 deferred by its own gate. Owner-only pending: promote, 004/005 prod apply.",
-  "failure_reason": "run 78 died mid-run: report had SECTIONS_IN_PROGRESS, repo signals STATE_BEHIND_COMMITS(state=77, commits_mention=[78]) (automated close-out 2026-12-21T17:30Z)",
+  "failure_reason": "run 79 died mid-run: report had , repo signals STATE_BEHIND_COMMITS(state=77, commits_mention=[78, 79]) (automated close-out 2026-12-21T22:30Z)",
   "job_failed": true
 }

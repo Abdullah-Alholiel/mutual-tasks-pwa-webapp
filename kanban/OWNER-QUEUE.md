@@ -237,3 +237,5 @@ and strike the line by moving it to the resolved section below — never delete 
 - automated close-out 2026-12-16T23:04Z: run 70 died mid-run; report 20261216T2231Z-run70.md had SECTIONS_IN_PROGRESS, repo signals LOCK_STALE_DEAD(pid=0, age=33m), STATE_BEHIND_COMMITS(state=69, commits_mention=[70]); informational, no owner decision needed
 
 - automated close-out 2026-12-21T17:30Z: run 78 died mid-run; report 20261220T2231Z-run78.md had SECTIONS_IN_PROGRESS, repo signals STATE_BEHIND_COMMITS(state=77, commits_mention=[78]); informational, no owner decision needed
+
+- automated close-out 2026-12-21T22:30Z: run 79 died mid-run; report 20261221T1740Z-run79.md had , repo signals STATE_BEHIND_COMMITS(state=77, commits_mention=[78, 79]); informational, no owner decision needed
