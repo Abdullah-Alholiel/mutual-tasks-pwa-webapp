@@ -109,10 +109,12 @@ try {
   // The host runner's 'QA ' sweep removes the project (D-045 zero-leftover);
   // the probe's own finally-cleanup still deletes the TASK (personal tasks
   // live outside any project sweep).
+  // NAME lives at this scope — the task step selects it in the combobox
+  // (run 79: a const inside the project step is not visible there).
+  const NAME = `QA ${STAMP.slice(0, 16)} due-today project`;
   await step('create a due-today project via the UI', async () => {
     await page.getByRole('button', { name: 'New', exact: true }).first().click();
     await page.getByRole('menuitem', { name: 'New Project', exact: true }).first().click();
-    const NAME = `QA ${STAMP.slice(0, 16)} due-today project`;
     await page.locator('#name').fill(NAME);
     await page.getByRole('button', { name: /Create (Public|Private) Project/i }).last().click();
     // The new project must actually appear before the task form can use it.
