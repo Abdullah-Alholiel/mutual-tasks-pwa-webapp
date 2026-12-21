@@ -245,7 +245,11 @@ try {
     const delBtn = page.getByRole('button', { name: 'Delete Task' }).first();
     await delBtn.waitFor({ timeout: 10000 });
     await delBtn.click();
-    await page.getByRole('button', { name: /^Delete$/ }).click();
+    // The confirm button reads "Delete Task" (TaskViewModal AlertDialogAction
+    // shows the full label; /^Delete$/ never matched — run 79 acc run 4),
+    // and Delete Task/TaskViewModal buttons carry no accessible role name
+    // beyond their text. Match the destructive confirm explicitly.
+    await page.getByRole('button', { name: /^Delete Task$/ }).last().click();
     await row.waitFor({ state: 'detached', timeout: 15000 });
     result.taskDeleted = true;
   });
@@ -268,7 +272,7 @@ try {
         const delBtn = page.getByRole('button', { name: 'Delete Task' }).first();
         await delBtn.waitFor({ timeout: 10000 });
         await delBtn.click();
-        await page.getByRole('button', { name: /^Delete$/ }).click();
+        await page.getByRole('button', { name: /^Delete Task$/ }).last().click();
         await row.waitFor({ state: 'detached', timeout: 15000 });
         result.taskDeleted = true;
         result.cleanedInFinally = true;
