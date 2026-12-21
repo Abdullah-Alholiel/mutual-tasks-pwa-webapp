@@ -240,8 +240,8 @@ try {
   //     and the badge onClick NAVIGATES to /projects/<id> (TaskCard.tsx:360)
   //     — the TaskViewModal never opens and 'Delete Task' never appears.
   //     Fix: click the CARD itself (role=article, aria-label 'Task: <title>'),
-  //     matched by hasText on the title then filtered to the exact aria-label
-  //     so the leftover project-card text can't match first.
+  //     filtered by the exact title text inside it (the title is unique per
+  //     run via STAMP), and click the title element — never the badge.
   //  2. The delete chain is THREE confirms deep (live-proven run 80):
   //     card → modal footer 'Delete Task' (TaskViewModal.tsx:380 trigger,
   //     visible only when canModify && onDelete — qa-bot owns the project, so
@@ -264,13 +264,17 @@ try {
     // the project badge sits above it and navigates — avoid it), which bubbles
     // to the card's onClick (handleCardClick → openTaskView).
     await card.getByText(title, { exact: true }).click();
-    const modalDel = page.getByRole('button', { name: 'Delete Task' }).first();
+    // Scope every confirm locator to the TOPMOST OPEN dialog (reviewer MINOR,
+    // run 80: bare page-wide .first() relies on DOM order if an earlier dialog
+    // stays mounted). The three dialogs open strictly in sequence.
+    const topDialog = () => page.locator('[role="dialog"], [role="alertdialog"]').filter({ has: page.locator(':scope button:visible') }).last();
+    const modalDel = topDialog().getByRole('button', { name: 'Delete Task' }).first();
     await modalDel.waitFor({ timeout: 10000 });
     await modalDel.click();
-    const alDelete = page.getByRole('button', { name: /^Delete$/ }).first();
+    const alDelete = topDialog().getByRole('button', { name: /^Delete$/ }).first();
     await alDelete.waitFor({ timeout: 10000 });
     await alDelete.click();
-    const pageDel = page.getByRole('button', { name: 'Delete Task' }).first();
+    const pageDel = topDialog().getByRole('button', { name: 'Delete Task' }).first();
     await pageDel.waitFor({ timeout: 10000 });
     await pageDel.click();
     await card.waitFor({ state: 'detached', timeout: 15000 });
