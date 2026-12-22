@@ -224,6 +224,12 @@ production outranks the lane.
       PASS) + fresh full smoke 12/12 + SMOKE_OK=1 final run → RELEASE-CANDIDATE.md regenerated
       22:52Z. Promote card D-20261203-07 answerable for 2481e2d; tick stays gated on the
       owner-approved promote (same precedent as L0/L10).
+      UPDATE 2026-12-22 run 82: RC RE-STAMPED on 063e98f — first deploy since PR #84
+      (the email-match removal) rode staging. Pinned-env deploy + smoke 12/12, spaced
+      acceptance ×2 green (22:34Z + 22:45Z, engines 8/8 ×2, due-today 6/6 ×2, cleanup
+      ZERO, aiProof workers-ai PASS). Promote card D-20261203-07 answerable for
+      **063e98f**; tick stays gated on the owner-approved promote. staging-ahead=95.
+      Promote card is SAFE TO ANSWER for 063e98f.
       UPDATE 2026-12-11 run 60: RC RE-STAMPED on 7753a7f (spaced 17:59Z + 18:11Z green, engines
       8/8 both, cleanup ZERO, aiProof workers-ai PASS) — and the run-59 SMOKE_OK runner gap is
       FIXED (PR #63): both runs resolved SMOKE_OK from the deploy script's stamp file

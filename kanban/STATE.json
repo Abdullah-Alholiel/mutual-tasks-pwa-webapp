@@ -4,13 +4,13 @@
   "last_run_at": "2026-12-22T22:31:14Z",
   "last_run_report": "kanban/RUNS/20261222T2231Z-run82.md",
   "last_run_commits": [
-    "2c2539b (PR #84 squash merge)",
-    "909f796 (kanban closeout artifacts)"
+    "063e98f (run 82 checkpoint)",
+    "<next> (run 82 closeout — RC re-stamp artifacts)"
   ],
   "in_review_items": [],
   "open_blockers": 5,
   "pending_escalations": 0,
-  "notes": "Run 81 (2026-12-22 17:32-18:5xZ): D-138 COMPLETED (PR #84, squash 2c2539b on staging) — users.search() matches handle/name only, email.ilike removed; select stays USER_PUBLIC_COLUMNS; red-proven pin test in tests/db/userPublicColumns.test.ts; reviewer glm-5.3 APPROVE (0C/0I; F5 doc drift fixed in-PR; F4 .or() comma-escaping pre-existing follow-up recorded); gates tsc 0 / vitest 402/402 / build 0; CI gate+gitleaks+semgrep PASS. D-137 COMPLETED (docs only): runs 76/77 reports backfilled from git log (both DIED — no code committed; run 77 merged PR #78 D-130 release-safety + TLA hotfix 82f02ea), run 78 report completed from the salvaged worktree patch (superseded by PR #83), LAWYER-GAPS.md path corrected to src/features/pages/legalContent.ts, gitleaks-main triaged: 6 findings, ALL benign placeholders (de054a0 D-050 red-proof + 4191ca90 YOUR_VPS_IP + 8268a30e example tokens + be8a3503 committed old anon-key bundle); .gitleaksignore lane NOT built (DMCA/prune path needs owner input — recorded as deferred; the 3-weeks-old RED is cosmetic, prod keys unaffected). KC-22 CLOSED ok (CI uptime-probe green on main 12-21/12-22). Hygiene: run78 worktree patch salvaged to /tmp/run78-duetoday.patch then 4 stale worktrees removed. Full smoke 45/45 post-merge. NO staging redeploy (script-only merge; live staging head stays 4c16cf3, RC still valid). staging-ahead=91. Owner-only pending: promote (RC 4c16cf3), 004/005 prod apply, DMCA/prune choice on the gitleaks backlog. Next run: DMCA/prune decision record, D-136 observability, KC-17 watch (D-20261203-08), L7 pr-agent owner key.",
+  "notes": "Run 82 (2026-12-22 22:31-22:5xZ): RC RE-STAMPED on 063e98f — top candidate per the promote-health gate (staging-ahead=95, RC stale). Pinned-env deploy of staging head 063e98f (first deploy carrying PR #84's email-match removal; run 81 merged after its last deploy — run 81's 'staging bundle unchanged' note corrected). Deploy-time full smoke 12/12; spaced acceptance ×2 green (22:34Z + 22:45Z, engines 8/8 ×2, due-today 6/6 ×2, cleanup ZERO ×2, aiProof workers-ai PASS); RELEASE-CANDIDATE.md auto-written 22:45Z on 063e98f (sameCommit guard exercised live). Promote card D-20261203-07 SAFE TO ANSWER for 063e98f. KC-25 (a) dispositioned ok; KC-26 opened (post-promote prod search check). No src/ changes, no PR, reviewer not needed (mechanical re-certification). Provider probe glm-5.3-flash 200. staging-ahead=95 (promote warning line leads Telegram). Owner-only pending: promote (RC 063e98f), 004/005 prod apply, L8 restore-drill READ link, L7 pr-agent key, gitleaks DMCA/prune choice. Next run: disposition KC-26/KC-23; if the owner answers the promote card, verify on main post-promote (smoke + probe) then 004/005 per D-057; else D-136 observability is the next buildable lane candidate.",
   "failure_reason": "",
   "job_failed": false
 }
