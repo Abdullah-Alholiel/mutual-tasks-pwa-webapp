@@ -221,15 +221,16 @@ export class UsersRepository {
   }
 
   /**
-   * Search users by handle or email
-   * PII minimization (run 64): results are OTHER-user directory hits — select
-   * only the public columns, never email/timezone/prefs.
+   * Search users by handle or name (PII minimization, D-138 / run 81):
+   * results are OTHER-user directory hits — never match by email, select
+   * only the public columns (id, name, handle, avatar + timestamps for the
+   * transformer), never email/timezone/prefs.
    */
   async search(query: string): Promise<User[]> {
     const { data, error } = await this.supabase
       .from('users')
       .select(USER_PUBLIC_COLUMNS)
-      .or(`handle.ilike.%${query}%,email.ilike.%${query}%,name.ilike.%${query}%`)
+      .or(`handle.ilike.%${query}%,name.ilike.%${query}%`)
       .limit(20);
 
     if (error || !data) return [];

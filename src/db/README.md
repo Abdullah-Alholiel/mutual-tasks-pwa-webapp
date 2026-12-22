@@ -56,8 +56,9 @@ const newUser = await db.users.create({
 // Update user
 const updated = await db.users.update(userId, { name: 'Jane Doe' });
 
-// Search users
+// Search users (handle/name only — never matches or returns email, D-138)
 const results = await db.users.search('john');
+// results: [{ id, name, handle, avatar, createdAt, updatedAt, ... }]
 ```
 
 #### Projects Repository

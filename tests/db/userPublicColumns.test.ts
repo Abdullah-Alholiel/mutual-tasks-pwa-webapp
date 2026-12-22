@@ -65,10 +65,19 @@ describe('USER_PUBLIC_COLUMNS contract', () => {
     }
   });
 
+  it('users.search never matches by email (D-138, run 81)', () => {
+    // PII minimization: the directory search is handle/name only — matching
+    // by email would let any user enumerate accounts by email substring
+    // (LAWYER-GAPS gap 14's product half; D-20261209-07 remainder).
+    const src = readFileSync(resolve(__dirname, '../..', 'src/db/users.ts'), 'utf8');
+    const searchFn = src.slice(src.indexOf('async search('));
+    expect(searchFn).toMatch(/async search\(/);
+    expect(searchFn).not.toMatch(/email\.ilike/);
+    expect(searchFn).toMatch(/handle\.ilike.*name\.ilike/s);
+    expect(searchFn).toContain('USER_PUBLIC_COLUMNS');
+  });
+
   it('is actually used by the other-user read sites (source grep)', () => {
-    // Guard against future regressions: the four repo files that read OTHER
-    // users must reference the constant, and must not have re-introduced a
-    // bare select('*') on the users table.
     const sites = [
       'src/db/users.ts',
       'src/features/friends/api/friends.ts',
