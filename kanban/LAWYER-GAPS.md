@@ -10,7 +10,7 @@ remain up as a fallback but are NOT the canonical review links. D-20261217-04.)
 The drafts are complete enough to review for STRUCTURE; the items below are the
 known gaps. No payment/billing claims exist in the product today (manual-billing
 era), so nothing here touches payment code. Source of the drafts:
-`src/lib/legal/legalContent.ts` (EN + AR).
+`src/features/pages/legalContent.ts` (EN + AR; path corrected from src/lib/legal/, D-137/D-134, run 81).
 
 ## Identity & accountability
 
@@ -79,7 +79,8 @@ era), so nothing here touches payment code. Source of the drafts:
     (`projects_select` visibility on `is_public` until 004's column model).
     The privacy draft describes sharing as friend-driven only and does not
     mention default-public project visibility.
-16. **Processor line omits the VPS host** — `legalContent.ts` "Service
+16. **Processor line omits the VPS host** — `legalContent.ts` (now
+    `src/features/pages/legalContent.ts`) "Service
     providers (processors)" lists Cloudflare, OpenRouter, Mailjet, OneSignal,
     Sentry, but the database itself runs on our own VPS in Riyadh (the
     "Where your data is stored" section says so; the processor list should
