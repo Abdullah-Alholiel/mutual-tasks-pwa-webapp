@@ -4,8 +4,8 @@
   "last_run_at": "2026-12-22T17:32:00Z",
   "last_run_report": "kanban/RUNS/20261222T1732Z-run81.md",
   "last_run_commits": [
-    "e8840df (PR #83 squash merge)",
-    "4c16cf3 (deploy head + kanban artifacts)"
+    "2c2539b (PR #84 squash merge)",
+    "909f796 (kanban closeout artifacts)"
   ],
   "in_review_items": [],
   "open_blockers": 5,
