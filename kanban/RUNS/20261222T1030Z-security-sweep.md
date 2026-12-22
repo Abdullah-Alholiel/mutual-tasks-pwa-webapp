@@ -49,7 +49,9 @@ commands below. Board: momentum-factory. Precedent: 2026-12-15 sweep (87c4e39/c9
   t_f4ee1721, t_38fc0955). Duplicates would be noise.
 - Comments posted: t_38fc0955 (3rd-week persistence + process evidence), t_f4ee1721
   (port-diff abort fixed; remaining work = install gitleaks + trivy).
-- kanban/STATE.json: SEC line replaced 12-15 → 2026-12-22; open_blockers stays 6.
+- kanban/STATE.json: SEC 2026-12-22 line APPENDED to notes — CORRECTION vs plan: the run-80
+  close-out had collapsed notes from an array to a single string and the 12-15 SEC line was
+  no longer present to replace; SEC history restored by append. open_blockers stays 6.
 - kanban/DECISIONS.md NOT committed (dirty with another worker's rows D-137/D-138).
 - LOCK.json: absent (no live run).
 
