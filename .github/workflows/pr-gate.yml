@@ -100,7 +100,8 @@ jobs:
       # an already-sanitized literal (src/lib/postgrest.ts sanitizeOrLiteral).
       - name: Or-filter interpolation gate (no raw template in .or()
         run: |
-          HITS=$(grep -rnE '\.or\(`' src/ 2>/dev/null || true)
+          # [[:space:]]* because ".or (" is valid JS — same filter, evasive form.
+          HITS=$(grep -rnE '\.or[[:space:]]*\(\`' src/ 2>/dev/null || true)
           if [ -n "$HITS" ]; then
             echo "::error::Template literal interpolated directly into .or( — sanitize first (src/lib/postgrest.ts):"
             echo "$HITS"

@@ -23,6 +23,17 @@ describe('sanitizeOrLiteral (D-139)', () => {
     expect(sanitizeOrLiteral('a\u0000b')).toBe('ab');
   });
 
+  it('Arabic text, RTL marks and combining chars survive untouched', () => {
+    expect(sanitizeOrLiteral('عبدالله')).toBe('عبدالله');
+    expect(sanitizeOrLiteral('محمد\u200fاحمد')).toBe('محمد\u200fاحمد');
+    expect(sanitizeOrLiteral('e\u0301cole')).toBe('e\u0301cole');
+  });
+
+  it('quote and backslash payloads are neutralized (reviewer grammar fuzz)', () => {
+    expect(sanitizeOrLiteral('a"or=(email.eq.x)"b')).toBe('aor=emaileqxb');
+    expect(sanitizeOrLiteral('a\\b')).toBe('ab');
+  });
+
   it('hasOrMeta detects the comma payload', () => {
     expect(hasOrMeta('x%,email.ilike.a%')).toBe(true);
     expect(hasOrMeta('plain')).toBe(false);
