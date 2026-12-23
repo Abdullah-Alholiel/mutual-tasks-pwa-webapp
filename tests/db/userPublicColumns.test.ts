@@ -72,7 +72,10 @@ describe('USER_PUBLIC_COLUMNS contract', () => {
     const src = readFileSync(resolve(__dirname, '../..', 'src/db/users.ts'), 'utf8');
     const searchFn = src.slice(src.indexOf('async search('));
     expect(searchFn).toMatch(/async search\(/);
-    expect(searchFn).not.toMatch(/email\.ilike/);
+    // D-139 note: search() mentions 'email' only in the sanitization COMMENT
+    // explaining the stripped `x%,email.ilike.a%` payload — the regex below
+    // pins the filter: an email.ilike CONDITION must never appear.
+    expect(searchFn.replace(/^[ \t]*\/\/.*$/gm, '')).not.toMatch(/email\.ilike/);
     expect(searchFn).toMatch(/handle\.ilike.*name\.ilike/s);
     expect(searchFn).toContain('USER_PUBLIC_COLUMNS');
   });

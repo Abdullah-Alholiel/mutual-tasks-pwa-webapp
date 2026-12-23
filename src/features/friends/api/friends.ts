@@ -2,6 +2,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Friend, User, Project, UserStats } from '@/types';
 import { transformUserRow, transformUserStatsRow, toStringId, type UserRow, type UserStatsRow, transformProjectRow, type ProjectRow, USER_PUBLIC_COLUMNS } from '@/db/transformers';
+import { sanitizeOrLiteral } from '@/lib/postgrest';
 import { notificationService } from '@/lib/notifications/notificationService';
 
 export class FriendsRepository {
@@ -95,12 +96,15 @@ export class FriendsRepository {
      * Add a friend by handle
      */
     async addFriend(userId: number, handle: string): Promise<{ success: boolean; message: string }> {
-        // 1. Find user by handle
-        const handleWithoutAt = handle.startsWith('@') ? handle.slice(1) : handle;
+        // 1. Find user by handle (D-139: sanitize before the or= filter —
+        // addFriend takes RAW user input, unlike the search paths).
+        const handleWithoutAt = sanitizeOrLiteral(
+            handle.startsWith('@') ? handle.slice(1) : handle
+        );
         const { data: friendUser, error: userError } = await this.supabase
             .from('users')
             .select('id, name')
-            .or(`handle.ilike.${handleWithoutAt},handle.ilike.@${handleWithoutAt}`)
+            .or('handle.ilike.' + handleWithoutAt + ',handle.ilike.@' + handleWithoutAt)
             .maybeSingle();
 
         if (userError || !friendUser) {
@@ -209,7 +213,7 @@ export class FriendsRepository {
                 sender:users!user_id(${USER_PUBLIC_COLUMNS}),
                 receiver:users!friend_id(${USER_PUBLIC_COLUMNS})
             `)
-            .or(`friend_id.eq.${toStringId(userId)},user_id.eq.${toStringId(userId)}`)
+            .or('friend_id.eq.' + toStringId(userId) + ',user_id.eq.' + toStringId(userId))
             .eq('status', 'pending');
 
         if (error || !data) return [];
@@ -372,6 +376,9 @@ export class FriendsRepository {
         if (!query || query.length < 2) return [];
 
         const cleanQuery = query.startsWith('@') ? query.slice(1) : query;
+        // D-139: strip the PostgREST or-string metacharacters BEFORE the
+        // template interpolation (same class as users.search / getByHandle).
+        const safeQuery = sanitizeOrLiteral(cleanQuery);
         // Search by handle (exact or partial) or name (partial)
         // detailed search logic:
         // 1. match handle exactly or partially
@@ -380,7 +387,9 @@ export class FriendsRepository {
         const { data, error } = await this.supabase
             .from('users')
             .select(USER_PUBLIC_COLUMNS)
-            .or(`handle.ilike.%${cleanQuery}%,name.ilike.%${cleanQuery}%`)
+            // D-139 gate: no template literal inside .or( — plain
+            // concatenation of the sanitized literal only.
+            .or('handle.ilike.%' + safeQuery + '%,name.ilike.%' + safeQuery + '%')
             .limit(10);
 
         if (error) {
