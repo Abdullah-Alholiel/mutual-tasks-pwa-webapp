@@ -15,6 +15,7 @@ import {
   type CompletionLogRow,
 } from './transformers';
 import { calculateUserStatsFromLogs } from '@/lib/users/userStatsUtils';
+import { sanitizeOrLiteral } from '@/lib/postgrest';
 import { USER_PUBLIC_COLUMNS } from './transformers';
 
 export class UsersRepository {
@@ -203,14 +204,18 @@ export class UsersRepository {
   async getByHandle(handle: string): Promise<User | null> {
     // Remove @ prefix and normalize for consistent matching
     const handleWithoutAt = handle.startsWith('@') ? handle.slice(1) : handle;
-    const normalizedHandle = handleWithoutAt.trim().toLowerCase();
+    // D-139: strip or-string metacharacters BEFORE interpolation — a raw
+    // handle like `a,b.ilike.c` would add conditions to the or= filter.
+    const normalizedHandle = sanitizeOrLiteral(handleWithoutAt.trim().toLowerCase());
 
     // Most robust search: Check for both 'handle' and '@handle' case-insensitively
     // This handles legacy data (with @) and new data (without @) across any casing
     const { data, error } = await this.supabase
       .from('users')
       .select('*')
-      .or(`handle.ilike.${normalizedHandle},handle.ilike.@${normalizedHandle}`)
+      // D-139 gate: no template literal inside .or( — plain concatenation of
+      // the sanitized literal only.
+      .or('handle.ilike.' + normalizedHandle + ',handle.ilike.@' + normalizedHandle)
       .maybeSingle();
 
     if (error || !data) return null;
@@ -227,10 +232,16 @@ export class UsersRepository {
    * transformer), never email/timezone/prefs.
    */
   async search(query: string): Promise<User[]> {
+    // D-139: the query is interpolated into an or= filter — strip the
+    // PostgREST or-string metacharacters first so a payload like
+    // `x%,email.ilike.a%` can never add a condition on the email column.
+    const safeQuery = sanitizeOrLiteral(query);
     const { data, error } = await this.supabase
       .from('users')
       .select(USER_PUBLIC_COLUMNS)
-      .or(`handle.ilike.%${query}%,name.ilike.%${query}%`)
+      // D-139 gate: no template literal inside .or( — plain concatenation of
+      // the sanitized literal only.
+      .or('handle.ilike.%' + safeQuery + '%,name.ilike.%' + safeQuery + '%')
       .limit(20);
 
     if (error || !data) return [];

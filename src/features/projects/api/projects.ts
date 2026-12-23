@@ -64,7 +64,7 @@ export class ProjectsRepository {
 
       const projectIds = participantProjects.data?.map((p) => p.project_id) || [];
       query = query.or(
-        `owner_id.eq.${toStringId(filters.userId)},id.in.(${projectIds.join(',')})`
+        'owner_id.eq.' + toStringId(filters.userId) + ',id.in.(' + projectIds.join(',') + ')'
       );
     }
 

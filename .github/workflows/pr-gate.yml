@@ -93,3 +93,17 @@ jobs:
           fi
 
           echo "Bundle secret gate: clean"
+
+      # D-139 (run 83): user text must never reach a PostgREST .or() filter by
+      # template interpolation — commas/parens in the payload add conditions to
+      # the or-string (the KC-25 email-probe class). Every .or( call must take
+      # an already-sanitized literal (src/lib/postgrest.ts sanitizeOrLiteral).
+      - name: Or-filter interpolation gate (no raw template in .or()
+        run: |
+          HITS=$(grep -rnE '\.or\(`' src/ 2>/dev/null || true)
+          if [ -n "$HITS" ]; then
+            echo "::error::Template literal interpolated directly into .or( — sanitize first (src/lib/postgrest.ts):"
+            echo "$HITS"
+            exit 1
+          fi
+          echo "Or-filter gate: clean"
