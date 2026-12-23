@@ -4,13 +4,15 @@
   "last_run_at": "2026-12-23T17:31:05Z",
   "last_run_report": "kanban/RUNS/20261223T1731Z-run83.md",
   "last_run_commits": [
-    "063e98f (run 82 checkpoint)",
-    "295477d (run 82 closeout — RC re-stamp artifacts)"
+    "c4eb3f8 (PR #85 squash — D-139 .or() sanitize)",
+    "2c4fe05 (review fixes)",
+    "928eb87 (KC dispositions)",
+    "a2fae46 (run 83 checkpoint)"
   ],
   "in_review_items": [],
   "open_blockers": 5,
   "pending_escalations": 0,
-  "notes": "Run 82 (2026-12-22 22:31-22:5xZ): RC RE-STAMPED on 063e98f — top candidate per the promote-health gate (staging-ahead=95, RC stale). Pinned-env deploy of staging head 063e98f (first deploy carrying PR #84's email-match removal; run 81 merged after its last deploy — run 81's 'staging bundle unchanged' note corrected). Deploy-time full smoke 12/12; spaced acceptance ×2 green (22:34Z + 22:45Z, engines 8/8 ×2, due-today 6/6 ×2, cleanup ZERO ×2, aiProof workers-ai PASS); RELEASE-CANDIDATE.md auto-written 22:45Z on 063e98f (sameCommit guard exercised live). Promote card D-20261203-07 SAFE TO ANSWER for 063e98f. KC-25 (a) dispositioned ok; KC-26 opened (post-promote prod search check). No src/ changes, no PR, reviewer not needed (mechanical re-certification). Provider probe glm-5.3-flash 200. staging-ahead=95 (promote warning line leads Telegram). Owner-only pending: promote (RC 063e98f), 004/005 prod apply, L8 restore-drill READ link, L7 pr-agent key, gitleaks DMCA/prune choice. Next run: disposition KC-26/KC-23; if the owner answers the promote card, verify on main post-promote (smoke + probe) then 004/005 per D-057; else D-136 observability is the next buildable lane candidate.",
+  "notes": "Run 83 (2026-12-23 17:31-18:2xZ): PR #85 MERGED (squash c4eb3f8) — D-139 PostgREST .or() sanitization (KC-25/F4 closed): new src/lib/postgrest.ts sanitizeOrLiteral; 4 user-input call sites sanitized (users.search/getByHandle, friends.searchUsers/addFriend); ALL 5 .or() template literals in src/ converted to concatenation; NEW ENFORCING pr-gate or-filter step (whitespace-tolerant). Tests 415/415 (13 new, red-proven), tsc 0, build 0, CI gate+gitleaks+semgrep green. Reviewer glm-5.3-flash MERGE-WITH-FIXES: 2 'IMPORTANT's factually wrong (quote/backslash already stripped — pinned by fuzz tests), real fix = whitespace-evasive gate regex, applied pre-merge. C1 dispositions: KC-21 CLOSED ok (main probe 51390405023 clean of suppression tokens, 17:08Z SUCCESS), KC-25 ok (pin 6/6 + F4 built). staging-ahead=107 (WARNING leads Telegram). DEFERRED recorded decision: staging deploy of c4eb3f8 + RC re-stamp → next run first action; RC 063e98f stays certified/answerable. Quick smoke 29/29 pre+post merge. Owner-only pending: PROMOTE (RC 063e98f), 004rev2/005 prod apply, functions deploy D-20261203-08, L8 READ link, L7 pr-agent key, gitleaks choice. Next run: deploy+re-stamp, then D-140 observability slice 1 (worker request, owner go 12-16, chased).",
   "failure_reason": "",
   "job_failed": false
 }
