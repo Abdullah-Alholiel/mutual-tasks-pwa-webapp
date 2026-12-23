@@ -7,6 +7,12 @@
 
 import * as Sentry from "@sentry/react";
 
+// D-140 observability slice 1: release = the deployed commit stamped into
+// dist/version.json by the vite `define` (D-106/D-130). The global is declared
+// in src/core/vite-env.d.ts; that file is only in the app project's include,
+// so re-declare here for the tests project — must match the canonical decl.
+declare const __MOMENTUM_BUILD_COMMIT__: string | undefined;
+
 const SENTRY_DSN = import.meta.env.VITE_SENTRY_DSN as string | undefined;
 const SENTRY_ENVIRONMENT = import.meta.env.MODE as string | undefined;
 
@@ -104,6 +110,12 @@ export const initializeSentry = () => {
     Sentry.init({
       dsn: SENTRY_DSN,
       environment: SENTRY_ENVIRONMENT,
+      // D-140 observability slice 1: release = the deployed commit already
+      // stamped into dist/version.json (D-075 define). Undefined when the
+      // define is absent — Sentry falls back to no release tag, never a lie.
+      release: typeof __MOMENTUM_BUILD_COMMIT__ !== 'undefined'
+        ? `momentum@${__MOMENTUM_BUILD_COMMIT__}`
+        : undefined,
       tracesSampleRate: 0.1, // Capture 10% of transactions for performance monitoring
       beforeSend: (event, hint) => scrubEvent(event, hint),
     });

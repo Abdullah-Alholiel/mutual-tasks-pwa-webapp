@@ -82,15 +82,31 @@ fi
 # (the live bundle today carries `void 0` — Sentry is off client-side and no
 # DSN is recorded on the VPS). Pin-if-present: extract the DSN from the live
 # bundle so a future Sentry-on deploy can never drift its key sources; missing
-# DSN is a logged warning, never a failure (we do not invent a value).
-PIN_SENTRY=$(grep -oE 'https://[0-9a-zA-Z]{32}@o[0-9]+\.ingest\.[a-z.]*sentry\.io/[0-9]+' \
+# DSN falls back to .env.pages (D-140 observability slice 1) — the standing
+# chicken-and-egg breaker: the bundle can never gain a DSN if the only source
+# is the bundle itself. .env.pages carries the PUBLIC DSN only (never key
+# material — owner-only); if that is empty too, VITE_SENTRY_DSN stays unset
+# with a logged note, never invented.
+PIN_SENTRY=$(grep -oE 'https://***@o[0-9]+\.ingest\.[a-z.]*sentry\.io/[0-9]+' \
              "$TMPDIR_OT/bundle.js" | head -1 || true)
 if [ -n "$PIN_SENTRY" ]; then
   export VITE_SENTRY_DSN="$PIN_SENTRY"
-  log "pins: sentry dsn=$(fp "$PIN_SENTRY")"
+  log "pins: sentry dsn=$(fp "$PIN_SENTRY") (live bundle)"
 else
   unset VITE_SENTRY_DSN 2>/dev/null || true
-  log "pins: sentry dsn not published in the live bundle (VITE_SENTRY_DSN stays unset)"
+  ENV_PAGES="$(git rev-parse --show-toplevel)/.env.pages"
+  if [ -f "$ENV_PAGES" ]; then
+    # shellcheck disable=SC1090
+    . "$ENV_PAGES"
+    if [ -n "${VITE_SENTRY_DSN:-}" ]; then
+      export VITE_SENTRY_DSN
+      log "pins: sentry dsn=$(fp "$VITE_SENTRY_DSN") (.env.pages)"
+    else
+      log "pins: sentry dsn not in live bundle; .env.pages carries none (VITE_SENTRY_DSN stays unset)"
+    fi
+  else
+    log "pins: sentry dsn not in live bundle and no .env.pages (VITE_SENTRY_DSN stays unset)"
+  fi
 fi
 log "pins: url=$PIN_URL key=$(fp "$PIN_KEY") onesignal=$(fp "$PIN_ONESIGNAL")"
 

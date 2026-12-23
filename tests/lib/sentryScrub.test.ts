@@ -59,7 +59,7 @@ describe('sentry beforeSend token scrubbing (D-108 part 2)', () => {
       },
       breadcrumbs: [{ data: { url: 'https://sb.example.com/rest/v1/tasks?token=SECRET4' } }],
     });
-    const frames = (out.exception as { values: { stacktrace?: { frames: { filename?: string } }[] }[] })
+    const frames = (out.exception as { values: { stacktrace?: { frames: { filename?: string }[] } }[] })
       .values[0].stacktrace!.frames;
     expect(frames[0].filename).not.toContain('SECRET3');
     expect((out.breadcrumbs as { data: { url: string } }[])[0].data.url).not.toContain('SECRET4');
@@ -96,7 +96,7 @@ describe('sentry beforeSend token scrubbing (D-108 part 2)', () => {
         }],
       },
     });
-    const frames = (out.exception as { values: { stacktrace?: { frames: { filename?: string } }[] }[] })
+    const frames = (out.exception as { values: { stacktrace?: { frames: { filename?: string }[] } }[] })
       .values[0].stacktrace!.frames ?? [];
     expect(frames[0]?.filename).not.toContain('SECRET7');
   });
