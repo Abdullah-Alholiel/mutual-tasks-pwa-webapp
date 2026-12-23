@@ -96,11 +96,15 @@ else
   unset VITE_SENTRY_DSN 2>/dev/null || true
   ENV_PAGES="$(git rev-parse --show-toplevel)/.env.pages"
   if [ -f "$ENV_PAGES" ]; then
-    # shellcheck disable=SC1090
-    . "$ENV_PAGES"
-    if [ -n "${VITE_SENTRY_DSN:-}" ]; then
-      export VITE_SENTRY_DSN
-      log "pins: sentry dsn=$(fp "$VITE_SENTRY_DSN") (.env.pages)"
+    # Reviewer IMPORTANT (run 84): NEVER `.`-source this file — sourcing runs
+    # it as raw shell under set -euo pipefail (a future metacharacter edit
+    # kills or poisons the deploy) and vite's envPrefix includes ONESIGNAL_,
+    # so any stray ONESIGNAL_ assignment would leak into the bundle. Parse
+    # strictly: accept ONLY a VITE_SENTRY_DSN=... line, ignore everything else.
+    ENV_PAGES_DSN=$(grep -E '^VITE_SENTRY_DSN=' "$ENV_PAGES" | head -1 | cut -d= -f2- | tr -d '"' || true)
+    if [ -n "$ENV_PAGES_DSN" ]; then
+      export VITE_SENTRY_DSN="$ENV_PAGES_DSN"
+      log "pins: sentry dsn=$(fp "$ENV_PAGES_DSN") (.env.pages)"
     else
       log "pins: sentry dsn not in live bundle; .env.pages carries none (VITE_SENTRY_DSN stays unset)"
     fi
