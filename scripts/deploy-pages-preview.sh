@@ -82,15 +82,35 @@ fi
 # (the live bundle today carries `void 0` — Sentry is off client-side and no
 # DSN is recorded on the VPS). Pin-if-present: extract the DSN from the live
 # bundle so a future Sentry-on deploy can never drift its key sources; missing
-# DSN is a logged warning, never a failure (we do not invent a value).
-PIN_SENTRY=$(grep -oE 'https://[0-9a-zA-Z]{32}@o[0-9]+\.ingest\.[a-z.]*sentry\.io/[0-9]+' \
+# DSN falls back to .env.pages (D-140 observability slice 1) — the standing
+# chicken-and-egg breaker: the bundle can never gain a DSN if the only source
+# is the bundle itself. .env.pages carries the PUBLIC DSN only (never key
+# material — owner-only); if that is empty too, VITE_SENTRY_DSN stays unset
+# with a logged note, never invented.
+PIN_SENTRY=$(grep -oE 'https://***@o[0-9]+\.ingest\.[a-z.]*sentry\.io/[0-9]+' \
              "$TMPDIR_OT/bundle.js" | head -1 || true)
 if [ -n "$PIN_SENTRY" ]; then
   export VITE_SENTRY_DSN="$PIN_SENTRY"
-  log "pins: sentry dsn=$(fp "$PIN_SENTRY")"
+  log "pins: sentry dsn=$(fp "$PIN_SENTRY") (live bundle)"
 else
   unset VITE_SENTRY_DSN 2>/dev/null || true
-  log "pins: sentry dsn not published in the live bundle (VITE_SENTRY_DSN stays unset)"
+  ENV_PAGES="$(git rev-parse --show-toplevel)/.env.pages"
+  if [ -f "$ENV_PAGES" ]; then
+    # Reviewer IMPORTANT (run 84): NEVER `.`-source this file — sourcing runs
+    # it as raw shell under set -euo pipefail (a future metacharacter edit
+    # kills or poisons the deploy) and vite's envPrefix includes ONESIGNAL_,
+    # so any stray ONESIGNAL_ assignment would leak into the bundle. Parse
+    # strictly: accept ONLY a VITE_SENTRY_DSN=... line, ignore everything else.
+    ENV_PAGES_DSN=$(grep -E '^VITE_SENTRY_DSN=' "$ENV_PAGES" | head -1 | cut -d= -f2- | tr -d '"' || true)
+    if [ -n "$ENV_PAGES_DSN" ]; then
+      export VITE_SENTRY_DSN="$ENV_PAGES_DSN"
+      log "pins: sentry dsn=$(fp "$ENV_PAGES_DSN") (.env.pages)"
+    else
+      log "pins: sentry dsn not in live bundle; .env.pages carries none (VITE_SENTRY_DSN stays unset)"
+    fi
+  else
+    log "pins: sentry dsn not in live bundle and no .env.pages (VITE_SENTRY_DSN stays unset)"
+  fi
 fi
 log "pins: url=$PIN_URL key=$(fp "$PIN_KEY") onesignal=$(fp "$PIN_ONESIGNAL")"
 

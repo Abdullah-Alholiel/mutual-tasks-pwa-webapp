@@ -1,0 +1,21 @@
+# D-20261221-04 / D-140 (observability slice 1): weekly dependency alerts.
+# npm: grouped minor+patch so PRs stay reviewable; security updates separate
+# (never wait on a grouped ride). github-actions: monthly.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+    # security: yes is default-on when not overridden; grouped PRs never hold a
+    # security fix back because Dependabot opens security PRs separately.
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"

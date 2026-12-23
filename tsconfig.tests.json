@@ -1,0 +1,21 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "types": ["vite/client", "node"],
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["tests"],
+  "exclude": [
+    "tests/functions/aiPort.test.ts",
+    "tests/functions/pagesPort.test.ts",
+    "tests/lib/oneSignalService.test.ts",
+    "tests/lib/pwaRegister.test.ts",
+    "tests/projects/leaveProjectRowCheck.test.ts",
+    "tests/realtime/useUnifiedRealtime.test.ts",
+    "tests/tasks/taskStatusValidation.test.ts",
+    "tests/tasks/taskUtils.test.ts",
+    "tests/tasks/taskValidation.test.ts"
+  ]
+}
