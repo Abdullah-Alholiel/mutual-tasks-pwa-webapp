@@ -4,15 +4,14 @@
   "last_run_at": "2026-12-24T17:31:22Z",
   "last_run_report": "kanban/RUNS/20261224T1731Z-run85.md",
   "last_run_commits": [
-    "c4eb3f8 (PR #85 squash — D-139 .or() sanitize)",
-    "2c4fe05 (review fixes)",
-    "928eb87 (KC dispositions)",
-    "a2fae46 (run 83 checkpoint)"
+    "e263410 (PR #87 squash — D-141 privacy text)",
+    "e606ddf (run 85 checkpoint)",
+    "0be7b2c (lane commit, squashed)"
   ],
   "in_review_items": [],
   "open_blockers": 5,
   "pending_escalations": 0,
-  "notes": "Run 83 (2026-12-23 17:31-18:2xZ): PR #85 MERGED (squash c4eb3f8) — D-139 PostgREST .or() sanitization (KC-25/F4 closed): new src/lib/postgrest.ts sanitizeOrLiteral; 4 user-input call sites sanitized (users.search/getByHandle, friends.searchUsers/addFriend); ALL 5 .or() template literals in src/ converted to concatenation; NEW ENFORCING pr-gate or-filter step (whitespace-tolerant). Tests 415/415 (13 new, red-proven), tsc 0, build 0, CI gate+gitleaks+semgrep green. Reviewer glm-5.3-flash MERGE-WITH-FIXES: 2 'IMPORTANT's factually wrong (quote/backslash already stripped — pinned by fuzz tests), real fix = whitespace-evasive gate regex, applied pre-merge. C1 dispositions: KC-21 CLOSED ok (main probe 51390405023 clean of suppression tokens, 17:08Z SUCCESS), KC-25 ok (pin 6/6 + F4 built). staging-ahead=107 (WARNING leads Telegram). DEFERRED recorded decision: staging deploy of c4eb3f8 + RC re-stamp → next run first action; RC 063e98f stays certified/answerable. Quick smoke 29/29 pre+post merge. Owner-only pending: PROMOTE (RC 063e98f), 004rev2/005 prod apply, functions deploy D-20261203-08, L8 READ link, L7 pr-agent key, gitleaks choice. Next run: deploy+re-stamp, then D-140 observability slice 1 (worker request, owner go 12-16, chased).",
+  "notes": "Run 85 (2026-12-24 17:31-18:00Z): PR #87 MERGED (squash e263410) — D-141 privacy text matches code (EN+AR: handle-only discovery, real monthly AI limits from planLimits.ts, DRAFT banner kept, draft Sentry paragraph in PR description for DSN day). D-142 DONE: staging deployed pinned-env at e263410, deploy smoke 12/12, acceptance x2 GREEN same-commit spaced 13 min (engines 8/8 x2, AI proof workers-ai x2, due-today 6/6 x2, cleanup ZERO) -> RELEASE-CANDIDATE.md RE-STAMPED on e263410; promote card D-20261222-05 SAFE TO ANSWER for e263410. Bonus: bounded retry (2 tries, 60s) added to smoke bundle check (runs 59/62/84 flake class). KC-18/KC-23 re-due 12-31, KC-27 deploy leg closed, KC-29 opened. Reviewer MERGE 0C/0I. Also absorbed run 84 close-out failure (its build PR #86 was already complete). staging-ahead=122 (WARNING leads Telegram). Owner-only pending: PROMOTE (RC e263410 fresh), Sentry DSN, 004rev2/005 prod apply, L0 iPhone, L7 pr-agent key, gitleaks choice, L8 READ link. Next run: L7 semgrep/pr-agent if no owner answer on promote.",
   "failure_reason": "",
   "job_failed": false
 }
