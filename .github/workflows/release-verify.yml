@@ -54,7 +54,12 @@ jobs:
       - name: Smoke test production (sign-in path, not just page 200)
         # D-106(3): production is Cloudflare Pages (social-momentum-8zq.pages.dev)
         # since 2026-11-22 (PR #30); Netlify is a legacy fallback only.
-        run: python3 scripts/run-release-smoke.py https://social-momentum-8zq.pages.dev
+        # KC-13 run-71 follow-up: this fired 21 s after the 2026-12-17 promote
+        # merge and raced the Pages deploy mid-flight (static-shell 200-html on
+        # the export/premium legs → RED false positive). --retry-once re-runs
+        # every check after 90 s and keeps the LAST attempt's verdict — still
+        # ENFORCING: a genuinely broken promote fails both attempts.
+        run: python3 scripts/run-release-smoke.py --retry-once https://social-momentum-8zq.pages.dev
 
       - name: Post-promote probe result
         if: always()
