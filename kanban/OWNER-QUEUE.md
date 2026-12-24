@@ -241,3 +241,5 @@ and strike the line by moving it to the resolved section below — never delete 
 - automated close-out 2026-12-21T22:30Z: run 79 died mid-run; report 20261221T1740Z-run79.md had , repo signals STATE_BEHIND_COMMITS(state=77, commits_mention=[78, 79]); informational, no owner decision needed
 
 - run 81 (2026-12-22): NEW owner ask — gitleaks weekly RED on main is proven benign (6 fingerprints: D-050 red-proof fake secret, YOUR_VPS_IP + example-token placeholders in two history-only docs, and an old committed bundle holding the PUBLIC anon key — no real credential). Pick the fix: (a) .gitleaksignore with the 6 fingerprints + origin comments (factory recommendation, one reversible PR), (b) GitHub data-removal/takedown request for the two history items, or (c) accept the weekly RED as documented noise. Say "go with (a)" (or your pick) and the next run ships it. Detail: kanban/RUNS/20261222T1732Z-run81.md Findings #1/#2.
+
+- automated close-out 2026-12-24T17:30Z: run 84 died mid-run; report 20261223T2231Z-run84.md had , repo signals STATE_BEHIND_COMMITS(state=83, commits_mention=[84]); informational, no owner decision needed
