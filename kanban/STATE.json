@@ -1,17 +1,17 @@
 {
   "phase": "P1",
-  "last_run": 85,
-  "last_run_at": "2026-12-24T17:31:22Z",
-  "last_run_report": "kanban/RUNS/20261224T1731Z-run85.md",
+  "last_run": 86,
+  "last_run_at": "2026-12-24T22:31:30Z",
+  "last_run_report": "kanban/RUNS/20261224T2231Z-run86.md",
   "last_run_commits": [
-    "e263410 (PR #87 squash — D-141 privacy text)",
+    "e263410 (PR #87 squash \u2014 D-141 privacy text)",
     "e606ddf (run 85 checkpoint)",
     "0be7b2c (lane commit, squashed)"
   ],
   "in_review_items": [],
   "open_blockers": 5,
   "pending_escalations": 0,
-  "notes": "Run 85 (2026-12-24 17:31-18:00Z): PR #87 MERGED (squash e263410) — D-141 privacy text matches code (EN+AR: handle-only discovery, real monthly AI limits from planLimits.ts, DRAFT banner kept, draft Sentry paragraph in PR description for DSN day). D-142 DONE: staging deployed pinned-env at e263410, deploy smoke 12/12, acceptance x2 GREEN same-commit spaced 13 min (engines 8/8 x2, AI proof workers-ai x2, due-today 6/6 x2, cleanup ZERO) -> RELEASE-CANDIDATE.md RE-STAMPED on e263410; promote card D-20261222-05 SAFE TO ANSWER for e263410. Bonus: bounded retry (2 tries, 60s) added to smoke bundle check (runs 59/62/84 flake class). KC-18/KC-23 re-due 12-31, KC-27 deploy leg closed, KC-29 opened. Reviewer MERGE 0C/0I. Also absorbed run 84 close-out failure (its build PR #86 was already complete). staging-ahead=122 (WARNING leads Telegram). Owner-only pending: PROMOTE (RC e263410 fresh), Sentry DSN, 004rev2/005 prod apply, L0 iPhone, L7 pr-agent key, gitleaks choice, L8 READ link. Next run: L7 semgrep/pr-agent if no owner answer on promote.",
+  "notes": "Run 85 (2026-12-24 17:31-18:00Z): PR #87 MERGED (squash e263410) \u2014 D-141 privacy text matches code (EN+AR: handle-only discovery, real monthly AI limits from planLimits.ts, DRAFT banner kept, draft Sentry paragraph in PR description for DSN day). D-142 DONE: staging deployed pinned-env at e263410, deploy smoke 12/12, acceptance x2 GREEN same-commit spaced 13 min (engines 8/8 x2, AI proof workers-ai x2, due-today 6/6 x2, cleanup ZERO) -> RELEASE-CANDIDATE.md RE-STAMPED on e263410; promote card D-20261222-05 SAFE TO ANSWER for e263410. Bonus: bounded retry (2 tries, 60s) added to smoke bundle check (runs 59/62/84 flake class). KC-18/KC-23 re-due 12-31, KC-27 deploy leg closed, KC-29 opened. Reviewer MERGE 0C/0I. Also absorbed run 84 close-out failure (its build PR #86 was already complete). staging-ahead=122 (WARNING leads Telegram). Owner-only pending: PROMOTE (RC e263410 fresh), Sentry DSN, 004rev2/005 prod apply, L0 iPhone, L7 pr-agent key, gitleaks choice, L8 READ link. Next run: L7 semgrep/pr-agent if no owner answer on promote.",
   "failure_reason": "",
   "job_failed": false
 }
