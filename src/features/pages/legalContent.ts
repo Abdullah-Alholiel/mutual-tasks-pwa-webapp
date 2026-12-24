@@ -24,16 +24,16 @@ const PRIVACY: Record<Lang, LegalStrings> = {
   en: {
     title: "Privacy Policy",
     subtitle: "How Momentum handles your data",
-    updated: "Last updated: 2026-11-28",
+    updated: "Last updated: 2026-12-24",
     draftBanner: "DRAFT — not lawyer-reviewed. Nothing here creates obligations for you.",
     sections: [
       { h: "What we collect", p: "Momentum stores what you need for shared accountability: your email address and chosen handle; the tasks, projects, and completion records you create; your connections to friends you invite or accept; and a push-notification subscription identifier if you enable notifications. Technical error reporting is currently switched off and no error reports are sent; if that changes, this policy will say so before it happens. We do not run advertising or analytics trackers." },
       { h: "What we do NOT collect", p: "No advertising identifiers, no analytics or profiling trackers, no location data, and no contacts from your device. We do not sell data." },
       { h: "Where your data is stored", p: "Your account data is stored in an access-controlled database on our own server in Riyadh, Saudi Arabia. The app itself is served through Cloudflare Pages. In your browser, Momentum keeps your signed-in session token and an offline cache of app data in the browser's local storage on your device; signing out clears the session, and clearing your browser's site data clears the cache." },
-      { h: "Other users can find you", p: "Momentum works through friends inviting each other. If you sign in, other signed-in users can look up your profile by your handle or by the email address you signed up with, to send you an invitation. Share your handle instead of your email if you prefer to be found only by people you gave it to." },
+      { h: "Other users can find you", p: "Momentum works through friends inviting each other. If you sign in, other signed-in users can look up your profile by your handle, to send you an invitation. Your email address is never shown to or searchable by other users." },
       { h: "How your data is used", p: "Your data is used only to run the service for you: showing your tasks and projects, keeping shared projects in sync between you and your friends, delivering sign-in links by email, delivering push notifications you asked for, and diagnosing technical problems." },
       { h: "Email and push messages", p: "We send transactional emails (sign-in links) and push notifications only for features you enabled. A push subscription can be turned off in your browser or in the app; sign-in emails are sent only when you request a link." },
-      { h: "AI features", p: "When you use an AI assist feature (for example, generating a project plan or a task description), the text you provide leaves our servers and is sent to an AI provider only to produce that result, then returned to you. Requests are limited per user per calendar month. Momentum does not use your content to train AI models — the app's code does not send your data to any training service. The AI providers process your prompts under their own terms and policies, which we cannot verify for every model — see Service providers below." },
+      { h: "AI features", p: "When you use an AI assist feature (for example, generating a project plan or a task description), the text you provide leaves our servers and is sent to an AI provider only to produce that result, then returned to you. Requests are limited per user per calendar month: free accounts get 3 project generations and 20 description generations each month; premium accounts get higher limits. Momentum does not use your content to train AI models — the app's code does not send your data to any training service. The AI providers process your prompts under their own terms and policies, which we cannot verify for every model — see Service providers below." },
       { h: "Service providers (processors)", p: "We run the service with the help of these providers, each handling only what its job requires: Cloudflare (app hosting and Pages functions; Cloudflare Workers AI for AI features), OpenRouter (backup AI provider when the primary is unavailable), Mailjet (transactional sign-in emails), OneSignal (push notification delivery), and Sentry (technical error reporting — currently switched off, see What we collect above)." },
       { h: "Data retention and deletion", p: "Your data is kept while your account is active. You can delete tasks and projects yourself at any time. You can download your own data from the app's profile screen (an export of your rows only), and account deletion is performed by the operator on request: contact the support address below and shared content you created is kept only in a form no longer tied to you. Backups of the database are encrypted and roll off after about two weeks." },
       { h: "Security", p: "Data is stored in an access-controlled database, and connections are encrypted in transit. No system is perfectly secure, so please avoid storing highly sensitive information in tasks." },
@@ -48,16 +48,16 @@ const PRIVACY: Record<Lang, LegalStrings> = {
   ar: {
     title: "سياسة الخصوصية",
     subtitle: "كيف يتعامل «مومنتم» مع بياناتك",
-    updated: "آخر تحديث: ٢٨ نوفمبر ٢٠٢٦",
+    updated: "آخر تحديث: ٢٤ ديسمبر ٢٠٢٦",
     draftBanner: "مسودة — لم يراجعها محامٍ. لا يُنشئ أي نص هنا التزامات عليك.",
     sections: [
       { h: "ما نجمعه", p: "يخزّن «مومنتم» ما يلزم للمسؤولية المشتركة: بريدك الإلكتروني واسم المستخدم الذي تختاره؛ المهام والمشاريع وسجلات الإنجاز التي تنشئها؛ ارتباطاتك بالأصدقاء الذين تدعوهم أو تقبل دعوتهم؛ ومعرّف اشتراك الإشعارات إذا فعّلت الإشعارات. تقارير الأخطاء التقنية معطّلة حاليًا ولا تُرسل أي تقارير أخطاء؛ وإذا تغيّر ذلك فستوضح هذه السياسة ذلك قبل حدوثه. لا نُشغّل إعلانات أو أدوات تتبع تحليلية." },
       { h: "ما لا نجمعه", p: "لا نجمع معرّفات إعلانية أو أدوات تحليل أو تتبع للملفات الشخصية أو بيانات الموقع الجغرافي أو جهات اتصال جهازك. لا نبيع البيانات." },
       { h: "أين تُخزَّن بياناتك", p: "تُخزَّن بيانات حسابك في قاعدة بيانات محكومة بالصلاحيات على خادمنا الخاص في الرياض، السعودية. ويُقدَّم التطبيق نفسه عبر Cloudflare Pages. في متصفحك، يحفظ «مومنتم» رمز جلستك وذاكرة تخزين مؤقت للبيانات للاستخدام دون اتصال في التخزين المحلي للمتصفح على جهازك؛ وتسجيل الخروج يمحو الجلسة، ومسح بيانات الموقع من المتصفح يمحو الذاكرة المؤقتة." },
-      { h: "يمكن للمستخدمين الآخرين العثور عليك", p: "يعمل «مومنتم» من خلال دعوة الأصدقاء بعضهم بعضًا. إذا سجّلت الدخول، يمكن للمستخدمين الآخرين المسجّلين العثور على ملفك باسم المستخدم أو بالبريد الإلكتروني الذي سجّلت به، لإرسال دعوة إليك. شارك اسم المستخدم بدلًا من بريدك إذا أردت أن يجدك فقط من أعطيتهم إياه." },
+      { h: "يمكن للمستخدمين الآخرين العثور عليك", p: "يعمل «مومنتم» من خلال دعوة الأصدقاء بعضهم بعضًا. إذا سجّلت الدخول، يمكن للمستخدمين الآخرين المسجّلين العثور على ملفك باسم المستخدم، لإرسال دعوة إليك. عنوان بريدك الإلكتروني لا يُعرَض أبدًا للمستخدمين الآخرين ولا يمكن البحث به عنك." },
       { h: "كيف تُستخدم بياناتك", p: "تُستخدم بياناتك لتشغيل الخدمة لك فقط: عرض مهامك ومشاريعك، ومزامنة المشاريع المشتركة بينك وبين أصدقائك، وإرسال روابط الدخول بالبريد، وتسليم الإشعارات التي طلبتها، وتشخيص الأعطال التقنية." },
       { h: "البريد والإشعارات", p: "نرسل رسائل بريد ضرورية (روابط الدخول) وإشعارات فورية فقط للميزات التي فعّلتها. يمكنك إيقاف اشتراك الإشعارات من متصفحك أو من التطبيق؛ ولا تُرسل رسائل الدخول إلا عند طلبك رابطًا." },
-      { h: "ميزات الذكاء الاصطناعي", p: "عند استخدام ميزة ذكاء اصطناعي (مثل توليد خطة مشروع أو وصف مهمة)، يُرسَل النص الذي تقدمه من خوادمنا إلى مزوّد ذكاء اصطناعي فقط لإنتاج تلك النتيجة، ثم يُعاد إليك. الطلبات محدودة لكل مستخدم شهريًا. لا يستخدم «مومنتم» محتواك لتدريب نماذج الذكاء الاصطناعي — فكود التطبيق لا يرسل بياناتك إلى أي خدمة تدريب. يعالج مزوّدو الذكاء الاصطناعي طلباتك وفق شروطهم وسياساتهم الخاصة التي لا يمكننا التحقق منها لكل نموذج — انظر «مزوّدو الخدمة» أدناه." },
+      { h: "ميزات الذكاء الاصطناعي", p: "عند استخدام ميزة ذكاء اصطناعي (مثل توليد خطة مشروع أو وصف مهمة)، يُرسَل النص الذي تقدمه من خوادمنا إلى مزوّد ذكاء اصطناعي فقط لإنتاج تلك النتيجة، ثم يُعاد إليك. الطلبات محدودة لكل مستخدم شهريًا: الحسابات المجانية تحصل على 3 توليدات مشاريع و20 توليد وصف شهريًا، والحسابات المميزة تحصل على حدود أعلى. لا يستخدم «مومنتم» محتواك لتدريب نماذج الذكاء الاصطناعي — فكود التطبيق لا يرسل بياناتك إلى أي خدمة تدريب. يعالج مزوّدو الذكاء الاصطناعي طلباتك وفق شروطهم وسياساتهم الخاصة التي لا يمكننا التحقق منها لكل نموذج — انظر «مزوّدو الخدمة» أدناه." },
       { h: "مزوّدو الخدمة (المعالجون)", p: "نشغّل الخدمة بمساعدة هؤلاء المزوّدين، ويتولى كل منهم ما يتطلبه دوره فقط: Cloudflare (استضافة التطبيق ودوال Pages، وCloudflare Workers AI لميزات الذكاء الاصطناعي)، وOpenRouter (مزوّد ذكاء اصطناعي احتياطي عند تعذر الأساسي)، وMailjet (رسائل الدخول عبر البريد الإلكتروني)، وOneSignal (تسليم الإشعارات الفورية)، وSentry (تقارير الأخطاء التقنية — معطّلة حاليًا، انظر «ما نجمعه» أعلاه)." },
       { h: "الاحتفاظ بالبيانات وحذفها", p: "تبقى بياناتك محفوظة أثناء نشاط حسابك. يمكنك حذف المهام والمشاريع بنفسك في أي وقت. ويمكنك تنزيل بياناتك الخاصة من شاشة الملف الشخصي في التطبيق (تصدير لسجلاتك أنت فقط)، أما حذف الحساب فيجريه المشغّل عند الطلب: راسلنا على عنوان الدعم أدناه، ويُحتفظ بالمحتوى المشترك الذي أنشأته فقط بصيغة لم تعد مرتبطة بك. نسخ قاعدة البيانات الاحتياطية مشفّرة وتُحذف تلقائيًا بعد نحو أسبوعين." },
       { h: "الأمان", p: "تُخزّن البيانات في قاعدة بيانات محكومة بالصلاحيات، ويُمشّف الاتصال أثناء النقل. لا يوجد نظام آمن تمامًا، لذا نرجو ألا تخزّن معلومات شديدة الحساسية داخل المهام." },
@@ -75,7 +75,7 @@ const TERMS: Record<Lang, LegalStrings> = {
   en: {
     title: "Terms of Service",
     subtitle: "The rules for using Momentum",
-    updated: "Last updated: 2026-11-28",
+    updated: "Last updated: 2026-12-24",
     draftBanner: "DRAFT — not lawyer-reviewed. Nothing here creates obligations for you.",
     sections: [
       { h: "The service", p: "Momentum is a collaborative task and habit tracker: friends co-own tasks, keep streaks, and hold each other accountable. The service is provided as is, in draft-launch state, and may change or pause while it is being finished." },
@@ -96,7 +96,7 @@ const TERMS: Record<Lang, LegalStrings> = {
   ar: {
     title: "شروط الاستخدام",
     subtitle: "قواعد استخدام «مومنتم»",
-    updated: "آخر تحديث: ٢٨ نوفمبر ٢٠٢٦",
+    updated: "آخر تحديث: ٢٤ ديسمبر ٢٠٢٦",
     draftBanner: "مسودة — لم يراجعها محامٍ. لا يُنشئ أي نص هنا التزامات عليك.",
     sections: [
       { h: "الخدمة", p: "«مومنتم» متتبع مهام وعادات تعاوني: يتقاسم الأصدقاء ملكية المهام، ويحافظون على سلاسل الإنجاز، ويحاسب بعضهم بعضًا. تُقدَّم الخدمة كما هي في حالة الإطلاق التجريبي، وقد تتغير أو تتوقف أثناء إكمالها." },
