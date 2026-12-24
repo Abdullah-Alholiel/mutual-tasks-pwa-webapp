@@ -1,10 +1,10 @@
 {
   "phase": "P1",
-  "last_run": 83,
-  "last_run_at": "2026-12-23T17:31:05Z",
-  "last_run_report": "kanban/RUNS/20261223T1731Z-run83.md",
+  "last_run": 85,
+  "last_run_at": "2026-12-24T17:31:22Z",
+  "last_run_report": "kanban/RUNS/20261224T1731Z-run85.md",
   "last_run_commits": [
-    "c4eb3f8 (PR #85 squash \u2014 D-139 .or() sanitize)",
+    "c4eb3f8 (PR #85 squash — D-139 .or() sanitize)",
     "2c4fe05 (review fixes)",
     "928eb87 (KC dispositions)",
     "a2fae46 (run 83 checkpoint)"
@@ -12,7 +12,7 @@
   "in_review_items": [],
   "open_blockers": 5,
   "pending_escalations": 0,
-  "notes": "Run 83 (2026-12-23 17:31-18:2xZ): PR #85 MERGED (squash c4eb3f8) \u2014 D-139 PostgREST .or() sanitization (KC-25/F4 closed): new src/lib/postgrest.ts sanitizeOrLiteral; 4 user-input call sites sanitized (users.search/getByHandle, friends.searchUsers/addFriend); ALL 5 .or() template literals in src/ converted to concatenation; NEW ENFORCING pr-gate or-filter step (whitespace-tolerant). Tests 415/415 (13 new, red-proven), tsc 0, build 0, CI gate+gitleaks+semgrep green. Reviewer glm-5.3-flash MERGE-WITH-FIXES: 2 'IMPORTANT's factually wrong (quote/backslash already stripped \u2014 pinned by fuzz tests), real fix = whitespace-evasive gate regex, applied pre-merge. C1 dispositions: KC-21 CLOSED ok (main probe 51390405023 clean of suppression tokens, 17:08Z SUCCESS), KC-25 ok (pin 6/6 + F4 built). staging-ahead=107 (WARNING leads Telegram). DEFERRED recorded decision: staging deploy of c4eb3f8 + RC re-stamp \u2192 next run first action; RC 063e98f stays certified/answerable. Quick smoke 29/29 pre+post merge. Owner-only pending: PROMOTE (RC 063e98f), 004rev2/005 prod apply, functions deploy D-20261203-08, L8 READ link, L7 pr-agent key, gitleaks choice. Next run: deploy+re-stamp, then D-140 observability slice 1 (worker request, owner go 12-16, chased).",
-  "failure_reason": "run 84 died mid-run: report had , repo signals STATE_BEHIND_COMMITS(state=83, commits_mention=[84]) (automated close-out 2026-12-24T17:30Z)",
-  "job_failed": true
+  "notes": "Run 83 (2026-12-23 17:31-18:2xZ): PR #85 MERGED (squash c4eb3f8) — D-139 PostgREST .or() sanitization (KC-25/F4 closed): new src/lib/postgrest.ts sanitizeOrLiteral; 4 user-input call sites sanitized (users.search/getByHandle, friends.searchUsers/addFriend); ALL 5 .or() template literals in src/ converted to concatenation; NEW ENFORCING pr-gate or-filter step (whitespace-tolerant). Tests 415/415 (13 new, red-proven), tsc 0, build 0, CI gate+gitleaks+semgrep green. Reviewer glm-5.3-flash MERGE-WITH-FIXES: 2 'IMPORTANT's factually wrong (quote/backslash already stripped — pinned by fuzz tests), real fix = whitespace-evasive gate regex, applied pre-merge. C1 dispositions: KC-21 CLOSED ok (main probe 51390405023 clean of suppression tokens, 17:08Z SUCCESS), KC-25 ok (pin 6/6 + F4 built). staging-ahead=107 (WARNING leads Telegram). DEFERRED recorded decision: staging deploy of c4eb3f8 + RC re-stamp → next run first action; RC 063e98f stays certified/answerable. Quick smoke 29/29 pre+post merge. Owner-only pending: PROMOTE (RC 063e98f), 004rev2/005 prod apply, functions deploy D-20261203-08, L8 READ link, L7 pr-agent key, gitleaks choice. Next run: deploy+re-stamp, then D-140 observability slice 1 (worker request, owner go 12-16, chased).",
+  "failure_reason": "",
+  "job_failed": false
 }
