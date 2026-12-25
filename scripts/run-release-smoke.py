@@ -10,10 +10,21 @@ script; this file must be kept in sync with it (a header test in
 tests/release-checks.test.ts asserts the two files implement the same checks).
 
 Usage:
-  python3 scripts/run-release-smoke.py <site-url> [more-urls...]
+  python3 scripts/run-release-smoke.py [--retry-once] <site-url> [more-urls...]
 Exit 0 = all checks passed, 1 = at least one FAIL.
+
+--retry-once (KC-13 run-71 follow-up): on a FAIL, wait (default 90 s,
+RELEASE_SMOKE_RETRY_WAIT env) and re-run every check from scratch; the final
+verdict comes from the LAST attempt only. This absorbs the deploy-window race
+seen at the 2026-12-17 promote: release-verify fired 21 s after the merge,
+caught the Cloudflare Pages deploy mid-flight (static-shell 200-html on the
+export/premium legs) and went RED — a false positive. It is a RETRY, not a
+mute: a genuinely broken promote still fails on the second attempt, and the
+printed report carries BOTH attempts (first-attempt FAILs are summarized in
+"Recovered on retry" / "Still failing after retry" lines; the per-row list
+shows the LAST attempt).
 """
-import base64, json, re, sys, urllib.request, urllib.error
+import base64, json, os, re, sys, time, urllib.request, urllib.error
 
 UA = {"User-Agent": "momentum-release-smoke/1.0"}
 results = []  # (site, check, ok, detail)
@@ -109,15 +120,49 @@ def check_site(site):
 
 
 def main():
+    retry_once = "--retry-once" in sys.argv[1:]
     sites = [a for a in sys.argv[1:] if not a.startswith("--")]
     if not sites:
-        print("usage: run-release-smoke.py <site-url> [more-urls...] (default: production)")
+        print("usage: run-release-smoke.py [--retry-once] <site-url> [more-urls...] (default: production)")
         # D-106(3): production is Cloudflare Pages since 2026-11-22; Netlify is
         # a legacy fallback only and fails the 401-unauth function legs.
         sites = ["https://social-momentum-8zq.pages.dev"]
-    for site in sites:
-        check_site(site.rstrip("/"))
-    failed = [r for r in results if not r[2]]
+    sites = [s.rstrip("/") for s in sites]
+
+    def run_attempt():
+        # A failed attempt leaves its rows in `results`; clear before re-running
+        # so the printed report and the exit code reflect the LAST attempt only.
+        del results[:]
+        for site in sites:
+            check_site(site)
+
+    run_attempt()
+    first_failed = [r for r in results if not r[2]]
+    if first_failed and retry_once:
+        # Keep the first attempt's FAIL rows: the printed report must show BOTH
+        # attempts, so a still-RED run tells the operator which checks flapped
+        # vs which never came up (reviewer IMPORTANT, run 87).
+        first_attempt_rows = list(results)
+        wait_s = float(os.environ.get("RELEASE_SMOKE_RETRY_WAIT", "90"))
+        print(f"\nFAIL on the first attempt ({len(first_failed)} check(s)). "
+              f"Deploy-window race guard: re-running every check in {wait_s:g}s "
+              f"(--retry-once)…")
+        time.sleep(wait_s)
+        run_attempt()
+        failed = [r for r in results if not r[2]]
+        first_failed_keys = {(s, c) for s, c, ok, d in first_attempt_rows if not ok}
+        last_failed_keys = {(s, c) for s, c, ok, d in results if not ok}
+        recovered = sorted(first_failed_keys - last_failed_keys)
+        if recovered:
+            print("Recovered on retry: " + "; ".join(
+                f"{s.replace('https://', '')}: {c}" for s, c in recovered))
+        if last_failed_keys:
+            print("Still failing after retry: " + "; ".join(
+                f"{s.replace('https://', '')}: {c}"
+                for s, c in sorted(last_failed_keys)))
+    else:
+        failed = first_failed
+
     for site, check, ok, detail in results:
         name = site.replace("https://", "")
         print(f"{'PASS' if ok else 'FAIL'}  {name:40s} {check}" + (f"  [{detail}]" if detail and not ok else ""))
