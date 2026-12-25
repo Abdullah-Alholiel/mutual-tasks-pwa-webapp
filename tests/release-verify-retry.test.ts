@@ -165,6 +165,20 @@ describe('release-verify race guard: recovery verdict through main()', () => {
         expect(r.stdout).toContain('Deploy-window race guard');
         expect(r.stdout).toContain('SMOKE: PASS');
         expect(r.stdout).not.toContain('FAIL  '); // last attempt prints no FAIL rows
+        // Reviewer IMPORTANT (run 87): the first attempt's FAIL row must not be
+        // silently discarded — it survives in the "Recovered on retry" summary.
+        expect(r.stdout).toContain('Recovered on retry');
+        expect(r.stdout).toContain('unauth PDPL export endpoint answers 401 JSON');
+    }, 60_000);
+
+    it('a PERSISTENT FAIL reports the check in "Still failing after retry"', async () => {
+        const r = await runSmokeWithScriptedChecks(
+            [{ ok: false, detail: 'HTTP 405 body=b' }, { ok: false, detail: 'HTTP 405 body=b' }],
+            ['--retry-once'],
+        );
+        expect(r.status).toBe(1);
+        expect(r.stdout).toContain('Still failing after retry');
+        expect(r.stdout).toContain('SMOKE: FAIL');
     }, 60_000);
 
     it('a first-attempt PASS does NOT retry (no guard line, single attempt)', async () => {
