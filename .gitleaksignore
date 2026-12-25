@@ -1,0 +1,15 @@
+# gitleaks allowlist — NOT a secret file; fingerprints only (commit:file:rule:line).
+# Every entry names its origin. Run-81 triage (2026-12-22): all 6 findings benign,
+# no real credential; weekly scheduled full-history scan on main went red on these.
+# Removing items from history would need a force-push (banned) or GitHub takedown
+# (owner call); see kanban/RUNS/20261222T1732Z-run81.md Findings #1.
+# D-050 red-proof: intentional fake AWS key on branch red/gitleaks-proof-run16 (run 16).
+de054a06af2666871f5c08477001a33bbb756226:REDPROOF-NOT-A-REAL-SECRET.txt:aws-access-token:1
+# Placeholder text "YOUR_VPS_IP" in VPS-DEPLOY.md — not a real IP, no credential.
+4191ca90d0ee9e8bb09bf1a6a23e87a511ea29bd:VPS-DEPLOY.md:curl-auth-header:71
+# Example verify-token URLs (localhost:8080 / yourdomain.com) — placeholders; file history-only.
+8268a30e508aab96538d96ba38f3ba20831fa4bc:MAGIC_LINK_MANUAL_ACTIVATION.md:generic-api-key:***
+# Old committed Vite bundle carrying the PUBLIC Supabase anon key (by design public;
+# file no longer in the tree).
+be8a35031098e63dfdff119f32c834bc0c53e987:public/assets/index-C9jLsczh.js:jwt:360
+be8a35031098e63dfdff119f32c834bc0c53e987:public/assets/index-C9jLsczh.js:jwt:372
