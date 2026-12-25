@@ -4,11 +4,11 @@ Generated automatically by scripts/acceptance (D-045 part 3).
 Promotion itself stays OWNER-APPROVED — this file is only the ready-to-promote signal
 that turns into the owner's "Promote Momentum to production?" card.
 
-- Time: 2026-12-24T17:56:24.309Z
-- Staging head: e263410
-- Deployed build certified: version.json commit e263410 (= staging HEAD, enforced by the runner)
-- Full smoke: PASS at commit e263410
-- Signed-in AI proof: PASS — aiProof: PASS provider=workers-ai usage={"prompt_tokens":139,"completion_tokens":31,"total_tokens":170} desc=Conduct thorough QA testing on the AI proof by December 24, 2026, at 17:55.
+- Time: 2026-12-25T23:12:02.408Z
+- Staging head: 31040ab
+- Deployed build certified: version.json commit 31040ab (= staging HEAD, enforced by the runner)
+- Full smoke: PASS at commit 31040ab
+- Signed-in AI proof: PASS — aiProof: PASS provider=workers-ai usage={"prompt_tokens":139,"completion_tokens":30,"total_tokens":169} desc=Conduct AI proofreading for QA by December 25, 2026, at 11:10 PM.
 - Due-today probe: PASS — due-today create + Home/Projects revisit, clean + stale-cache rounds
 - Acceptance: last two runs green (both engines, EN+AR, zero-leftover cleanup, AI proof)
 - Smoke source: stamp
@@ -16,26 +16,26 @@ that turns into the owner's "Promote Momentum to production?" card.
 ## Commit range (main..staging)
 
 ```
+31040ab docs(legal): D-144 Sentry paragraph EN+AR + gitleaksignore fingerprints (#89)
+69a0fbc docs(kanban): run 88 — started (D-144: Sentry paragraph + gitleaks ignore)
+4864543 chore(monitoring): heartbeat beat 2026-12-25T22:14:52Z
+2c8c3a8 chore(monitoring): heartbeat beat 2026-12-25T19:43:33Z
+e429e86 docs(kanban): run 87 — PR #88 merged (release-verify retry guard), KC-30 opened, D-143 done
+e71919a fix(release): retry-once guard for the release-verify deploy-window race (#88)
+c23226f docs(kanban): run 87 — started (D-143: finish PR #88)
+9b191aa chore(monitoring): heartbeat beat 2026-12-25T17:12:31Z
+7331bcc chore(monitoring): heartbeat beat 2026-12-25T14:41:24Z
+7715b71 chore(monitoring): heartbeat beat 2026-12-25T12:10:22Z
+a3f0e82 chore(monitoring): heartbeat beat 2026-12-25T09:39:10Z
+4c5c5e2 chore(monitoring): heartbeat beat 2026-12-25T07:08:08Z
+fdbcfd8 chore(monitoring): heartbeat beat 2026-12-25T04:36:56Z
+0315e12 chore(monitoring): heartbeat beat 2026-12-25T02:05:54Z
+f232415 chore(monitoring): heartbeat beat 2026-12-24T23:34:42Z
+3197d91 docs(kanban): run 86 — started
+b0141d8 chore(monitoring): heartbeat beat 2026-12-24T21:03:39Z
+b9387f8 chore(monitoring): heartbeat beat 2026-12-24T18:32:27Z
+bc001fc docs(kanban): run 85 — D-141 privacy text PR #87 merged, D-142 RC re-certified on e263410, KC dispositions
 e263410 docs(legal): privacy text matches the code (D-141) (#87)
-e606ddf docs(kanban): run 85 — checkpoint (absorbs run 84 close-out leftovers)
-ec73dd1 docs(kanban): automated close-out — previous run died mid-run
-8e83e15 chore(monitoring): heartbeat beat 2026-12-24T16:01:25Z
-1f5a23b chore(monitoring): heartbeat beat 2026-12-24T13:30:12Z
-0de0ba3 chore(monitoring): heartbeat beat 2026-12-24T10:59:10Z
-693fec5 chore(monitoring): heartbeat beat 2026-12-24T08:27:52Z
-a4c63cc chore(monitoring): heartbeat beat 2026-12-24T05:56:50Z
-adde67f chore(monitoring): heartbeat beat 2026-12-24T03:25:43Z
-248646b chore(monitoring): heartbeat beat 2026-12-24T00:54:40Z
-262d479 feat(observability): D-140 slice 1 — dependabot + pinned Sentry DSN path + release tag (#86)
-93b498e chore(monitoring): heartbeat beat 2026-12-23T22:23:27Z
-d31c8d8 chore(monitoring): heartbeat beat 2026-12-23T19:52:25Z
-c4f3671 docs(kanban): run 83 — PR #85 merged (D-139 .or() sanitize), KC-21 closed, KC-27 opened, D-139/D-140 ledger rows landed
-c4eb3f8 fix(security): sanitize PostgREST .or() filters in user/friend search (D-139) (#85)
-928eb87 docs(kanban): run 83 — KC-21 CLOSED ok (all pre-promote legs confirmed), KC-25 dispositioned (pin 6/6; F4 built as D-139 this run)
-a2fae46 docs(kanban): run 83 — started (preflight done, probe 200)
-f5a15a6 chore(monitoring): heartbeat beat 2026-12-23T17:21:11Z
-f401f0f chore(monitoring): heartbeat beat 2026-12-23T14:50:08Z
-2c4e404 chore(monitoring): heartbeat beat 2026-12-23T12:18:56Z
 ```
 
 ## Plain-language change list
