@@ -1,8 +1,8 @@
 {
   "phase": "P1",
-  "last_run": 87,
-  "last_run_at": "2026-12-25T17:32:00Z",
-  "last_run_report": "kanban/RUNS/20261225T1732Z-run87.md",
+  "last_run": 88,
+  "last_run_at": "2026-12-25T22:31:30Z",
+  "last_run_report": "kanban/RUNS/20261225T2231Z-run88.md",
   "last_run_commits": [
     "e71919a (PR #88 squash — release-verify retry-once + run-87 fix 56e7ae0)",
     "c23226f (run 87 checkpoint)"
@@ -10,7 +10,7 @@
   "in_review_items": [],
   "open_blockers": 5,
   "pending_escalations": 0,
-  "notes": "Run 87 (2026-12-25 17:32-18:20Z): D-143 DONE — run 86's orphaned PR #88 (release-verify retry-once guard) recovered, fixed, merged. Reviewer IMPORTANT fixed in 56e7ae0: first-attempt FAIL rows now survive as 'Recovered on retry'/'Still failing after retry' summary lines (FAIL-keys vs FAIL-keys; a compare bug in the first draft was caught by the scripted-checks test pre-push). Re-review deleg_0633b727: MERGE 0C/0I/2 MINOR. Gates: tsc 0, vitest 428/428 (46 files), build 0, dist sweep clean; CI gate+gitleaks+semgrep PASS. Merged as e71919a; worktree lane removed (local branch only). Post-merge smoke: prod 12/12, staging preview 12/12 (preview still serves prior pinned-env deploy). Close-out by scripts/run-closeout.py: CLEAN, removed the stale lock. staging-ahead=137 (WARNING). RC e263410 now STALE vs staging head e71919a: next run deploys staging pinned-env + re-certifies RC (D-142 mechanics) before promote card D-20261203-07 is answerable. Next pick: D-144 (Sentry paragraph legalContent.ts EN+AR + .gitleaksignore de054a0) before Mon 12-28 weekly gitleaks on main. Standing preflight addition (D-143): list open lane PRs first.",
+  "notes": "Run 88 (2026-12-25 22:31Z) IN PROGRESS: pick D-144 (Sentry paragraph legalContent.ts EN+AR + .gitleaksignore de054a0) before Mon 12-28 weekly gitleaks on main.",
   "failure_reason": "",
   "job_failed": false
 }
