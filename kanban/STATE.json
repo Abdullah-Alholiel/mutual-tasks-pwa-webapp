@@ -1,8 +1,8 @@
 {
   "phase": "P1",
-  "last_run": 86,
-  "last_run_at": "2026-12-24T22:31:30Z",
-  "last_run_report": "kanban/RUNS/20261224T2231Z-run86.md",
+  "last_run": 87,
+  "last_run_at": "2026-12-25T17:32:00Z",
+  "last_run_report": "kanban/RUNS/20261225T1732Z-run87.md",
   "last_run_commits": [
     "e263410 (PR #87 squash \u2014 D-141 privacy text)",
     "e606ddf (run 85 checkpoint)",
