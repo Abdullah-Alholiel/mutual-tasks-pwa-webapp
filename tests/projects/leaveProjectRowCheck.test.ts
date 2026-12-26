@@ -14,6 +14,15 @@
 import { describe, it, expect, vi } from 'vitest';
 import { ProjectsRepository } from '../../src/features/projects/api/projects';
 
+// D-147 (run 89): capture toast.error so the no-silent-failure test can
+// assert a failed leave actually tells the user.
+vi.mock('@/components/ui/sonner', () => {
+    const error = vi.fn();
+    (globalThis as Record<string, unknown>).__d147Toast = { error };
+    const success = vi.fn();
+    return { toast: { error, success } };
+});
+
 function makeUpdateClient(script: { rows?: number; error?: unknown } = {}) {
     const calls: { updateOptions: unknown; selected: boolean; filters: string[] }[] = [];
 
@@ -167,5 +176,32 @@ describe('useLeaveProject — removal first, status cleanup only on success (D-1
 
         expect(order).toEqual(['participant']); // cleanup never ran
         expect(dbRef.taskStatus.deleteByProjectAndUser).not.toHaveBeenCalled();
+    });
+
+    // D-147 (run 89): the production failure was SILENT — the PATCH answered
+    // 400 and the screen showed nothing. A failed leave must toast.
+    it('on failure: an error toast fires with the failure message (D-147 no-silent-failure)', async () => {
+        const toastRef = (globalThis as Record<string, unknown>).__d147Toast as {
+            error: ReturnType<typeof vi.fn>;
+        };
+        toastRef.error.mockClear();
+        dbRef = {
+            tasks: { getAll: vi.fn(async () => [{ id: '11' }]) },
+            taskStatus: {
+                deleteByProjectAndUser: vi.fn(async () => { throw new Error('should not run'); }),
+            },
+            projects: {
+                removeParticipant: vi.fn(async () => {
+                    throw new Error('You are not an active member of this project, or you do not have permission to leave it.');
+                }),
+            },
+        };
+
+        const { result } = renderLeaveMutation();
+        await expect(result.current.mutateAsync(5)).rejects.toThrow();
+
+        expect(toastRef.error).toHaveBeenCalledTimes(1);
+        expect(toastRef.error.mock.calls[0][0]).toMatch(/leave the project/i);
+        expect(toastRef.error.mock.calls[0][1].description).toMatch(/not an active member/);
     });
 });

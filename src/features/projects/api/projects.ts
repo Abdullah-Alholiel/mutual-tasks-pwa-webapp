@@ -373,7 +373,12 @@ export class ProjectsRepository {
       .eq('project_id', toStringId(projectId))
       .eq('user_id', toStringId(userId))
       .is('removed_at', null)
-      .select('id');
+      // D-147 (run 89): this table has NO id column (composite PK
+      // project_id+user_id) — selecting 'id' made PostgREST answer HTTP 400
+      // 42703 "column project_participants.id does not exist" on EVERY
+      // leave/remove (live since the 2026-12-17 promote of PR #61). Select
+      // the real key columns; the row-count guard below is unchanged.
+      .select('project_id, user_id');
 
     if (error) throw error;
     if ((count ?? 0) === 0) {
