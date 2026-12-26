@@ -11,6 +11,6 @@
   "open_blockers": 5,
   "pending_escalations": 0,
   "notes": "Run 88 (2026-12-25 22:31-23:15Z): D-144 DONE \u2014 PR #89 merged (squash 31040ab): Sentry paragraph in privacy policy EN+AR (PR #87 draft landed: what is sent, EU ingest host; still truthful today, DRAFT kept) + .gitleaksignore with the 6 benign run-81 fingerprints + origin comments (CI gitleaks PASS on PR). Reviewer MERGE 0C/0I (deleg_726760a0), 3 actionable MINORs fixed pre-merge. Gates tsc 0 / vitest 428/428 / build 0. Full smoke 45/45 post-merge. D-142 re-cert: staging deployed pinned-env at 31040ab, spaced acceptance x2 GREEN (22:52Z + 23:12Z, engines 8/8 x2, cleanup ZERO, aiProof workers-ai x2, smoke.source=stamp) -> RC RE-CERTIFIED on 31040ab: promote card D-20261203-07 SAFE TO ANSWER. staging-ahead=140 WARNING. KC-31 opened. Note: weekly gitleaks schedule fires on main only - the green proof lands at the NEXT PROMOTE; Monday 12-28 main scan stays red on the same 6 benign findings until then. Next: owner promote, or board sweep.",
-  "failure_reason": "",
-  "job_failed": false
+  "failure_reason": "run 89 died mid-run: report had SECTIONS_IN_PROGRESS, REPORT_SHORT(<15 lines), repo signals none (automated close-out 2026-12-26T22:31Z)",
+  "job_failed": true
 }
