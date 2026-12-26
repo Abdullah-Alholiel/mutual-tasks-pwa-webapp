@@ -396,7 +396,14 @@ export const useProjectMembers = ({
         description: "They've been removed from the project and related tasks."
       });
     } catch (error) {
-      handleError(error, 'handleRemoveParticipant');
+      // D-147 (run 89): removal failures were silent — surface them.
+      toast.error("Couldn't remove the member", {
+        description:
+          error instanceof Error && error.message
+            ? error.message
+            : 'Please try again.',
+      });
+      handleError(error, 'handleRemoveParticipant', false);
     }
   }, [currentProject, user, projectId, queryClient]);
 

@@ -400,7 +400,15 @@ export const useLeaveProject = () => {
       });
     },
     onError: (error) => {
-      handleError(error, 'useLeaveProject');
+      // D-147 (run 89): leave failures were silent — the PATCH answered 400
+      // (column id does not exist) and the screen showed nothing. Say it.
+      toast.error("Couldn't leave the project", {
+        description:
+          error instanceof Error && error.message
+            ? error.message
+            : 'Please try again.',
+      });
+      handleError(error, 'useLeaveProject', false);
     },
   });
 };
