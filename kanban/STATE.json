@@ -1,16 +1,16 @@
 {
   "phase": "P1",
-  "last_run": 89,
-  "last_run_at": "2026-12-26T17:31:31Z",
-  "last_run_report": "kanban/RUNS/20261226T1731Z-run89.md",
+  "last_run": 90,
+  "last_run_at": "2026-12-26T22:31:31Z",
+  "last_run_report": "kanban/RUNS/20261226T2231Z-run90.md",
   "last_run_commits": [
-    "31040ab (PR #89 squash \u2014 D-144 Sentry paragraph EN+AR + .gitleaksignore)",
-    "69a0fbc (run 88 checkpoint)"
+    "4f5256c (D-147 acceptance companion + live API-shape probe; KC-30 re-due)",
+    "f063ca2 (RC re-stamped on 4f5256c: acceptance x2 green, smoke 45/45)"
   ],
   "in_review_items": [],
   "open_blockers": 5,
   "pending_escalations": 0,
-  "notes": "Run 88 (2026-12-25 22:31-23:15Z): D-144 DONE \u2014 PR #89 merged (squash 31040ab): Sentry paragraph in privacy policy EN+AR (PR #87 draft landed: what is sent, EU ingest host; still truthful today, DRAFT kept) + .gitleaksignore with the 6 benign run-81 fingerprints + origin comments (CI gitleaks PASS on PR). Reviewer MERGE 0C/0I (deleg_726760a0), 3 actionable MINORs fixed pre-merge. Gates tsc 0 / vitest 428/428 / build 0. Full smoke 45/45 post-merge. D-142 re-cert: staging deployed pinned-env at 31040ab, spaced acceptance x2 GREEN (22:52Z + 23:12Z, engines 8/8 x2, cleanup ZERO, aiProof workers-ai x2, smoke.source=stamp) -> RC RE-CERTIFIED on 31040ab: promote card D-20261203-07 SAFE TO ANSWER. staging-ahead=140 WARNING. KC-31 opened. Note: weekly gitleaks schedule fires on main only - the green proof lands at the NEXT PROMOTE; Monday 12-28 main scan stays red on the same 6 benign findings until then. Next: owner promote, or board sweep.",
-  "failure_reason": "run 89 died mid-run: report had SECTIONS_IN_PROGRESS, REPORT_SHORT(<15 lines), repo signals none (automated close-out 2026-12-26T22:31Z)",
-  "job_failed": true
+  "notes": "Run 90 (2026-12-26 22:31-23:10Z): RECOVERED run 89's lane item and finished its tail. Run 89's build had landed before it died: PR #90 merged (squash 2ac214c — removeParticipant selects project_id,user_id; leave/remove failures now toast; red-proven select-contract test), staging deployed 2ac214c with smoke stamp. This run: committed the orphaned acceptance scripts (4f5256c), redeployed pinned-env at 4f5256c (deploy smoke 12/12), spaced acceptance x2 GREEN (22:53Z + 23:01Z: engines 8/8 x2, aiProof workers-ai x2, due-today x2, cleanup ZERO x2, smoke.source=stamp) -> RELEASE-CANDIDATE.md RE-STAMPED on 4f5256c. D-147 verified live via new leave-remove-api-probe.mjs (real apikey + session header): PATCH no-row 200 [] / real-row 200 with key columns / revert 200, DB read-back NULL — no 42703 on the deployed build. Full smoke 45/45 at 23:02Z. Two-account UI acceptance stays gated on a qa-bot2-equivalent account (staging is production data, D-045) — recorded, not silently skipped. staging-ahead=158 WARNING; promote card D-20261203-07 SAFE TO ANSWER for 4f5256c (prod still has the D-147 400 until the owner promotes). KC-30 re-due, KC-32 opened. Next: D-145/D-146 small worker requests; delete debug89*.mjs scratch.",
+  "failure_reason": null,
+  "job_failed": false
 }
