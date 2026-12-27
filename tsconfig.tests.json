@@ -17,5 +17,13 @@
     "tests/tasks/taskStatusValidation.test.ts",
     "tests/tasks/taskUtils.test.ts",
     "tests/tasks/taskValidation.test.ts"
-  ]
+  ],
+  "// D-146(2) excluded-file reasons (2026-12-27, run 91)": "",
+  "// — tsconfig.tests.json added type-checking of tests/ (run 82); these 9 files predate it and carry legacy type errors. They still RUN in vitest (433/433 green — vitest does not use this tsconfig); exclusion is tsc-only and must not grow (KC-28c).": "",
+  "// aiPort/pagesPort: mock-heavy Pages-functions port tests — mocked env/bindings typed as any in fixture objects (env.AI binding, KV shapes) that no longer satisfy strict types.": "",
+  "// oneSignalService: dynamic import(...) + window.OneSignal global narrowing across test doubles.": "",
+  "// pwaRegister: navigator.serviceWorker mocks disagree with DOM lib typings (register/controller casts).": "",
+  "// leaveProjectRowCheck: tanstack Query mutation mocks typed loosely (mutationFn spy signatures).": "",
+  "// useUnifiedRealtime: supabase-js Realtime channel generics on test doubles (channel mock lacks typed payload).": "",
+  "// taskStatusValidation/taskUtils/taskValidation: dated helper signatures (pre-L6 strictness) — string-literal unions vs widened test inputs.": ""
 }

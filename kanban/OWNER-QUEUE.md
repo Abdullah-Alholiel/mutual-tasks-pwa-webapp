@@ -244,6 +244,12 @@ and strike the line by moving it to the resolved section below — never delete 
   **RESOLVED (a) — DONE run 88 (2026-12-25): PR #89 merged (squash 31040ab) adds .gitleaksignore with all 6 fingerprints + origin comments; CI gitleaks (blocking) PASS on the PR. Monday's 12-28 weekly scan on main should go green; if it still shows red, the fingerprint set is re-checked next run.**
 
 - run 88 (2026-12-25): **Promote D-20261203-07 is SAFE TO ANSWER for 31040ab** — RC re-certified on staging head 31040ab (deployed pinned-env, deploy smoke 12/12, full smoke 45/45, spaced acceptance ×2 green 22:52Z + 23:12Z: engines 8/8 ×2, due-today probe, cleanup ZERO ×2, aiProof workers-ai ×2, smoke.source=stamp). Commit range main..31040ab = 140 commits. Staging-ahead WARNING band (>30) — the promote is overdue; production still serves the 2026-12-17 bundle (6b3ab5f). Rider checks at the promote: KC-24 (first production due-today proof), KC-26 (prod users search = handle/name only), KC-30 (release-verify retry guard in the log), KC-29 (prod /privacy renders the updated paragraphs — now including the new Sentry wording from PR #89). Owner-only: PR staging→main.
+  **SUPERSEDED run 91 (2026-12-27): the RC is RE-STAMPED on staging head c0dfaad** (PR #91 merged,
+  D-148 CSP jsdelivr removal; deployed pinned-env a9574438, deploy smoke 12/12, spaced acceptance
+  ×2 green 17:52Z + 17:53Z-window on the same head, CSP console check 0 violations both engines,
+  smoke.source=stamp). **The promote card D-20261203-07 is SAFE TO ANSWER for c0dfaad.** Honest
+  count (D-149 prestate): 169 total / 68 real (excl. heartbeats). Rider checks at the promote:
+  KC-24/26/29/30/31 as listed above. Owner-only: PR staging→main.
 
 - automated close-out 2026-12-24T17:30Z: run 84 died mid-run; report 20261223T2231Z-run84.md had , repo signals STATE_BEHIND_COMMITS(state=83, commits_mention=[84]); informational, no owner decision needed
 
