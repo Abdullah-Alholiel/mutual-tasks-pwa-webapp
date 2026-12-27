@@ -11,6 +11,9 @@ Safe to call at ANY time:
 Modes:
   scripts/run-closeout.py            # repair mode: audit newest report, repair if dirty
   scripts/run-closeout.py --check    # audit only: exit 0 clean / exit 1 dirty (prestate/CI)
+  scripts/run-closeout.py --self-audit RUN-NO REPORT-NAME
+                                     # flag THIS run's own close-out gaps without touching
+                                     # the newest report (used by the run itself; exit 1 dirty)
 
 Repair actions (only when the newest kanban/RUNS/*.md is dirty):
   1. Fill dirty report sections with "NOT CLOSED — run died" markers.
@@ -135,6 +138,42 @@ def fill_report(path: Path, text: str) -> str:
 
 def main() -> int:
     check_only = "--check" in sys.argv
+
+    # D-20261218-12 (run 92, card t_f4ee1721): --self-audit RUN REPORT flags THIS
+    # run's own close-out gaps without touching the newest report (which may be a
+    # sibling's). Read-only: same audit() rules, explicit target, exit 1 when dirty.
+    if "--self-audit" in sys.argv:
+        i = sys.argv.index("--self-audit")
+        try:
+            run_no_sa = int(sys.argv[i + 1])
+            name_sa = sys.argv[i + 2]
+            # Reviewer MINORs (run 92): no traversal out of kanban/RUNS, and the
+            # run number must match the report's own header (a wrong-number
+            # self-audit must not mint a CLEAN stamp citing the wrong run).
+            if os.sep in name_sa or "/" in name_sa or name_sa.startswith(".."):
+                print("SELF-AUDIT: usage: REPORT-NAME must be a bare filename in kanban/RUNS")
+                return 2
+            report_sa = KANBAN / "RUNS" / name_sa
+        except (IndexError, ValueError):
+            print("SELF-AUDIT: usage: run-closeout.py --self-audit RUN-NO REPORT-NAME")
+            return 2
+        if not report_sa.exists():
+            print(f"SELF-AUDIT: run {run_no_sa} report {report_sa.name} MISSING — close-out incomplete")
+            return 1
+        text_sa = report_sa.read_text()
+        dirty_sa = audit(text_sa)
+        if not re.search(rf"# Factory Run #{run_no_sa}\b", text_sa):
+            print(
+                f"SELF-AUDIT DIRTY: run {run_no_sa} report {report_sa.name}: "
+                "RUN_NUMBER_MISMATCH (report header does not name this run)"
+            )
+            return 1
+        if dirty_sa:
+            print(f"SELF-AUDIT DIRTY: run {run_no_sa} report {report_sa.name}: {', '.join(dirty_sa)}")
+            return 1
+        print(f"SELF-AUDIT CLEAN: run {run_no_sa} report {report_sa.name} closed out properly")
+        return 0
+
     report = newest_report()
     if report is None:
         print("CLOSEOUT: no run report found — nothing to audit")
