@@ -146,7 +146,14 @@ def main() -> int:
         i = sys.argv.index("--self-audit")
         try:
             run_no_sa = int(sys.argv[i + 1])
-            report_sa = KANBAN / "RUNS" / sys.argv[i + 2]
+            name_sa = sys.argv[i + 2]
+            # Reviewer MINORs (run 92): no traversal out of kanban/RUNS, and the
+            # run number must match the report's own header (a wrong-number
+            # self-audit must not mint a CLEAN stamp citing the wrong run).
+            if os.sep in name_sa or "/" in name_sa or name_sa.startswith(".."):
+                print("SELF-AUDIT: usage: REPORT-NAME must be a bare filename in kanban/RUNS")
+                return 2
+            report_sa = KANBAN / "RUNS" / name_sa
         except (IndexError, ValueError):
             print("SELF-AUDIT: usage: run-closeout.py --self-audit RUN-NO REPORT-NAME")
             return 2
@@ -155,6 +162,12 @@ def main() -> int:
             return 1
         text_sa = report_sa.read_text()
         dirty_sa = audit(text_sa)
+        if not re.search(rf"# Factory Run #{run_no_sa}\b", text_sa):
+            print(
+                f"SELF-AUDIT DIRTY: run {run_no_sa} report {report_sa.name}: "
+                "RUN_NUMBER_MISMATCH (report header does not name this run)"
+            )
+            return 1
         if dirty_sa:
             print(f"SELF-AUDIT DIRTY: run {run_no_sa} report {report_sa.name}: {', '.join(dirty_sa)}")
             return 1

@@ -144,4 +144,22 @@ describe('run-closeout: the dead-run guard actually guards (t_f4ee1721 red proof
         const after = readFileSync(join(root, 'kanban', 'RUNS', '20261227T2232Z-run92.md'), 'utf8');
         expect(after).toBe(before);
     });
+
+    it('usage errors exit 2 (garbled args and traversal are refused, not audited)', () => {
+        const root = sandbox({ '20261227T2232Z-run92.md': CLOSED_REPORT });
+        expect(runScript(['--self-audit'], root).status).toBe(2);
+        expect(runScript(['--self-audit', 'not-a-number', '20261227T2232Z-run92.md'], root).status).toBe(2);
+        // Reviewer MINOR (run 92): REPORT-NAME must stay inside kanban/RUNS.
+        const trav = runScript(['--self-audit', '92', '../STATE.json'], root);
+        expect(trav.status).toBe(2);
+        expect(trav.stdout).toContain('bare filename');
+    });
+
+    it('a run-number/report mismatch is DIRTY (no CLEAN stamp for the wrong run)', () => {
+        // Reviewer MINOR (run 92): --self-audit 999 on run-92's report must not pass.
+        const root = sandbox({ '20261227T2232Z-run92.md': CLOSED_REPORT });
+        const r = runScript(['--self-audit', '999', '20261227T2232Z-run92.md'], root);
+        expect(r.status).toBe(1);
+        expect(r.stdout).toContain('RUN_NUMBER_MISMATCH');
+    });
 });
