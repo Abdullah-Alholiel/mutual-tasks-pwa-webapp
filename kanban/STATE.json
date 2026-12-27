@@ -1,8 +1,8 @@
 {
   "phase": "P1",
-  "last_run": 91,
-  "last_run_at": "2026-12-27T17:30:28Z",
-  "last_run_report": "kanban/RUNS/20261227T1730Z-run91.md",
+  "last_run": 92,
+  "last_run_at": "2026-12-27T22:32:00Z",
+  "last_run_report": "kanban/RUNS/20261227T2232Z-run92.md",
   "last_run_commits": [
     "c0dfaad (PR #91 D-148 CSP jsdelivr removal; RC re-stamped c0dfaad)",
     "e74caba (run-91 checkpoint: D-148/D-149 rows + run-86/89 header fixes)"
