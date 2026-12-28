@@ -24,7 +24,7 @@ const PRIVACY: Record<Lang, LegalStrings> = {
   en: {
     title: "Privacy Policy",
     subtitle: "How Momentum handles your data",
-    updated: "Last updated: 2026-12-25",
+    updated: "Last updated: 2026-12-28",
     draftBanner: "DRAFT — not lawyer-reviewed. Nothing here creates obligations for you.",
     sections: [
       { h: "What we collect", p: "Momentum stores what you need for shared accountability: your email address and chosen handle; the tasks, projects, and completion records you create; your connections to friends you invite or accept; and a push-notification subscription identifier if you enable notifications. Technical error reporting is currently switched off and no error reports are sent. When it is enabled, Momentum will send technical error reports (error messages, stack traces, app version, and non-identifying device or browser information) to Sentry, a service hosted in the European Union (ingest host *.ingest.sentry.io); error reports are not linked to your task content. If error reporting is enabled, this policy will be updated first. We do not run advertising or analytics trackers." },
@@ -48,7 +48,7 @@ const PRIVACY: Record<Lang, LegalStrings> = {
   ar: {
     title: "سياسة الخصوصية",
     subtitle: "كيف يتعامل «مومنتم» مع بياناتك",
-    updated: "آخر تحديث: ٢٥ ديسمبر ٢٠٢٦",
+    updated: "آخر تحديث: ٢٨ ديسمبر ٢٠٢٦",
     draftBanner: "مسودة — لم يراجعها محامٍ. لا يُنشئ أي نص هنا التزامات عليك.",
     sections: [
       { h: "ما نجمعه", p: "يخزّن «مومنتم» ما يلزم للمسؤولية المشتركة: بريدك الإلكتروني واسم المستخدم الذي تختاره؛ المهام والمشاريع وسجلات الإنجاز التي تنشئها؛ ارتباطاتك بالأصدقاء الذين تدعوهم أو تقبل دعوتهم؛ ومعرّف اشتراك الإشعارات إذا فعّلت الإشعارات. تقارير الأخطاء التقنية معطّلة حاليًا ولا تُرسل أي تقارير أخطاء. وعند تفعيلها، سيُرسل «مومنتم» تقارير أخطاء تقنية (رسائل الخطأ، آثار التتبع، إصدار التطبيق، ومعلومات غير معرِّفة عن الجهاز أو المتصفح) إلى Sentry، وهي خدمة مُستضافة في الاتحاد الأوروبي (عنوان الاستقبال *.ingest.sentry.io)؛ ولا ترتبط تقارير الأخطاء بمحتوى مهامك. وإذا تم تفعيل تقارير الأخطاء، ستُحدَّث هذه السياسة أولًا. لا نُشغّل إعلانات أو أدوات تتبع تحليلية." },
@@ -75,7 +75,7 @@ const TERMS: Record<Lang, LegalStrings> = {
   en: {
     title: "Terms of Service",
     subtitle: "The rules for using Momentum",
-    updated: "Last updated: 2026-12-24",
+    updated: "Last updated: 2026-12-28",
     draftBanner: "DRAFT — not lawyer-reviewed. Nothing here creates obligations for you.",
     sections: [
       { h: "The service", p: "Momentum is a collaborative task and habit tracker: friends co-own tasks, keep streaks, and hold each other accountable. The service is provided as is, in draft-launch state, and may change or pause while it is being finished." },
@@ -96,7 +96,7 @@ const TERMS: Record<Lang, LegalStrings> = {
   ar: {
     title: "شروط الاستخدام",
     subtitle: "قواعد استخدام «مومنتم»",
-    updated: "آخر تحديث: ٢٤ ديسمبر ٢٠٢٦",
+    updated: "آخر تحديث: ٢٨ ديسمبر ٢٠٢٦",
     draftBanner: "مسودة — لم يراجعها محامٍ. لا يُنشئ أي نص هنا التزامات عليك.",
     sections: [
       { h: "الخدمة", p: "«مومنتم» متتبع مهام وعادات تعاوني: يتقاسم الأصدقاء ملكية المهام، ويحافظون على سلاسل الإنجاز، ويحاسب بعضهم بعضًا. تُقدَّم الخدمة كما هي في حالة الإطلاق التجريبي، وقد تتغير أو تتوقف أثناء إكمالها." },

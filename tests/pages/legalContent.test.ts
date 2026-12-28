@@ -88,4 +88,24 @@ describe('legal content (D-056)', () => {
     const all = LEGAL_DOCS.privacy[lang].sections.map((s: { h: string; p: string }) => `${s.h}\n${s.p}`).join('\n');
     expect(all).not.toContain('n8n');
   });
+
+  // D-150 (run 93): one shared "Last updated" date for privacy and terms, EN + AR.
+  it.each(LANGS)('privacy and terms carry the SAME last-updated date (%s)', (lang) => {
+    expect(LEGAL_DOCS.privacy[lang].updated).toBe(LEGAL_DOCS.terms[lang].updated);
+  });
+
+  // D-150 (run 93): the support address lives in exactly ONE place.
+  // Premium.tsx must import SUPPORT_EMAIL, never redeclare the literal.
+  it('support address is single-sourced (Premium imports SUPPORT_EMAIL)', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const premiumSrc = fs.readFileSync(
+      path.resolve(__dirname, '../../src/features/pages/Premium.tsx'),
+      'utf8'
+    );
+    expect(premiumSrc).toContain('SUPPORT_EMAIL');
+    expect(premiumSrc).not.toMatch(/momentum\.pwa@gmail\.com/);
+    // The exported constant stays the real inbox.
+    expect(SUPPORT_EMAIL).toBe('momentum.pwa@gmail.com');
+  });
 });
