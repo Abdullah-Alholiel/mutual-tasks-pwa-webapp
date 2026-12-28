@@ -5,6 +5,7 @@ import { getSharedSupabaseClient } from '@/lib/supabaseClient';
 import { useDocumentLocale } from '@/hooks/useDocumentLocale';
 import { getSessionToken } from '@/lib/auth/sessionStorage';
 import { PLAN_LIMITS } from '@/lib/planLimits';
+import { SUPPORT_EMAIL } from '@/features/pages/legalContent';
 
 /**
  * Premium upgrade screen (G3, D-081).
@@ -26,7 +27,9 @@ import { PLAN_LIMITS } from '@/lib/planLimits';
  * language, dir=rtl respected while mounted (same pattern as LegalPage).
  */
 
-const PREMIUM_EMAIL = 'momentum.pwa@gmail.com';
+// One support address everywhere: imported from legalContent.ts (D-150) —
+// changing the address is now a single edit.
+const PREMIUM_EMAIL = SUPPORT_EMAIL;
 
 type PremiumState =
   | { s: 'loading' }
