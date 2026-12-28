@@ -137,6 +137,7 @@ describe('legal content (D-056)', () => {
 
     const now = Date.now();
     const MAX_AGE_MS = 45 * 24 * 60 * 60 * 1000;
+    const parsedDates: Date[] = [];
     for (const key of ['privacy', 'terms'] as const) {
       for (const lang of LANGS) {
         const raw = LEGAL_DOCS[key][lang].updated;
@@ -145,7 +146,12 @@ describe('legal content (D-056)', () => {
         expect(now - parsed.getTime(), `${key}/${lang} stale: "${raw}"`).toBeLessThanOrEqual(MAX_AGE_MS);
         // Sanity: not in the future (a typo'd year must not sail through).
         expect(parsed.getTime(), `${key}/${lang} in the future: "${raw}"`).toBeLessThanOrEqual(now);
+        parsedDates.push(parsed);
       }
     }
+    // Reviewer follow-up (run 94): EN and AR must parse to the SAME date —
+    // catches a wrong Arabic month name that string equality cannot.
+    expect(parsedDates[0].getTime()).toBe(parsedDates[1].getTime());
+    expect(parsedDates[2].getTime()).toBe(parsedDates[3].getTime());
   });
 });
