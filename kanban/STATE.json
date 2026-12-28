@@ -1,17 +1,17 @@
 {
   "phase": "P1",
   "last_run": 94,
-  "last_run_at": "2026-12-28T22:31:00Z",
+  "last_run_at": "2026-12-28T23:26:00Z",
   "last_run_report": "kanban/RUNS/20261228T2231Z-run94.md",
   "last_run_commits": [
-    "58c4c00 (PR #93 D-150: shared legal Last-updated date EN+AR + Premium imports SUPPORT_EMAIL; 3 pin tests)",
-    "5699cd6 (staging head: deploy stamp for RC re-certification; docs commits d3586ab/fa56144/6bed3ab ride along)",
-    "6bed3ab (D-151: kanban/OWNER-SITTING.md + promote line refresh)"
+    "6908d1f (PR #94 KC-35(b): freshness bound on the shared legal Last-updated date; tests-only, reviewer MERGE 0C/0I)",
+    "8f8c48b (reviewer follow-up: EN/AR parse to the SAME date)",
+    "7e217e1 (docs(kanban): run 94 — started)"
   ],
   "in_review_items": [],
   "open_blockers": 5,
   "pending_escalations": 0,
-  "notes": "Run 93 (2026-12-28 16:05-18:20Z): D-150 BUILT+MERGED (PR #93 squash 58c4c00, reviewer glm-5.3-flash MERGE 0C/0I/2 test-cosmetic MINORs) \u2014 shared legal Last-updated date 2026-12-28 EN+AR, SUPPORT_EMAIL single-sourced into Premium.tsx, 3 pin tests (vitest 445/445). D-151 BUILT (kanban/OWNER-SITTING.md 45-min sitting pack + OWNER-QUEUE promote line refreshed). Staging deployed pinned-env; RC RE-STAMPED on 5699cd6 (spaced acceptance: 3 runs needed \u2014 run1 17:49Z on the pre-docs build, runs 2+3 18:08Z/18:14Z same-commit green; engines 8/8 x2 each, aiProof workers-ai, cleanup ZERO; smoke.source=stamp). FULL smoke 45/45 post-RC. Deploy-time first pass hit the documented cold-paint warm-up flake once (11/12, re-run clean). Findings: pin extraction must match BOTH key shapes (prod bundle carries JWT eyJ\u2026, not sb_publishable_); worktree env-poison tripwire re-proven (unpinned build FAILS strict gate as designed). Promote card D-20261203-07 SAFE TO ANSWER for 5699cd6 \u2014 staging 183 ahead (74 real), prod still 6b3ab5f with the live KC-32 leave/remove bug. Next: owner sitting (OWNER-SITTING.md), then promote-time KC dispositions.",
+  "notes": "Run 94 (2026-12-28 22:31-23:26Z): KC-35(b) BUILT+MERGED (PR #94, squash 6908d1f, tests-only) — freshness pin on the shared legal Last-updated date: parses EN ISO + AR Arabic-Indic in all 4 slots, bounds ≤now and ≤45 days, RED-proven on a planted stale date; reviewer glm-5.3-flash MERGE 0C/0I/3 MINOR; reviewer follow-up adopted (EN/AR parse to the SAME date, 8f8c48b). Gates tsc 0 / vitest 446/446 / build 0 pinned-env; CI gate+gitleaks+semgrep PASS. TEST-ONLY merge → no redeploy, RC 5699cd6 stays VALID (run-63 precedent verified live: 5699cd6..staging pre-merge = heartbeats+docs only). C1: KC-30/KC-32 promote-gated re-due; KC-35(b) closed, (a) promote-gated. FULL smoke 45/45. Self-caught: sourced repo .env before one local build (env-poison, dev IP in dist) — caught by dist grep, rebuilt pinned-env clean. Promote card D-20261203-07 SAFE TO ANSWER for 5699cd6; staging 194 ahead (~82 real); prod still a639872. Lane L0/L7/L8/L10 all owner/promote-gated. Next: promote-time KC dispositions if promote lands; else board-only or Lighthouse-90 budget slot.",
   "failure_reason": null,
   "job_failed": false
 }
