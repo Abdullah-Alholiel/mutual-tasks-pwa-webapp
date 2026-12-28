@@ -108,4 +108,50 @@ describe('legal content (D-056)', () => {
     // The exported constant stays the real inbox.
     expect(SUPPORT_EMAIL).toBe('momentum.pwa@gmail.com');
   });
+
+  // KC-35(b) (run 94, reviewer follow-up on D-150): the shared "Last updated"
+  // date must stay FRESH. Equality across privacy/terms/EN/AR is pinned above;
+  // here we parse the date out of both the EN and AR strings (Arabic-Indic
+  // numerals) and bound it to within 45 days of the machine running the test.
+  // A legal page that silently stops being updated after content edits goes red.
+  it('last-updated date is fresh (within 45 days) in EN and AR', () => {
+    const MONTHS_AR: Record<string, number> = {
+      'يناير': 1, 'فبراير': 2, 'مارس': 3, 'أبريل': 4, 'مايو': 5, 'يونيو': 6,
+      'يوليو': 7, 'أغسطس': 8, 'سبتمبر': 9, 'أكتوبر': 10, 'نوفمبر': 11, 'ديسمبر': 12,
+    };
+    const fromArabicIndic = (s: string): string =>
+      s.split('').map((ch) => {
+        const code = ch.codePointAt(0) ?? 0;
+        const zero = 0x0660;
+        return code >= zero && code <= zero + 9 ? String(code - zero) : ch;
+      }).join('').trim();
+
+    const parseUpdated = (raw: string): Date => {
+      const en = raw.match(/(\d{4})-(\d{2})-(\d{2})/);
+      if (en) return new Date(Date.UTC(+en[1], +en[2] - 1, +en[3]));
+      // AR form: "آخر تحديث: ٢٨ ديسمبر ٢٠٢٦"
+      const ar = fromArabicIndic(raw).match(/(\d{1,2})\s+(\S+)\s+(\d{4})/);
+      if (ar && MONTHS_AR[ar[2]]) return new Date(Date.UTC(+ar[3], MONTHS_AR[ar[2]] - 1, +ar[1]));
+      throw new Error(`unparseable last-updated string: "${raw}"`);
+    };
+
+    const now = Date.now();
+    const MAX_AGE_MS = 45 * 24 * 60 * 60 * 1000;
+    const parsedDates: Date[] = [];
+    for (const key of ['privacy', 'terms'] as const) {
+      for (const lang of LANGS) {
+        const raw = LEGAL_DOCS[key][lang].updated;
+        const parsed = parseUpdated(raw); // throws on unparseable = pin against drift
+        expect(parsed.getTime(), `${key}/${lang} unparseable: "${raw}"`).toBeGreaterThan(0);
+        expect(now - parsed.getTime(), `${key}/${lang} stale: "${raw}"`).toBeLessThanOrEqual(MAX_AGE_MS);
+        // Sanity: not in the future (a typo'd year must not sail through).
+        expect(parsed.getTime(), `${key}/${lang} in the future: "${raw}"`).toBeLessThanOrEqual(now);
+        parsedDates.push(parsed);
+      }
+    }
+    // Reviewer follow-up (run 94): EN and AR must parse to the SAME date —
+    // catches a wrong Arabic month name that string equality cannot.
+    expect(parsedDates[0].getTime()).toBe(parsedDates[1].getTime());
+    expect(parsedDates[2].getTime()).toBe(parsedDates[3].getTime());
+  });
 });
