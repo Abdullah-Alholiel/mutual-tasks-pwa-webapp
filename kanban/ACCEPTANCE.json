@@ -1,57 +1,57 @@
 {
-  "time": "2026-12-28T17:49:48.775Z",
+  "time": "2026-12-28T18:14:46.916Z",
   "url": "https://staging.social-momentum-8zq.pages.dev",
   "engines": {
     "chromium": {
       "phase": "browser",
       "engine": "chromium",
       "url": "https://staging.social-momentum-8zq.pages.dev",
-      "time": "2026-12-28T17:48:39.165Z",
-      "projectName": "QA 2026-12-28T17:48 project",
+      "time": "2026-12-28T18:13:39.664Z",
+      "projectName": "QA 2026-12-28T18:13 project",
       "taskTitles": [
-        "QA 2026-12-28T17:48 task one",
-        "QA 2026-12-28T17:48 task rt"
+        "QA 2026-12-28T18:13 task one",
+        "QA 2026-12-28T18:13 task rt"
       ],
       "steps": [
         {
           "name": "app loads signed-out",
           "pass": true,
-          "ms": 1538
+          "ms": 1217
         },
         {
           "name": "sign in as @qa-bot (session token from DB)",
           "pass": true,
-          "ms": 1373
+          "ms": 711
         },
         {
           "name": "create a project",
           "pass": true,
-          "ms": 1246
+          "ms": 1483
         },
         {
           "name": "add a task to the project",
           "pass": true,
-          "ms": 1418
+          "ms": 1239
         },
         {
           "name": "complete the task",
           "pass": true,
-          "ms": 3280
+          "ms": 3424
         },
         {
           "name": "second tab shows the new task after refocus/refetch",
           "pass": true,
-          "ms": 2782
+          "ms": 2586
         },
         {
           "name": "delete the project via UI",
           "pass": true,
-          "ms": 4871
+          "ms": 4850
         },
         {
           "name": "AR: legal page renders Arabic with dir=rtl",
           "pass": true,
-          "ms": 268
+          "ms": 241
         }
       ],
       "crossTab": "refocus",
@@ -61,52 +61,52 @@
       "phase": "browser",
       "engine": "webkit",
       "url": "https://staging.social-momentum-8zq.pages.dev",
-      "time": "2026-12-28T17:48:58.930Z",
-      "projectName": "QA 2026-12-28T17:48 project",
+      "time": "2026-12-28T18:13:56.959Z",
+      "projectName": "QA 2026-12-28T18:13 project",
       "taskTitles": [
-        "QA 2026-12-28T17:48 task one",
-        "QA 2026-12-28T17:48 task rt"
+        "QA 2026-12-28T18:13 task one",
+        "QA 2026-12-28T18:13 task rt"
       ],
       "steps": [
         {
           "name": "app loads signed-out",
           "pass": true,
-          "ms": 1676
+          "ms": 1703
         },
         {
           "name": "sign in as @qa-bot (session token from DB)",
           "pass": true,
-          "ms": 961
+          "ms": 1148
         },
         {
           "name": "create a project",
           "pass": true,
-          "ms": 9990
+          "ms": 10169
         },
         {
           "name": "add a task to the project",
           "pass": true,
-          "ms": 3373
+          "ms": 3165
         },
         {
           "name": "complete the task",
           "pass": true,
-          "ms": 6809
+          "ms": 6301
         },
         {
           "name": "second tab shows the new task after refocus/refetch",
           "pass": true,
-          "ms": 4195
+          "ms": 4739
         },
         {
           "name": "delete the project via UI",
           "pass": true,
-          "ms": 6517
+          "ms": 6628
         },
         {
           "name": "AR: legal page renders Arabic with dir=rtl",
           "pass": true,
-          "ms": 414
+          "ms": 536
         }
       ],
       "crossTab": "refocus",
@@ -121,59 +121,59 @@
   },
   "sessionCreated": 0,
   "pass": true,
-  "commit": "d3586ab",
-  "deployedCommit": "d3586ab",
+  "commit": "5699cd6",
+  "deployedCommit": "5699cd6",
   "aiProof": {
     "pass": true,
-    "detail": "aiProof: PASS provider=workers-ai usage={\"prompt_tokens\":139,\"completion_tokens\":29,\"total_tokens\":168} desc=Review AI-generated content for accuracy and coherence by December 28, 2026, at "
+    "detail": "aiProof: PASS provider=workers-ai usage={\"prompt_tokens\":139,\"completion_tokens\":36,\"total_tokens\":175} desc=Review AI-generated content for accuracy and coherence by December 28, 2026, at "
   },
   "dueToday": {
     "pass": true,
     "facts": {
       "phase": "due-today",
       "url": "https://staging.social-momentum-8zq.pages.dev",
-      "time": "2026-12-28T17:49:37.796Z",
-      "taskTitle": "QA 2026-12-28T17:49 due-today",
+      "time": "2026-12-28T18:14:34.502Z",
+      "taskTitle": "QA 2026-12-28T18:14 due-today",
       "steps": [
         {
           "name": "sign in as @qa-bot",
           "pass": true,
-          "ms": 1470
+          "ms": 1591
         },
         {
           "name": "create a due-today project via the UI",
           "pass": true,
-          "ms": 1890
+          "ms": 3050
         },
         {
           "name": "create a due-today task",
           "pass": true,
-          "ms": 1529
+          "ms": 1583
         },
         {
           "name": "round A: revisit Home + Projects (clean cache)",
           "pass": true,
-          "ms": 1017
+          "ms": 1178
         },
         {
           "name": "round B: revisit with a stale persisted cache seeded",
           "pass": true,
-          "ms": 1218
+          "ms": 1208
         },
         {
           "name": "cleanup: delete the due-today task",
           "pass": true,
-          "ms": 3103
+          "ms": 3185
         }
       ],
-      "projectName": "QA 2026-12-28T17:49 due-today project",
+      "projectName": "QA 2026-12-28T18:14 due-today project",
       "taskDeleted": true,
       "dueTodayPass": true
     }
   },
   "smoke": {
-    "ok": false,
-    "commit": "d3586ab",
-    "source": "stamp-fail"
+    "ok": true,
+    "commit": "5699cd6",
+    "source": "stamp"
   }
 }
