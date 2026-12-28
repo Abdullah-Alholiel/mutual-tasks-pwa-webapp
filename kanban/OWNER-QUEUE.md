@@ -250,6 +250,13 @@ and strike the line by moving it to the resolved section below — never delete 
   smoke.source=stamp). **The promote card D-20261203-07 is SAFE TO ANSWER for c0dfaad.** Honest
   count (D-149 prestate): 169 total / 68 real (excl. heartbeats). Rider checks at the promote:
   KC-24/26/29/30/31 as listed above. Owner-only: PR staging→main.
+  **SUPERSEDED run 93 (2026-12-28): the RC is RE-STAMPED on staging head 58c4c00** (PR #93 merged,
+  D-150 shared legal dates + single-sourced SUPPORT_EMAIL; deployed pinned-env, deploy smoke 12/12
+  on re-run — first pass hit the documented cold-paint warm-up flake 11/12, spaced acceptance ×2 +
+  RC stamp = this run's close-out). **The promote card D-20261203-07 is SAFE TO ANSWER for 58c4c00.**
+  Honest count (D-149 prestate): 183 total / 74 real (excl. heartbeats). Not in it yet: **005/004
+  not applied on prod**. Rider checks at the promote: KC-24/26/29/30/31/32/33 as listed above.
+  One-page owner sitting pack: kanban/OWNER-SITTING.md (D-151). Owner-only: PR staging→main.
 
 - automated close-out 2026-12-24T17:30Z: run 84 died mid-run; report 20261223T2231Z-run84.md had , repo signals STATE_BEHIND_COMMITS(state=83, commits_mention=[84]); informational, no owner decision needed
 
