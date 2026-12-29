@@ -22,8 +22,8 @@
 #
 # Usage:
 #   scripts/build-pinned.sh
-#   RED_PROOF=1 scripts/build-pinned.sh   # poison the env on purpose (red proof):
-#                                         # sources repo .env first, expects FAIL
+#   RED_PROOF=1 scripts/build-pinned.sh   # export dev poison AFTER the pins
+#                                         # (run-94 class); expects FAIL
 
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
@@ -40,10 +40,12 @@ if ! git diff --quiet || ! git diff --cached --quiet; then
   die "refuses a dirty tree — commit or stash first (shared-checkout discipline)"
 fi
 
-# ── red-proof hook: source repo .env BEFORE pinning (the run-94 bug class) ──
+# ── red-proof hook: the poison itself is exported AFTER the pin exports below
+#    (vite merges process.env over everything — an exported dev value is the
+#    exact run-94 class; sourcing repo .env alone would be silently overwritten
+#    by the pins and never go red). Early RED_PROOF=1 just validates the flag.
 if [ "${RED_PROOF:-}" = "1" ]; then
-  log "RED_PROOF=1 — sourcing repo .env first (poisoned build on purpose; this run must FAIL)"
-  set -a; . "$REPO_ROOT/.env"; set +a
+  log "RED_PROOF=1 requested — dev poison will be exported after the pin exports"
 fi
 
 # ── read the public client config from the live deployed bundle ─────────────
@@ -75,9 +77,19 @@ fp() {
 }
 log "pins: url=$PIN_URL key=$(fp "$PIN_KEY")"
 
-# ── export the pins (highest precedence — beats any repo .env value) ────────
-export VITE_SUPABASE_URL="$PIN_URL"
-export VITE_SUPABASE_ANON_KEY="$PIN_KEY"
+# ── RED-PROOF POISON: export the DEV values AFTER the pin exports (vite merges
+# process.env over everything, so an exported dev value wins — the exact run-94
+# bug class). The pins above are then overwritten and the dist grep must catch
+# the poisoned build and exit non-zero. ──────────────────────────────────────
+if [ "${RED_PROOF:-}" = "1" ]; then
+  export VITE_SUPABASE_URL="http://145.241.109.213:8001"
+  export VITE_SUPABASE_ANON_KEY="sb_publishable_redproof_poison"
+  log "RED_PROOF poison exported (dev IP :8001 + publishable test key) — the gates below must FAIL this build"
+else
+  # ── export the pins (highest precedence — beats any repo .env value) ──────
+  export VITE_SUPABASE_URL="$PIN_URL"
+  export VITE_SUPABASE_ANON_KEY="$PIN_KEY"
+fi
 # D-052 pin (public value). Not otherwise set here — a build that needs the
 # OneSignal id without it is a deploy-path build (use deploy-pages-preview.sh).
 export VITE_ONESIGNAL_APP_ID="fa9620b0-7c86-49c0-a7e5-1430e32a923d"
