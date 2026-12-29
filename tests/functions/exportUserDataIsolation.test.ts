@@ -61,9 +61,6 @@ function makeAdmin() {
         const q: { table: string; filters: { col: string; val: unknown }[]; or?: string } = { table, filters: [] };
         queries.push(q);
         const payload = () => {
-            if (errorTable === table) {
-                return { data: [{ __force_error: true }], error: { code: errorCode, message: `relation "public.${table}" does not exist` } };
-            }
             const rows = (tableRows[table] ?? []).filter((r) => matchesFilters(table, r));
             return { data: rows, error: null };
         };
@@ -153,14 +150,9 @@ const ROWS: Record<string, Record<string, unknown>[]> = {
     ],
 };
 
-let errorTable: string | null = null;
-let errorCode = '42P01';
-
 beforeEach(() => {
     verifyMock.mockReset();
     queries.length = 0;
-    errorTable = null;
-    errorCode = '42P01';
     userRow = { id: 7, name: 'Caller', handle: 'caller', email: 't@x.test', is_premium: false, user_id: 7 };
     tableRows = JSON.parse(JSON.stringify(ROWS));
 });
@@ -171,7 +163,6 @@ describe('export-user-data caller isolation (D-153)', () => {
         const res = await call(mkEvent());
         expect(res.statusCode).toBe(200);
         const body = JSON.parse(res.body);
-        console.log('DEBUG BODY', res.body.slice(0, 800));
 
         expect(body.account.id).toBe(7);
         expect(body.account.email).toBe('t@x.test');
@@ -191,10 +182,10 @@ describe('export-user-data caller isolation (D-153)', () => {
         // — the same fields any signed-in user can look up per the privacy
         // policy), so only foreign PRIVATE markers are asserted absent.
         const raw = res.body;
-        expect(raw).not.toContain('"id":22');
-        expect(raw).not.toContain('T-theirs');
-        expect(raw).not.toContain('theirs@x.test');
         expect(raw).not.toContain('"xp":999');
+        expect(raw).not.toContain('twelve@x.test');
+        expect(raw).not.toContain('T-theirs');
+        expect(raw).not.toContain('"id":22');
     });
 
     it('200: friends arrays carry only the caller\'s friendships (both directions)', async () => {
