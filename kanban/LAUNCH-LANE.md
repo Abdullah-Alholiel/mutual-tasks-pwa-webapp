@@ -222,13 +222,15 @@ production outranks the lane.
       UPDATE 2026-12-10 run 59: RC RE-STAMPED on 2481e2d content (certified HEAD 6694376) —
       staged acceptance 22:34Z + 22:49Z green (engines 8/8 ×2, cleanup ZERO, aiProof workers-ai
       PASS) + fresh full smoke 12/12 + SMOKE_OK=1 final run → RELEASE-CANDIDATE.md regenerated
-      22:52Z. Promote card D-20261203-07 answerable for 2481e2d; tick stays gated on the
+      22:52Z. Promote card answerable for 2481e2d (id corrected run 97/D-154: the open card is
+      D-20261222-05, default Not yet — D-20261203-07 was DONE 2026-12-17); tick stays gated on the
       owner-approved promote (same precedent as L0/L10).
       UPDATE 2026-12-22 run 82: RC RE-STAMPED on 063e98f — first deploy since PR #84
       (the email-match removal) rode staging. Pinned-env deploy + smoke 12/12, spaced
       acceptance ×2 green (22:34Z + 22:45Z, engines 8/8 ×2, due-today 6/6 ×2, cleanup
-      ZERO, aiProof workers-ai PASS). Promote card D-20261203-07 answerable for
-      **063e98f**; tick stays gated on the owner-approved promote. staging-ahead=95.
+      ZERO, aiProof workers-ai PASS). Promote card answerable for
+      **063e98f** (id corrected run 97/D-154: open card = D-20261222-05, default Not yet;
+      D-20261203-07 DONE 2026-12-17); tick stays gated on the owner-approved promote. staging-ahead=95.
       Promote card is SAFE TO ANSWER for 063e98f.
       UPDATE 2026-12-11 run 60: RC RE-STAMPED on 7753a7f (spaced 17:59Z + 18:11Z green, engines
       8/8 both, cleanup ZERO, aiProof workers-ai PASS) — and the run-59 SMOKE_OK runner gap is
@@ -361,7 +363,11 @@ production outranks the lane.
       owner's soft-launch input; it decides nothing.
 
 - [ ] L12 · ADDED run 48 (D-112, D-20261205-06): unbuilt worker-request backlog, oldest first,
-      with size budget D-20261116-18. Build AFTER the merge hold lifts (D-20261203-07 or
+      (L4d UPDATE 2026-12-30 run 97: promote-card id corrected — that card is DONE
+      (2026-12-17, PR #71); the open promote card is **D-20261222-05** (default Not yet, RC
+      5699cd6).) Build AFTER the merge hold lifts (merge hold EXPIRED 2026-12-06 — no card gate
+      applies today; historical refs to D-20261203-07 in this and older rows are that DONE
+      card, run 97/D-154) or
       2026-12-06 — hold EXPIRED 2026-12-06, post-hold batch merged in run 52): D-20261203-10
       (email lock-down D-20261203-09's deploy leg — the run-48 PR carries the smoke-side fix),
       D-20261202-18, D-20261202-09, D-20261202-06. D-108 part 2
@@ -394,7 +400,7 @@ production outranks the lane.
       path). Gates re-verified (tsc 0, vitest 343/343, build 0), CI green, staging deployed
       pinned-env, full smoke 45/45, spaced acceptance ×2 green (engines 8/8 ×2, cleanup ZERO,
       aiProof PASS), RC RE-STAMPED on 927eef3 (smoke.source=stamp). KC-15 closed ok. Promote
-      card D-20261203-07 answerable for 927eef3.
+      card answerable for 927eef3 (id corrected run 97/D-154: open card = D-20261222-05).
       UPDATE 2026-12-12 run 63: **SEMGREP TEST FLAKE FIXED** (PR #65, squash 7b31d65,
       review-fix commit d126155) — semgrepRedProof now scans the fixture tree ONCE in
       beforeAll (6 subprocesses → 2; 16.3s → 4.9s) with explicit 180s timeouts on the hook

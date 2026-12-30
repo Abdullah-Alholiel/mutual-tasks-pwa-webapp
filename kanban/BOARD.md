@@ -225,7 +225,9 @@ AI limits owner-only · Level A until P3 conditions met.
   all blocked on owner actions). Housekeeping run: spaced acceptance green (17:40Z on the
   ee08945-head deploy + 18:03Z on the 901e490 deploy, engines 8/8 both, cleanup ZERO,
   aiProof workers-ai PASS, SMOKE_OK=1) -> RELEASE-CANDIDATE.md regenerated on 901e490.
-  The promote card D-20261203-07 is SAFE TO ANSWER for **901e490**. KC-9 re-disposition
+  (2026-12-30 run 97, D-154: the id below is stale — D-20261203-07 is DONE (2026-12-17, PR
+  #71); the open promote card is D-20261222-05 (default Not yet, RC 5699cd6). Historical
+  run summaries kept verbatim.) The promote card D-20261203-07 is SAFE TO ANSWER for **901e490**. KC-9 re-disposition
   (promote still pending), KC-11 ok (live bundle greps 0 Sentry DSN prod+staging; scrubber
   risk accepted), KC-12 ok (004 policy stack verified safe for self-leave),
   KC-13 opened (promote-time release-verify + probe checks). Staging deploys: ee08945 +
@@ -238,7 +240,8 @@ AI limits owner-only · Level A until P3 conditions met.
   deploy-time smoke 11/12 = documented cold-paint warm-up flake, re-run 12/12 + full 45/45.
   Spaced acceptance ×2 green (17:41:54Z + 17:44:26Z, engines 8/8 ×2, cleanup ZERO, aiProof
   workers-ai PASS) → RELEASE-CANDIDATE.md regenerated on 927eef3, smoke.source=stamp.
-  Promote card D-20261203-07 SAFE TO ANSWER for **927eef3**. KC-15 closed ok; KC-13
+  (2026-12-30 run 97, D-154: id stale — open promote card is D-20261222-05 (default Not
+  yet, RC 5699cd6); D-20261203-07 DONE 2026-12-17.) Promote card D-20261203-07 SAFE TO ANSWER for **927eef3**. KC-15 closed ok; KC-13
   re-dispositioned (promote-pending legs). Found: semgrepRedProof F2 vitest flake identified
   (semgrep subprocess timeout under load; test-only fix queued). staging-ahead=199.
   Report: kanban/RUNS/20261212T1732Z-run62.md

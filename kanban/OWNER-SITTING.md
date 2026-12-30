@@ -89,4 +89,4 @@ What slips if skipped: C6 (legal review) stays open; the launch-readiness score 
 - KC dispositions for every promote-gated row (24/26/29/30/31/32/33 + KC-13 legs) with live
   evidence.
 - RC re-stamp only if app code changes; otherwise the promoted SHA is the RC.
-- Board + STATE updated; promote card D-20261203-07 moved to Resolved with the promote SHA.
+- Board + STATE updated; promote card moved to Resolved with the promote SHA (the open card is D-20261222-05; the D-20261203-07 id here is stale — DONE 2026-12-17, run 97/D-154).
