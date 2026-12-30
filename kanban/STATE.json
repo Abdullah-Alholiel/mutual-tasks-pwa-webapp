@@ -1,16 +1,16 @@
 {
   "phase": "P1",
-  "last_run": 96,
-  "last_run_at": "2026-12-29T22:31:17Z",
-  "last_run_report": "kanban/RUNS/20261229T2231Z-run96.md",
+  "last_run": 97,
+  "last_run_at": "2026-12-30T17:31:41Z",
+  "last_run_report": "kanban/RUNS/20261230T1731Z-run97.md",
   "last_run_commits": [
-    "345a150 (PR #95 MERGED: D-152 build-pinned.sh + D-153 export-user-data isolation tests — built run 95, reconciled+verified run 96)",
-    "2b2ba01 (docs(kanban): run 96 started — recovers run-95 untracked leftovers)"
+    "345a150 (PR #95 MERGED: D-152 build-pinned.sh + D-153 export-user-data isolation tests \u2014 built run 95, reconciled+verified run 96)",
+    "2b2ba01 (docs(kanban): run 96 started \u2014 recovers run-95 untracked leftovers)"
   ],
   "in_review_items": [],
   "open_blockers": 5,
   "pending_escalations": 0,
-  "notes": "Run 96 (2026-12-29 22:31-23:31Z): RECONCILED dead run 95 — its PR #95 (lane/run95-build-pinned) was OPEN with BOTH worker requests (D-152 build-pinned.sh scripts-only + D-153 export-user-data caller-isolation tests, 6 tests) and CI green. Run 96 did NOT rebuild (open-PR doctrine): verified instead — isolation tests 6/6 green, RED-proven on a planted notifications .eq(user_id) break (3 FAIL incl exact-filter assert), handler confirmed correct (session-derived userId, eq per table; 401 legs in D-082 suite) -> NO code change, as briefed. Reviewer glm-5.3-flash MERGE 0C/0I/3 MINOR. Merged squash 345a150; local lane branch + 2 stale worktrees removed; 0 open PRs. Gates on merged head: tsc 0, vitest 452/452 (49 files, +6 new), build-pinned.sh GREEN exit 0 (bundle gate + poison grep clean), RED_PROOF=1 exit 1 (bundle-config gate FAILS poison) — fresh red+green on THIS run. Full smoke 45/45. SCRIPTS+TESTS-ONLY merge (kanban/docs/scripts/tests paths only) -> RC 5699cd6 stays VALID (run-63 precedent, verified: zero app-code commits 5699cd6..staging; live version.json commit=5699cd6). C1: KC-30/KC-32 promote-gated re-due (prod unchanged). Mirror cards t_ffc62faf (D-152) + t_0440760d (D-153) created with proof comments. Staging 212 ahead (~90 real). Prod still a639872; promote card D-20261203-07 SAFE TO ANSWER for 5699cd6. Lane L0/L7/L8/L10 remain owner/promote-gated. Next: promote-time KC dispositions if promote lands; else next worker request or board-only.",
+  "notes": "Run 96 (2026-12-29 22:31-23:31Z): RECONCILED dead run 95 \u2014 its PR #95 (lane/run95-build-pinned) was OPEN with BOTH worker requests (D-152 build-pinned.sh scripts-only + D-153 export-user-data caller-isolation tests, 6 tests) and CI green. Run 96 did NOT rebuild (open-PR doctrine): verified instead \u2014 isolation tests 6/6 green, RED-proven on a planted notifications .eq(user_id) break (3 FAIL incl exact-filter assert), handler confirmed correct (session-derived userId, eq per table; 401 legs in D-0",
   "failure_reason": "",
   "job_failed": false
 }
