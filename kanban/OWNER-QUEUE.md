@@ -264,3 +264,5 @@ and strike the line by moving it to the resolved section below — never delete 
 - automated close-out 2026-12-26T22:31Z: run 89 died mid-run; report 20261226T1731Z-run89.md had SECTIONS_IN_PROGRESS, REPORT_SHORT(<15 lines), repo signals none; informational, no owner decision needed
 
 - automated close-out 2026-12-29T22:30Z: run 95 died mid-run; report 20261229T1732Z-run95.md had SECTIONS_IN_PROGRESS, REPORT_SHORT(<15 lines), repo signals none; informational, no owner decision needed
+
+- run 97 (2026-12-30) · KC-28a escalation (owner, ~1 min, Settings click): Dependabot has opened ZERO PRs in ~2.5 weeks since .github/dependabot.yml landed (PR #86, run 91 checked, run 97 re-checked — gh search author:app/dependabot empty). Most likely cause: the repo's Dependabot/vulnerability-alerts toggle is OFF (factory cannot see Settings; alerts API = 403 with our PAT). Please check Settings → Code security → Dependency graph + Dependabot alerts / version updates are enabled. If they are ON and it still does nothing, say so and the factory will investigate the config file · D-140 (KC-28 leg a), re-due 2027-01-06
