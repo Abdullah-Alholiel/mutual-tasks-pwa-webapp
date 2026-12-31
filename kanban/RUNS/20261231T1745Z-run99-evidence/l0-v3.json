@@ -1,0 +1,14 @@
+[
+ {
+  "phase": "repeat-visit-1",
+  "sign_in_visible_after_s": 0.18,
+  "final_state": "visible",
+  "sw": "controlled"
+ },
+ {
+  "phase": "repeat-visit-2",
+  "sign_in_visible_after_s": 0.17,
+  "final_state": "visible",
+  "sw": "controlled"
+ }
+]

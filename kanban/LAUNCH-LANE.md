@@ -16,6 +16,15 @@ production outranks the lane.
 
 - [ ] L0 · Sign-in screen is INVISIBLE on a real iPhone (owner, iOS 26.6 Safari, 2026-11-13: "plain
       dark blue, nothing loads"; the phone did load the code and its database calls returned 200).
+      UPDATE 2026-12-31 run 99: NOT REPRODUCED on current staging build — chromium 390x844
+      (Webkit OS libs absent on this VPS, so weaker engine than the owner's Safari): cold visit
+      AND SW-controlled repeat visits both show the Sign-in trigger fully visible in ~0.18 s,
+      page paints complete (screenshots /tmp/l0-run99/, archived evidence in the run-99 report).
+      The 11-13 report predates the Netlify→Pages cutover and many bundle changes. NOTE: a real
+      iOS Safari repro stays owner-device-only — if the owner still sees a blank dark-blue
+      screen on the CURRENT staging URL, the next step is his Safari version + a screenshot;
+      otherwise this row is a candidate to close as stale-at-the-promote (dev-only re-check
+      then).
       Evidence from Claude's Safari-family test (Playwright WebKit in the
       `mcr.microsoft.com/playwright:v1.62.1-noble` container): the page text is in the DOM but its
       framer-motion wrappers sit at opacity 0 / 0.002 while the service worker installs and
