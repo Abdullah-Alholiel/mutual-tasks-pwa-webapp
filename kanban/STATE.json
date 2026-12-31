@@ -4,13 +4,15 @@
   "last_run_at": "2026-12-31T17:45:00Z",
   "last_run_report": "kanban/RUNS/20261231T1745Z-run99.md",
   "last_run_commits": [
-    "4dd6170 (D-154 stale promote-card id fixed across BOARD/LANE/KC/DECISIONS/OWNER-SITTING + D-155 run-96 attribution correction \u2014 docs-only)",
-    "4d78b5a (D-154/D-155 DONE in ledger, D-156 Riyadh resolved in OWNER-QUEUE, KC-37 legal-pin expiry, KC-28a Dependabot owner ask)"
+    "671024e (L0 investigation: NOT REPRODUCED on current staging + evidence dir + lane update)",
+    "f3e84da (D-157/D-158 DONE: factory-loop skill wiring, OWNER-SITTING RC pointer fix, Dependabot cause branch-not-Settings)",
+    "aa7735b (C1 dispositions: all 10 due KC rows — promote-gated rows re-due to promote/apply dates)",
+    "64f8988 (run 99 started — checkpoint-first; run-98 leftover D-157/D-158 ledger rows committed verbatim)"
   ],
   "in_review_items": [],
-  "open_blockers": 5,
+  "open_blockers": 3,
   "pending_escalations": 0,
-  "notes": "Run 97 (2026-12-30 17:31-18:26Z): DOCS-ONLY run. Small worker requests first: D-154 (stale promote card id D-20261203-07 -> open card D-20261222-05 fixed in BOARD/LANE/KC/DECISIONS/OWNER-SITTING; skill line added to factory-loop) + D-155 (KC-37: legal freshness pin expires 2027-02-11; run-96 attribution corrected - build-pinned.sh came via checkpoint 2b2ba01, PR #95 squash holds tests only). D-156 Riyadh resolved from owner answer (keep text, no change). All 6 due KC rows dispositioned: KC-31 verified live (12-28 weekly main gitleaks RED = exactly the 6 known fingerprints, .gitleaksignore rides at promote); KC-28a Dependabot dead 2.5 wks -> new OWNER-QUEUE ask (Settings toggle, owner 1 min). RC 5699cd6 re-verified VALID (0 bundle commits since, live version.json matches). Full smoke 45/45. Commits 9893d07/4dd6170/4d78b5a, all docs paths. staging 219 ahead (~90 real); prod still a639872; promote card D-20261222-05 open, sitting due 12-31. Next: promote-time dispositions if promote lands; else re-certify RC (spaced acceptance) before owner answers, then L7 remainder.",
-  "failure_reason": "run 98 died mid-run: report had SECTIONS_IN_PROGRESS, repo signals none (automated close-out 2026-12-31T17:30Z)",
-  "job_failed": true
+  "notes": "Run 99 (2026-12-31 17:45-18:20Z): BOARD-ONLY docs/skill run, promote-freeze active (D-157). C1: all 10 due KC rows dispositioned (6 were stale re-fires from run 97 — due cells now 'after the promote/apply'); KC-24/28/29/35 re-verified with fresh evidence (probe selector drift 0; tsc tests exit 0; legalContent 24/24). D-157 DONE: factory-loop skill carries RUN-CLOSEOUT WIRING + PROMOTE-FREEZE RULE + dead-run pick order. D-158 DONE: OWNER-SITTING promote pointer fixed to RC 5699cd6; Dependabot cause CONFIRMED branch-not-Settings (config rides the promote; owner Settings click retracted). L0 investigation: NOT REPRODUCED on current staging (chromium cold + SW-repeat visits paint, sign-in visible ~0.18s; evidence kanban/RUNS/20261231T1745Z-run99-evidence/; WebKit libs absent on VPS so iOS Safari confirm stays owner-device). RC 5699cd6 re-verified VALID (live version.json matches, 0 bundle commits since stamp, 3 days old). Full smoke 45/45; CI green on all pushed heads. Commits 64f8988/aa7735b/f3e84da/671024e, docs paths only. staging 235 ahead (96 real); prod still 6b3ab5f; promote card D-20261222-05 open (sitting due 2027-01-03) — the ONE owner action that clears 7 KC rows + the live leave/remove fix. Next: promote-time dispositions if promote lands; else freeze holds (docs/tests only).",
+  "failure_reason": null,
+  "job_failed": false
 }
