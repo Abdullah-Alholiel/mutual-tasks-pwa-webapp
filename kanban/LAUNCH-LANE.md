@@ -441,6 +441,13 @@ production outranks the lane.
       factory work is COMPLETE; the remaining leg is the owner deploy card only.
       D-20261202-18/D-20261202-09 remainders are closed per earlier updates; D-20261202-06
       follow-ups (Lighthouse-90) noted above.
+      UPDATE 2026-12-31 run 100 (git-branch hygiene, freeze-safe — no src/): 64 stale lane/*
+      REMOTE branches deleted (each verified to carry a MERGED PR via gh pr list --state
+      merged, 0 open PRs — squash-merge means content already lives on staging); 14 more were
+      already auto-deleted by GitHub; remote lane count now 0. 20 stale LOCAL lane branches
+      deleted. ~/worktrees/momentum/run22-acceptance residue is root-owned docker-run
+      artifacts outside git — rm denied without sudo, left in place (harmless orphans).
+      lane/run98-pii worktree + branch KEPT PARKED per D-157 until the promote answer.
 
 ## Growth lane (owner 2026-11-16; build AFTER L5 access rules, except G1 which may ride any run)
 
