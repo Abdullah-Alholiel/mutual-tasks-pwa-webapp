@@ -21,9 +21,9 @@ second screen. Nothing below touches the factory lane; all commands run on the V
 - Check staging on your phone: https://staging.social-momentum-8zq.pages.dev
   Sign in, look at the legal pages (/privacy, /terms — dates now read 2026-12-28), the premium
   screen, a project. If it looks right, say "go" in chat.
-- RC certified on staging head **58c4c00** (this sitting pack supersedes the stale c0dfaad
-  references; RELEASE-CANDIDATE.md is re-stamped after every app-code merge — see the newest
-  kanban/RUNS report). Real commits riding the promote: **74 real** (183 total, excl.
+- RC certified on staging head **5699cd6** (corrected 2026-12-31 per D-158 — 58c4c00 was a
+  stale pointer; RELEASE-CANDIDATE.md is re-stamped after every app-code merge — see the newest
+  kanban/RUNS report). Real commits riding the promote: **96 real** (235 total, excl.
   monitoring heartbeats, D-149 count). Not in it yet: **005/004 not applied on prod**.
 - Claude reviews the change summary, this profile merges the staging→main PR, deploys Pages
   production with the pinned-env build, runs the full smoke, and reports back. You never push
