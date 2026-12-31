@@ -11,6 +11,6 @@
   "open_blockers": 5,
   "pending_escalations": 0,
   "notes": "Run 97 (2026-12-30 17:31-18:26Z): DOCS-ONLY run. Small worker requests first: D-154 (stale promote card id D-20261203-07 -> open card D-20261222-05 fixed in BOARD/LANE/KC/DECISIONS/OWNER-SITTING; skill line added to factory-loop) + D-155 (KC-37: legal freshness pin expires 2027-02-11; run-96 attribution corrected - build-pinned.sh came via checkpoint 2b2ba01, PR #95 squash holds tests only). D-156 Riyadh resolved from owner answer (keep text, no change). All 6 due KC rows dispositioned: KC-31 verified live (12-28 weekly main gitleaks RED = exactly the 6 known fingerprints, .gitleaksignore rides at promote); KC-28a Dependabot dead 2.5 wks -> new OWNER-QUEUE ask (Settings toggle, owner 1 min). RC 5699cd6 re-verified VALID (0 bundle commits since, live version.json matches). Full smoke 45/45. Commits 9893d07/4dd6170/4d78b5a, all docs paths. staging 219 ahead (~90 real); prod still a639872; promote card D-20261222-05 open, sitting due 12-31. Next: promote-time dispositions if promote lands; else re-certify RC (spaced acceptance) before owner answers, then L7 remainder.",
-  "failure_reason": "",
-  "job_failed": false
+  "failure_reason": "run 98 died mid-run: report had SECTIONS_IN_PROGRESS, repo signals none (automated close-out 2026-12-31T17:30Z)",
+  "job_failed": true
 }
