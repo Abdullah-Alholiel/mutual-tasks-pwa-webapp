@@ -1,16 +1,16 @@
 {
   "phase": "P1",
-  "last_run": 101,
-  "last_run_at": "2027-01-01T17:32:00Z",
-  "last_run_report": "kanban/RUNS/20270101T1732Z-run101.md",
+  "last_run": 102,
+  "last_run_at": "2027-01-01T22:31:00Z",
+  "last_run_report": "kanban/RUNS/20270101T2230Z-run102.md",
   "last_run_commits": [
-    "3dc197f (run 101 started — checkpoint-first; D-159 docs-only)",
-    "4f82944 (run 101 — D-159 DONE: KC-38, OWNER-SITTING counts, promote riders, KC-33 row repair)"
+    "3dc197f (run 101 started \u2014 checkpoint-first; D-159 docs-only)",
+    "4f82944 (run 101 \u2014 D-159 DONE: KC-38, OWNER-SITTING counts, promote riders, KC-33 row repair)"
   ],
   "in_review_items": [],
   "open_blockers": 3,
   "pending_escalations": 0,
-  "notes": "Run 101 (2027-01-01 17:32-17:36Z, ~4 min): docs-only worker run under the D-157 promote-freeze. D-159 DONE (3dc197f + 4f82944, kanban paths only — RC 5699cd6 untouched, still VALID): (1) default branch = main carries ALL 5 workflows incl. uptime-probe, schedule green 2h cadence on main (latest 53138192343 success 01-01) → KC-38 opened, F10/L9 MET (probe reached main via the 12-17 promote PR #71). (2) OWNER-SITTING counts refreshed 96→105 real / 235→253 total; stale 3G/1Y/2R score re-labeled as the 2026-11-23 reading. (3) 005 line-25 'netlify function' comment + missing HSTS in public/_headers recorded as promote-time riders, NOT edited (freeze). BONUS repair: KC-33 row was glued onto KC-32's line (12-28 edit damage, invisible to the C1 parser) — split; KC-9..KC-38 now parse one-per-line. Quick smoke 29/29 PASS; self-audit CLEAN; 0 open PRs; probe glm-5.3-flash 200. Promote card D-20261222-05 STILL the one owner action (since 12-22). Lane items L0/L7/L8/L10/L12 all promote/owner-gated — no lane tick; next eligible work under the freeze is docs/tests only (candidates: KC-37 legal-date bump due 02-04; verify L7 semgrep enforcing flip is fully recorded).",
+  "notes": "Run 101 (2027-01-01 17:32-17:36Z, ~4 min): docs-only worker run under the D-157 promote-freeze. D-159 DONE (3dc197f + 4f82944, kanban paths only \u2014 RC 5699cd6 untouched, still VALID): (1) default branch = main carries ALL 5 workflows incl. uptime-probe, schedule green 2h cadence on main (latest 53138192343 success 01-01) \u2192 KC-38 opened, F10/L9 MET (probe reached main via the 12-17 promote PR #71). (2) OWNER-SITTING counts refreshed 96\u2192105 real / 235\u2192253 total; stale 3G/1Y/2R score re-labeled as the 2026-11-23 reading. (3) 005 line-25 'netlify function' comment + missing HSTS in public/_headers recorded as promote-time riders, NOT edited (freeze). BONUS repair: KC-33 row was glued onto KC-32's line (12-28 edit damage, invisible to the C1 parser) \u2014 split; KC-9..KC-38 now parse one-per-line. Quick smoke 29/29 PASS; self-audit CLEAN; 0 open PRs; probe glm-5.3-flash 200. Promote card D-20261222-05 STILL the one owner action (since 12-22). Lane items L0/L7/L8/L10/L12 all promote/owner-gated \u2014 no lane tick; next eligible work under the freeze is docs/tests only (candidates: KC-37 legal-date bump due 02-04; verify L7 semgrep enforcing flip is fully recorded).",
   "failure_reason": null,
   "job_failed": false
 }
