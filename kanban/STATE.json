@@ -4,13 +4,13 @@
   "last_run_at": "2027-01-01T17:32:00Z",
   "last_run_report": "kanban/RUNS/20270101T1732Z-run101.md",
   "last_run_commits": [
-    "43fae1f (run 100 started — checkpoint-first; promote-freeze D-157 active)",
-    "e2bfa79 (lane branch hygiene: 64 remote + 20 local stale lane/* branches deleted, all PR-merged; run98-pii stays parked)"
+    "3dc197f (run 101 started — checkpoint-first; D-159 docs-only)",
+    "4f82944 (run 101 — D-159 DONE: KC-38, OWNER-SITTING counts, promote riders, KC-33 row repair)"
   ],
   "in_review_items": [],
   "open_blockers": 3,
   "pending_escalations": 0,
-  "notes": "Run 100 (2026-12-31 22:32-22:46Z): freeze-safe git-hygiene run. RC 5699cd6 re-verified VALID (0 src commits since stamp; live version.json matches). 78 stale remote lane/* branches audited — all carried MERGED PRs, 0 open PRs — 64 deleted this run + 14 already auto-deleted by GitHub = 0 lane/ refs remain on origin; 20 stale local lane branches deleted; lane/run98-pii worktree+branch KEPT PARKED (D-157). run22-acceptance worktree residue root-owned, left in place (escalated deletion owner-only). Full smoke 45/45 PASS. Probe glm-5.3-flash 200. staging 243 ahead (102 real); promote card D-20261222-05 STILL the one owner action (sitting since 12-22; pack due 12-31). Next: if promote lands -> promotion flow + 7 KC dispositions + unpark run-98 PII slice; else freeze holds.",
+  "notes": "Run 101 (2027-01-01 17:32-17:36Z, ~4 min): docs-only worker run under the D-157 promote-freeze. D-159 DONE (3dc197f + 4f82944, kanban paths only — RC 5699cd6 untouched, still VALID): (1) default branch = main carries ALL 5 workflows incl. uptime-probe, schedule green 2h cadence on main (latest 53138192343 success 01-01) → KC-38 opened, F10/L9 MET (probe reached main via the 12-17 promote PR #71). (2) OWNER-SITTING counts refreshed 96→105 real / 235→253 total; stale 3G/1Y/2R score re-labeled as the 2026-11-23 reading. (3) 005 line-25 'netlify function' comment + missing HSTS in public/_headers recorded as promote-time riders, NOT edited (freeze). BONUS repair: KC-33 row was glued onto KC-32's line (12-28 edit damage, invisible to the C1 parser) — split; KC-9..KC-38 now parse one-per-line. Quick smoke 29/29 PASS; self-audit CLEAN; 0 open PRs; probe glm-5.3-flash 200. Promote card D-20261222-05 STILL the one owner action (since 12-22). Lane items L0/L7/L8/L10/L12 all promote/owner-gated — no lane tick; next eligible work under the freeze is docs/tests only (candidates: KC-37 legal-date bump due 02-04; verify L7 semgrep enforcing flip is fully recorded).",
   "failure_reason": null,
   "job_failed": false
 }
