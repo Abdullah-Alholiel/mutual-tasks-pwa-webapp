@@ -23,7 +23,7 @@ second screen. Nothing below touches the factory lane; all commands run on the V
   screen, a project. If it looks right, say "go" in chat.
 - RC certified on staging head **5699cd6** (corrected 2026-12-31 per D-158 — 58c4c00 was a
   stale pointer; RELEASE-CANDIDATE.md is re-stamped after every app-code merge — see the newest
-  kanban/RUNS report). Real commits riding the promote: **96 real** (235 total, excl.
+  kanban/RUNS report). Real commits riding the promote: **105 real** (253 total, excl.
   monitoring heartbeats, D-149 count). Not in it yet: **005/004 not applied on prod**.
 - Claude reviews the change summary, this profile merges the staging→main PR, deploys Pages
   production with the pinned-env build, runs the full smoke, and reports back. You never push
@@ -43,6 +43,13 @@ TL;DR of the sequence (the runbook is the authority; use it, not this summary):
 3. Apply `APPLY_004v3_004x_004y.sql` (one transaction, lock_timeout 5 s) → `NOTIFY pgrst 'reload schema'` → policy count must read 44.
 4. Probes: full smoke + release smoke + signed-out reads empty + your real-phone check (owner AND member).
 5. Apply `005_premium_interest.sql` (additive) → reload schema.
+
+Riders (docs-only notes, recorded run 101 per D-159 leg 3 — edit in a LATER PR, not now):
+- `database/vps-migration/005_premium_interest.sql` line 25 comment still says "(netlify
+  function)" — stale wording only, the function is `functions/api/premium-interest`; harmless
+  to the SQL itself, fix in a routine docs PR after the promote freeze lifts.
+- `public/_headers` carries NO Strict-Transport-Security line — HSTS can be added as a rider
+  to the next src/-allowed PR (freeze holds it out today).
 
 What slips if skipped: the live leave/remove bug (KC-32 — members currently cannot leave a
 project on production; fix is already in the code riding the promote), scoped RLS stays
@@ -80,7 +87,9 @@ What slips if skipped: nothing breaks; error reporting simply stays off (current
 Send the lawyer the Pages-origin review pack links (D-20261114-10 — pages.dev URLs, never the
 Netlify ones; Saudi networks cannot reach Netlify). The pack includes gaps 14–17 (run 66).
 
-What slips if skipped: C6 (legal review) stays open; the launch-readiness score stays 3G/1Y/2R.
+What slips if skipped: C6 (legal review) stays open; the launch-readiness score stays at its
+2026-11-23 reading (3G/1Y/2R; a current re-score happens at the launch-readiness refresh, not
+here).
 
 ---
 
